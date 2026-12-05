@@ -1,9 +1,17 @@
 /**
  * @file GestoreArchivio.java
- * @brief Accesso all'archivio in memoria e salvataggio automatico.
+ * @brief Accesso all'archivio in memoria, salvataggio automatico e
+ *        ripristino in caso di errore.
+ *
+ * Componente del package logica che fa da unico punto di accesso
+ * all'Archivio in memoria per i servizi (ServizioAule, ServizioDocenti,
+ * ServizioPrenotazioni, ServizioDisponibilita). Coordina il caricamento
+ * iniziale (UC1) e il salvataggio automatico dopo ogni modifica (UC19),
+ * delegando la lettura e la scrittura del file a GestorePersistenza.
+ *
  * @author Gruppo 21 (Piro, Salerno, Rizzi, Viggiano)
- * @date 04/12/2026
- * @version 1.0
+ * @date 05/12/2026
+ * @version 1.1
  */
 package prenotazioneaule.logica;
 
@@ -13,26 +21,57 @@ import prenotazioneaule.persistenza.GestorePersistenza;
 
 /**
  * @brief Coordina l'accesso all'archivio in memoria e la sua persistenza
- *        (UC1, UC19, FI6.1b, FI6.1d, FI6.3a).
+ *        su file (UC1, UC19, FI6.1b, FI6.1d, FI6.3a).
+ *
+ * Ogni modifica alle aule, ai docenti e alle prenotazioni deve avvenire
+ * tramite #esegui, che la applica, salva l'archivio su file e, in caso
+ * di errore, ripristina lo stato precedente: in questo modo l'archivio
+ * in memoria e quello su file restano allineati (FI6.1b) e una modifica
+ * non salvata non resta in memoria (FI6.3a). L'archivio restituito da
+ * #getArchivio va usato per le consultazioni e, durante la pianificazione
+ * di una serie, per la sola generazione dei codici (vedi #getArchivio).
+ *
+ * Il servizio che ha richiesto la modifica registra le notifiche e-mail
+ * solo dopo che #esegui e' terminato con successo (UC17, precondizioni).
+ *
+ * @see ModificaArchivio
+ * @see GestorePersistenza
  */
 public class GestoreArchivio {
     private GestorePersistenza gestorePersistenza;
 
     /**
-     * @brief Costruttore.
-     * @param[in] gestorePersistenza Il componente di persistenza.
+     * @brief Crea il gestore collegandolo al componente di persistenza.
+     *
+     * L'archivio non e' ancora disponibile: va caricato con
+     * #caricaArchivio all'avvio dell'applicazione.
+     *
+     * @param[in] gestorePersistenza Il componente che legge e scrive il
+     *            file di archivio.
+     * @pre `gestorePersistenza != null`
+     * @post Nessun archivio e' caricato e #getUltimoSalvataggio
+     *       restituisce null.
      */
     public GestoreArchivio(GestorePersistenza gestorePersistenza) {
         this.gestorePersistenza = gestorePersistenza;
     }
 
     /**
-     * @brief Carica l'archivio all'avvio (UC1).
+     * @brief Carica l'archivio dal file all'avvio dell'applicazione (UC1, FI6.2a).
      *
-     * Solleva ErrorePersistenzaException se il file non puo' essere letto.
+     * Delega la lettura a GestorePersistenza#carica:
+     * - se il file non esiste (primo avvio), inizializza un archivio
+     *   vuoto; il file verra' creato al primo salvataggio (FI6.2b, IS1.2);
+     * - se il file non e' leggibile, e' corrotto o contiene riferimenti
+     *   incoerenti tra prenotazioni, aule e docenti (vedi
+     *   Archivio#isCoerente), solleva ErrorePersistenzaException e non
+     *   modifica ne' sovrascrive il file (FI6.2c, UC1 flussi 3a, 4a, 4b).
      *
-     * @post
-     * L'archivio caricato e' disponibile tramite #getArchivio.
+     * @pre E' invocato una sola volta, all'avvio, prima di qualsiasi
+     *      altra operazione (vedi Main#main).
+     * @post In caso di successo l'archivio caricato e' disponibile
+     *       tramite #getArchivio; in caso di errore nessun archivio e'
+     *       disponibile e l'avvio deve essere interrotto.
      */
     public void caricaArchivio() throws ErrorePersistenzaException {
         throw new UnsupportedOperationException("Da implementare");
@@ -40,27 +79,46 @@ public class GestoreArchivio {
 
     /**
      * @brief Restituisce l'archivio in memoria.
-     * @return L'archivio.
-     * @pre
-     * L'archivio e' stato caricato (vedi #caricaArchivio).
+     *
+     * L'archivio restituito non deve essere modificato direttamente: ogni
+     * modifica alle aule, ai docenti e alle prenotazioni va eseguita
+     * tramite #esegui, altrimenti non viene salvata su file. Fa eccezione
+     * la generazione dei codici durante la pianificazione di una serie
+     * (vedi PianificatoreSerie#generaOccorrenze), che fa solo avanzare i
+     * contatori. Dopo un ripristino l'archivio in memoria puo' essere un
+     * oggetto diverso, quindi il chiamante non deve conservarne il
+     * riferimento tra un'operazione e l'altra.
+     *
+     * @pre L'archivio e' stato caricato (vedi #caricaArchivio).
+     * @return L'archivio corrente; mai null.
      */
     public Archivio getArchivio() {
         throw new UnsupportedOperationException("Da implementare");
     }
 
     /**
-     * @brief Esegue una modifica dell'archivio e la salva su file.
+     * @brief Esegue una modifica dell'archivio e la salva automaticamente
+     *        su file (UC19).
      *
-     * Crea una copia di sicurezza (vedi Archivio#copia), applica la
-     * modifica e salva l'archivio. Se la modifica viene rifiutata o il
-     * salvataggio fallisce, ripristina la copia (rollback) e propaga
-     * l'eccezione.
+     * Crea una copia di sicurezza dell'archivio (vedi Archivio#copia),
+     * applica la modifica (vedi ModificaArchivio#applica) e salva
+     * l'archivio tramite GestorePersistenza#salva. Se la modifica viene
+     * rifiutata (OperazioneRifiutataException, comprese
+     * ValidazioneException e ConflittiException) o il salvataggio fallisce
+     * (ErrorePersistenzaException), ripristina la copia (rollback) e
+     * propaga l'eccezione al chiamante.
      *
-     * @param[in] modifica La modifica da eseguire.
-     * @return Il risultato della modifica.
-     * @post
-     * In caso di successo l'archivio su file coincide con quello in
-     * memoria; in caso di errore l'archivio in memoria e' invariato.
+     * @param[in] modifica La modifica da applicare all'archivio.
+     * @pre `modifica != null`
+     * @pre L'archivio e' stato caricato (vedi #caricaArchivio).
+     * @return Il risultato restituito da ModificaArchivio#applica.
+     * @post In caso di successo l'archivio su file coincide con quello in
+     *       memoria e #getUltimoSalvataggio restituisce un esito riuscito
+     *       (FI6.1b).
+     * @post In caso di eccezione l'archivio in memoria e' identico a
+     *       quello precedente alla chiamata (FI6.3a).
+     * @post Se il salvataggio e' stato tentato, #getUltimoSalvataggio ne
+     *       restituisce l'esito, riuscito o no.
      */
     public <R> R esegui(ModificaArchivio<R> modifica)
             throws OperazioneRifiutataException, ErrorePersistenzaException {
@@ -68,9 +126,14 @@ public class GestoreArchivio {
     }
 
     /**
-     * @brief Restituisce l'esito dell'ultimo salvataggio.
-     * @return L'esito, oppure null se non e' stato ancora effettuato
-     *         alcun salvataggio.
+     * @brief Restituisce l'esito dell'ultimo tentativo di salvataggio.
+     *
+     * Usato dai servizi per costruire l'EsitoOperazione restituito
+     * all'interfaccia, che lo mostra nella barra di stato (FI6.1d,
+     * IU1.1b).
+     *
+     * @return L'esito dell'ultimo salvataggio, oppure null se non e'
+     *         ancora stato tentato alcun salvataggio.
      */
     public EsitoSalvataggio getUltimoSalvataggio() {
         throw new UnsupportedOperationException("Da implementare");
