@@ -97,7 +97,7 @@ public class EsitoOperazione {
         return esitoSalvataggio;
     }
 
-     /**
+    /**
      * @brief Restituisce le date saltate per conflitto in una serie ricorrente.
      *
      * Le date sono quelle non registrate nell'inserimento di una serie
