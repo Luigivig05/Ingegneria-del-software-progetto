@@ -26,9 +26,10 @@ package prenotazioneaule.logica;
  * - e-mail di un docente gia' registrata (FI2.1b);
  * - cancellazione o modifica di una prenotazione gia' iniziata o
  *   passata (FI4.1b, FI7.1b);
- * - serie ricorrente non ammissibile: nessuna occorrenza valida, piu' di
- *   30 occorrenze valide o conflitti oltre il 20% (UC13 flusso 9a,
- *   FI3.4c, FI3.4d, FI7.3a, FI7.3b);
+ * - serie ricorrente non ammissibile: nessuna occorrenza generata nei
+ *   giorni didattici, piu' di 30 occorrenze generate o conflitti oltre
+ *   il 20% (vedi PianoSerie#isValido; UC13 flusso 9a, FI3.4c, FI3.4d,
+ *   FI7.3a, FI7.3b);
  * - cancellazione delle occorrenze future di una serie che non ne ha
  *   (UC16 flusso 2a).
  *

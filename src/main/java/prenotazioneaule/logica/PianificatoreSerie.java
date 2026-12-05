@@ -63,8 +63,8 @@ public class PianificatoreSerie {
      *   (FI3.3c);
      * - scarta le date festive o di sospensione didattica (vedi
      *   CalendarioAccademico#isNonDidattico): le restanti sono le
-     *   occorrenze valide;
-     * - per ogni occorrenza valida crea un DatiPrenotazione con la propria
+     *   occorrenze generate;
+     * - per ogni occorrenza generata crea un DatiPrenotazione con la propria
      *   fascia e ne verifica le sovrapposizioni con
      *   VerificatoreConflitti#trovaConflitti, ignorando le prenotazioni
      *   `escluse`;
@@ -73,10 +73,11 @@ public class PianificatoreSerie {
      *   la serie creata; le occorrenze in conflitto sono riportate tra i
      *   conflitti del piano.
      *
-     * Il piano e' ammissibile se le occorrenze valide sono almeno una e
-     * non piu' di 30 (UC13 flusso 9a, FI3.4c) e le date in conflitto non
-     * superano il 20% delle occorrenze valide; il 20% esatto e' ammesso
-     * (FI3.4d, FI3.4e, UC18 flusso 8a).
+     * Il piano e' ammissibile se le occorrenze generate (le "occorrenze
+     * valide" dei requisiti) sono almeno una e non piu' di 30 (UC13 flusso
+     * 9a, FI3.4c) e le date in conflitto non superano il 20% delle
+     * occorrenze generate; il 20% esatto e' ammesso (FI3.4d, FI3.4e, UC18
+     * flusso 8a).
      *
      * @param[in] dati I dati della serie: fascia della prima occorrenza,
      *            data di termine, aula, docente, tipo e denominazione.
