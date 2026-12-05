@@ -1,0 +1,4 @@
+target/
+docs/doxygen/
+nbactions.xml
+nb-configuration.xml
