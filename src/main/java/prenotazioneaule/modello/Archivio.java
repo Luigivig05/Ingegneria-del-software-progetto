@@ -1,6 +1,11 @@
 /**
  * @file Archivio.java
  * @brief Archivio in memoria dei dati del sistema.
+ *
+ * Definisce il contenitore centrale delle entita' del dominio (aule, docenti
+ * e prenotazioni) e fornisce le operazioni di consultazione, aggiornamento,
+ * generazione di codici univoci, verifica di coerenza e clonazione.
+ *
  * @author Gruppo 21 (Piro, Salerno, Rizzi, Viggiano)
  * @date 04/12/2026
  * @version 1.0
@@ -17,12 +22,19 @@ import java.util.Optional;
  * @brief Contenitore in memoria di aule, docenti e prenotazioni;
  *        costituisce l'unita' logica salvata su file (FI6.1a).
  *
- * L'eliminazione di un'aula o di un docente lo rimuove dalle anagrafiche
- * attive, lasciando intatti i riferimenti nelle prenotazioni gia'
+ * Fornisce le operazioni di inserimento, ricerca, aggiornamento e rimozione delle
+ * entità in memoria.
+ * In particolare l'eliminazione di un'aula o di un docente lo rimuove dalle 
+ * anagrafiche attive, lasciando intatti i riferimenti nelle prenotazioni gia'
  * registrate, che restano consultabili nello storico (ED4.1).
  *
- * @invariant
- * I codici di aule e prenotazioni e le e-mail dei docenti sono univoci.
+ * @invariant Le collezioni interne di aule, docenti e prenotazioni non sono
+ *            mai null; i codici di aule e prenotazioni e le e-mail dei
+ *            docenti presenti nelle rispettive anagrafiche sono univoci.
+ *
+ * @see Aula
+ * @see Docente
+ * @see Prenotazione
  */
 public class Archivio implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -35,8 +47,12 @@ public class Archivio implements Serializable {
 
     /**
      * @brief Costruttore di default.
-     * @post
-     * L'archivio e' vuoto.
+     *
+     * Inizializza un archivio vuoto pronto ad accogliere anagrafiche e
+     * prenotazioni.
+     *
+     * @post Le liste di aule, docenti e prenotazioni sono vuote e i
+     *       contatori progressivi sono inizializzati a 0.
      */
     public Archivio() {
         ultimoNumeroPrenotazione = 0;
@@ -47,16 +63,22 @@ public class Archivio implements Serializable {
     }
 
     /**
-     * @brief Restituisce le aule attive.
-     * @return La lista delle aule.
+     * @brief Restituisce le aule attualmente attive in archivio.
+     *
+     * @post Lo stato dell'archivio rimane invariato.
+     * @return La lista delle aule attive.
+     * @see Aula
      */
     public List<Aula> getAule() {
         throw new UnsupportedOperationException("Da implementare");
     }
 
     /**
-     * @brief Restituisce i docenti attivi.
-     * @return La lista dei docenti.
+     * @brief Restituisce i docenti attualmente attivi in archivio.
+     *
+     * @post Lo stato dell'archivio rimane invariato.
+     * @return La lista dei docenti attivi.
+     * @see Docente
      */
     public List<Docente> getDocenti() {
         throw new UnsupportedOperationException("Da implementare");
