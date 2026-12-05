@@ -32,7 +32,7 @@ import prenotazioneaule.modello.Conflitto;
  * verifica: il Diario Settimanale non consente di selezionare slot già
  * occupati dall'aula o in cui il docente è impegnato (IU2.2a, IU2.2b).
  * Il servizio ripete comunque il controllo prima della registrazione,
- * cosi' che i vincoli FI3.4a e FI3.4b siano garantiti dalla logica
+ * così che i vincoli FI3.4a e FI3.4b siano garantiti dalla logica
  * applicativa indipendentemente dall'interfaccia che la utilizza.
  *
  * Non viene sollevata per le serie ricorrenti: le date in conflitto
