@@ -23,12 +23,13 @@ import prenotazioneaule.persistenza.GestorePersistenza;
  * @brief Coordina l'accesso all'archivio in memoria e la sua persistenza
  *        su file (UC1, UC19, FI6.1b, FI6.1d, FI6.3a).
  *
- * Ogni modifica dell'archivio deve avvenire tramite #esegui, che la
- * applica, salva l'archivio su file e, in caso di errore, ripristina lo
- * stato precedente: in questo modo l'archivio in memoria e quello su
- * file restano allineati (FI6.1b) e una modifica non salvata non resta
- * in memoria (FI6.3a). L'archivio restituito da #getArchivio va usato
- * solo per le consultazioni.
+ * Ogni modifica alle aule, ai docenti e alle prenotazioni deve avvenire
+ * tramite #esegui, che la applica, salva l'archivio su file e, in caso
+ * di errore, ripristina lo stato precedente: in questo modo l'archivio
+ * in memoria e quello su file restano allineati (FI6.1b) e una modifica
+ * non salvata non resta in memoria (FI6.3a). L'archivio restituito da
+ * #getArchivio va usato per le consultazioni e, durante la pianificazione
+ * di una serie, per la sola generazione dei codici (vedi #getArchivio).
  *
  * Il servizio che ha richiesto la modifica registra le notifiche e-mail
  * solo dopo che #esegui e' terminato con successo (UC17, precondizioni).
@@ -77,11 +78,14 @@ public class GestoreArchivio {
     }
 
     /**
-     * @brief Restituisce l'archivio in memoria per le consultazioni.
+     * @brief Restituisce l'archivio in memoria.
      *
      * L'archivio restituito non deve essere modificato direttamente: ogni
-     * modifica va eseguita tramite #esegui, altrimenti non viene salvata
-     * su file. Dopo un ripristino l'archivio in memoria puo' essere un
+     * modifica alle aule, ai docenti e alle prenotazioni va eseguita
+     * tramite #esegui, altrimenti non viene salvata su file. Fa eccezione
+     * la generazione dei codici durante la pianificazione di una serie
+     * (vedi PianificatoreSerie#generaOccorrenze), che fa solo avanzare i
+     * contatori. Dopo un ripristino l'archivio in memoria puo' essere un
      * oggetto diverso, quindi il chiamante non deve conservarne il
      * riferimento tra un'operazione e l'altra.
      *
