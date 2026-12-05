@@ -53,14 +53,14 @@ public class ConflittiException extends OperazioneRifiutataException {
     /**
      * @brief Crea un'eccezione a partire dai conflitti rilevati.
      *
-     * Il messaggio dell'eccezione e' fisso; i dettagli delle
+     * Il messaggio dell'eccezione è fisso; i dettagli delle
      * sovrapposizioni sono accessibili attraverso #getConflitti.
      *
      * @param[in] conflitti Elenco dei conflitti rilevati da
      *            VerificatoreConflitti#trovaConflitti.
      * @pre `conflitti != null`.
-     * @pre `conflitti` non e' vuota.
-     * @pre Nessun elemento di `conflitti` e' null.
+     * @pre `conflitti` non è vuota.
+     * @pre Nessun elemento di `conflitti` è null.
      * @post `getMessage()` restituisce
      *       "Sovrapposizione con prenotazioni esistenti".
      * @post `getConflitti()` restituisce il riferimento alla lista
