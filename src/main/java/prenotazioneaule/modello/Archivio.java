@@ -85,145 +85,219 @@ public class Archivio implements Serializable {
     }
 
     /**
-     * @brief Restituisce tutte le prenotazioni registrate.
-     * @return La lista delle prenotazioni.
+     * @brief Restituisce tutte le prenotazioni registrate in archivio.
+     *
+     * @post Lo stato dell'archivio rimane invariato.
+     * @return La lista delle prenotazioni registrate.
+     * @see Prenotazione
      */
     public List<Prenotazione> getPrenotazioni() {
         throw new UnsupportedOperationException("Da implementare");
     }
-
+    
     /**
-     * @brief Cerca un'aula per codice (senza distinzione tra maiuscole e minuscole).
-     * @param[in] codice Il codice dell'aula.
-     * @return L'aula trovata, oppure un Optional vuoto.
+     * @brief Cerca un'aula per codice identificativo (senza distinzione
+     *        tra maiuscole e minuscole).
+     *
+     * @pre codice != null
+     * @post Lo stato dell'archivio rimane invariato.
+     *
+     * @param[in] codice Il codice identificativo dell'aula da cercare.
+     * @return Un Optional contenente l'aula trovata, oppure un Optional
+     *         vuoto se nessuna aula corrisponde al codice indicato.
+     * @see Aula
      */
     public Optional<Aula> trovaAula(String codice) {
         throw new UnsupportedOperationException("Da implementare");
     }
 
     /**
-     * @brief Cerca un docente per e-mail (senza distinzione tra maiuscole e minuscole).
-     * @param[in] email L'e-mail del docente.
-     * @return Il docente trovato, oppure un Optional vuoto.
+     * @brief Cerca un docente per indirizzo e-mail istituzionale (senza
+     *        distinzione tra maiuscole e minuscole).
+     *
+     * @pre email != null
+     * @post Lo stato dell'archivio rimane invariato.
+     *
+     * @param[in] email L'indirizzo e-mail del docente da cercare.
+     * @return Un Optional contenente il docente trovato, oppure un Optional
+     *         vuoto se nessun docente corrisponde all'e-mail indicata.
+     * @see Docente
      */
     public Optional<Docente> trovaDocente(String email) {
         throw new UnsupportedOperationException("Da implementare");
     }
 
     /**
-     * @brief Cerca una prenotazione per codice.
-     * @param[in] codice Il codice della prenotazione.
-     * @return La prenotazione trovata, oppure un Optional vuoto.
+     * @brief Cerca una prenotazione per codice identificativo.
+     *
+     * @pre codice != null
+     * @post Lo stato dell'archivio rimane invariato.
+     *
+     * @param[in] codice Il codice identificativo della prenotazione da cercare.
+     * @return Un Optional contenente la prenotazione trovata, oppure un
+     *         Optional vuoto se nessuna prenotazione corrisponde al codice
+     *         indicato.
+     * @see Prenotazione
      */
     public Optional<Prenotazione> trovaPrenotazione(String codice) {
         throw new UnsupportedOperationException("Da implementare");
     }
 
     /**
-     * @brief Seleziona le prenotazioni che soddisfano un criterio.
-     * @param[in] criterio Il criterio di selezione.
-     * @return Le prenotazioni selezionate.
+     * @brief Seleziona tutte le prenotazioni che soddisfano un determinato
+     *        criterio di filtraggio.
+     *
+     * @pre criterio != null
+     * @post Lo stato dell'archivio rimane invariato.
+     *
+     * @param[in] criterio Il criterio di selezione da valutare su ciascuna
+     *              prenotazione registrata.
+     * @return La lista delle prenotazioni che soddisfano il criterio
+     *         (eventualmente vuota se nessuna prenotazione corrisponde).
      * @see Criterio
+     * @see Prenotazione
      */
     public List<Prenotazione> selezionaPrenotazioni(Criterio<Prenotazione> criterio) {
         throw new UnsupportedOperationException("Da implementare");
     }
 
     /**
-     * @brief Aggiunge un'aula.
-     * @param[in] aula L'aula da aggiungere.
-     * @pre
-     * Non esiste un'aula con lo stesso codice (vedi #trovaAula).
-     * @post
-     * L'aula e' presente in #getAule.
+     * @brief Aggiunge una nuova aula all'anagrafica attiva dell'archivio.
+     *
+     * @pre aula != null e in archivio non esiste gia' un'aula con lo stesso
+     *      codice identificativo (vedi #trovaAula).
+     * @post L'aula e' presente nella lista restituita da #getAule.
+     *
+     * @param[in] aula L'aula da inserire in archivio.
+     * @see Aula
+     * @see #trovaAula
+     * @see #getAule
      */
     public void aggiungiAula(Aula aula) {
         throw new UnsupportedOperationException("Da implementare");
     }
 
     /**
-     * @brief Rimuove un'aula dalle anagrafiche attive.
-     * @param[in] aula L'aula da rimuovere.
-     * @post
-     * L'aula non e' piu' presente in #getAule; le prenotazioni gia'
-     * registrate mantengono il riferimento all'aula.
+     * @brief Rimuove un'aula dalle anagrafiche attive dell'archivio.
+     *
+     * @pre aula != null
+     * @post L'aula non e' piu' presente nella lista restituita da #getAule;
+     *       le prenotazioni gia' registrate mantengono intatto il riferimento
+     *       all'aula per la consultazione dello storico.
+     *
+     * @param[in] aula L'aula da rimuovere dalle anagrafiche attive.
+     * @see Aula
+     * @see #getAule
      */
     public void rimuoviAula(Aula aula) {
         throw new UnsupportedOperationException("Da implementare");
     }
 
     /**
-     * @brief Aggiunge un docente.
-     * @param[in] docente Il docente da aggiungere.
-     * @pre
-     * Non esiste un docente con la stessa e-mail (vedi #trovaDocente).
-     * @post
-     * Il docente e' presente in #getDocenti.
+     * @brief Aggiunge un nuovo docente all'anagrafica attiva dell'archivio.
+     *
+     * @pre docente != null e in archivio non esiste gia' un docente con la
+     *      stessa e-mail istituzionale (vedi #trovaDocente).
+     * @post Il docente e' presente nella lista restituita da #getDocenti.
+     *
+     * @param[in] docente Il docente da inserire in archivio.
+     * @see Docente
+     * @see #trovaDocente
+     * @see #getDocenti
      */
     public void aggiungiDocente(Docente docente) {
         throw new UnsupportedOperationException("Da implementare");
     }
 
     /**
-     * @brief Rimuove un docente dalle anagrafiche attive.
-     * @param[in] docente Il docente da rimuovere.
-     * @post
-     * Il docente non e' piu' presente in #getDocenti; le prenotazioni
-     * gia' registrate mantengono il riferimento al docente.
+     * @brief Rimuove un docente dalle anagrafiche attive dell'archivio.
+     *
+     * @pre docente != null
+     * @post Il docente non e' piu' presente nella lista restituita da
+     *       #getDocenti; le prenotazioni gia' registrate mantengono intatto
+     *       il riferimento al docente per la consultazione dello storico.
+     *
+     * @param[in] docente Il docente da rimuovere dalle anagrafiche attive.
+     * @see Docente
+     * @see #getDocenti
      */
     public void rimuoviDocente(Docente docente) {
         throw new UnsupportedOperationException("Da implementare");
     }
 
     /**
-     * @brief Aggiunge una prenotazione.
-     * @param[in] prenotazione La prenotazione da aggiungere.
-     * @post
-     * La prenotazione e' presente in #getPrenotazioni.
+     * @brief Aggiunge una nuova prenotazione all'archivio.
+     *
+     * @pre prenotazione != null e in archivio non esiste gia' una prenotazione
+     *      con lo stesso codice identificativo (vedi #trovaPrenotazione).
+     * @post La prenotazione e' presente nella lista restituita da
+     *       #getPrenotazioni.
+     *
+     * @param[in] prenotazione La prenotazione da inserire in archivio.
+     * @see Prenotazione
+     * @see #trovaPrenotazione
+     * @see #getPrenotazioni
      */
     public void aggiungiPrenotazione(Prenotazione prenotazione) {
         throw new UnsupportedOperationException("Da implementare");
     }
 
     /**
-     * @brief Rimuove una prenotazione.
+     * @brief Rimuove una prenotazione dall'archivio.
+     *
+     * @pre prenotazione != null
+     * @post La prenotazione non e' piu' presente nella lista restituita
+     *       da #getPrenotazioni.
+     *
      * @param[in] prenotazione La prenotazione da rimuovere.
-     * @post
-     * La prenotazione non e' piu' presente in #getPrenotazioni.
+     * @see Prenotazione
+     * @see #getPrenotazioni
      */
     public void rimuoviPrenotazione(Prenotazione prenotazione) {
         throw new UnsupportedOperationException("Da implementare");
     }
 
     /**
-     * @brief Rimuove le prenotazioni future che soddisfano un criterio.
-     * @param[in] criterio Il criterio di selezione.
-     * @param[in] adesso Istante di riferimento per stabilire se una
-     *                   prenotazione e' futura.
-     * @return Le prenotazioni rimosse (usate per le notifiche).
-     * @post
-     * Le prenotazioni passate restano nello storico.
+     * @brief Rimuove dall'archivio le prenotazioni future che soddisfano
+     *        un determinato criterio.
+     *
+     * @pre criterio != null && adesso != null
+     * @post Nessuna prenotazione futura rispetto ad adesso che soddisfa
+     *       criterio e' piu' presente in #getPrenotazioni; le prenotazioni
+     *       passate o gia' iniziate restano intatte nello storico.
+     *
+     * @param[in] criterio Il criterio di selezione da valutare su ciascuna
+     *                     prenotazione.
+     * @param[in] adesso L'istante temporale di riferimento per stabilire se
+     *                   una prenotazione e' futura.
+     * @return La lista delle prenotazioni effettivamente rimosse (utilizzata
+     *         per l'invio delle notifiche).
+     * @see Criterio
+     * @see Prenotazione
+     * @see #getPrenotazioni
      */
-    public List<Prenotazione> rimuoviPrenotazioniFuture(Criterio<Prenotazione> criterio,
-                                                       LocalDateTime adesso) {
+    public List<Prenotazione> rimuoviPrenotazioniFuture(Criterio<Prenotazione> criterio, LocalDateTime adesso) {
         throw new UnsupportedOperationException("Da implementare");
     }
 
     /**
-     * @brief Genera un nuovo codice univoco di prenotazione.
-     * @return Il nuovo codice.
-     * @post
-     * Il contatore delle prenotazioni e' incrementato.
+     * @brief Genera un nuovo codice identificativo univoco per una prenotazione.
+     *
+     * @post Il codice restituito e' diverso da tutti i codici di prenotazione
+     *       generati in precedenza dall'archivio.
+     * @return Il nuovo codice univoco di prenotazione.
      */
     public String generaCodicePrenotazione() {
         throw new UnsupportedOperationException("Da implementare");
     }
 
     /**
-     * @brief Genera un nuovo codice univoco di serie ricorrente.
-     * @return Il nuovo codice.
-     * @post
-     * Il contatore delle serie e' incrementato.
+     * @brief Genera un nuovo codice identificativo univoco per una serie
+     *        ricorrente.
+     *
+     * @post Il codice restituito e' diverso da tutti i codici di serie
+     *       ricorrente generati in precedenza dall'archivio.
+     * @return Il nuovo codice univoco di serie ricorrente.
      */
     public String generaCodiceSerie() {
         throw new UnsupportedOperationException("Da implementare");
@@ -232,19 +306,33 @@ public class Archivio implements Serializable {
     /**
      * @brief Verifica la coerenza dei riferimenti tra le entita' (FI6.2a).
      *
-     * Ogni prenotazione futura deve riferire un'aula e un docente attivi.
+     * Controlla che ogni prenotazione futura rispetto all'istante indicato
+     * faccia riferimento a un'aula e a un docente presenti nelle rispettive
+     * anagrafiche attive.
      *
-     * @param[in] adesso Istante di riferimento.
-     * @return true se i riferimenti sono coerenti.
+     * @pre adesso != null
+     * @post Lo stato dell'archivio rimane invariato.
+     *
+     * @param[in] adesso L'istante temporale di riferimento per individuare le
+     *                   prenotazioni future.
+     * @return true se tutte le prenotazioni future riferiscono aule e docenti
+     *         attivi, false altrimenti.
+     * @see Aula
+     * @see Docente
+     * @see Prenotazione
      */
     public boolean isCoerente(LocalDateTime adesso) {
         throw new UnsupportedOperationException("Da implementare");
     }
 
     /**
-     * @brief Crea una copia dell'archivio, usata per il ripristino
-     *        (rollback) in caso di errore di salvataggio.
-     * @return Una copia indipendente dell'archivio.
+     * @brief Crea una copia indipendente dell'archivio, utilizzata per il
+     *        ripristino (rollback) in caso di errore di salvataggio.
+     *
+     * @post Lo stato dell'archivio originale rimane invariato e le modifiche
+     *       successive alla copia non alterano l'originale (e viceversa).
+     * @return Una nuova istanza di Archivio con stato equivalente ma
+     *         indipendente.
      */
     public Archivio copia() {
         throw new UnsupportedOperationException("Da implementare");
