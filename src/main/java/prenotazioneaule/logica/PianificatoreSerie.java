@@ -5,9 +5,9 @@
  * Componente del package logica usato da ServizioPrenotazioni per
  * l'inserimento di una serie ricorrente (UC13) e per la modifica delle
  * occorrenze future di una serie (UC18). Genera le occorrenze
- * settimanali, esclude i giorni non didattici e quelle in conflitto,
- * applica i limiti di ammissibilita' e restituisce il risultato in un
- * PianoSerie.
+ * settimanali, esclude i giorni non didattici e le occorrenze in
+ * conflittoapplica i limiti di ammissibilita' e restituisce il 
+ * risultato in un PianoSerie.
  *
  * @author Gruppo 21 (Piro, Salerno, Rizzi, Viggiano)
  * @date 05/12/2026

@@ -27,8 +27,8 @@ package prenotazioneaule.logica;
  * - cancellazione o modifica di una prenotazione gia' iniziata o
  *   passata (FI4.1b, FI7.1b);
  * - serie ricorrente non ammissibile: nessuna occorrenza valida, piu' di
- *   30 occorrenze o conflitti oltre il 20% (UC13 flusso 9a, FI3.4c,
- *   FI3.4d, FI7.3a);
+ *   30 occorrenze valide o conflitti oltre il 20% (UC13 flusso 9a,
+ *   FI3.4c, FI3.4d, FI7.3a, FI7.3b);
  * - cancellazione delle occorrenze future di una serie che non ne ha
  *   (UC16 flusso 2a).
  *
