@@ -37,7 +37,7 @@ import prenotazioneaule.modello.Conflitto;
  *
  * Non viene sollevata per le serie ricorrenti: le date in conflitto
  * vengono saltate e riportate in EsitoOperazione#getConflitti
- * (FI3.4e); se i conflitti superano il 20% la serie e' rifiutata con
+ * (FI3.4e); se i conflitti superano il 20% la serie è rifiutata con
  * una OperazioneRifiutataException (FI3.4d).
  *
  * Quando viene sollevata, l'archivio in memoria non viene modificato
