@@ -17,14 +17,14 @@ package prenotazioneaule.persistenza;
  *
  * Viene sollevata da GestorePersistenza in caso di errore di I/O, file non
  * leggibile o corrotto, oppure riferimenti incoerenti tra prenotazioni, aule e
- * docenti. Viene intercettata da GestoreArchivio per interrompere l'avvio
- * senza sovrascrivere il file esistente oppure, in fase di salvataggio, per
- * annullare la modifica in memoria e segnalare l'errore con un messaggio
- * comprensibile per l'utente.
+ * docenti. In fase di salvataggio GestoreArchivio la intercetta per ripristinare
+ * la copia di sicurezza dell'archivio in memoria e la rilancia; viene
+ * infine gestita dall'interfaccia grafica, o da Main durante l'avvio, che
+ * mostra un messaggio comprensibile senza dettagli tecnici (NF14).
  *
  * @see GestorePersistenza
  * @see GestoreArchivio
- * @see prenotazioneaule.modello.Archivio
+ * @see Archivio
  */
 public class ErrorePersistenzaException extends Exception {
     

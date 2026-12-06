@@ -29,7 +29,7 @@ import java.util.List;
  * @see ErroreRegistrazioneEmailException
  */
 public class RegistroEmail {
-    private Path percorsoLog; ///< Percorso del file di log locale su cui accodare le notifiche.
+    private Path percorsoLog; 
 
    /**
      * @brief Costruttore. Crea un nuovo registro e-mail associato al percorso di log specificato.
@@ -39,7 +39,7 @@ public class RegistroEmail {
      *
      * @param[in] percorsoLog Percorso del file di log locale su cui accodare le e-mail.
      *
-     * @see registraTutte(List)
+     * @see #registraTutte(List)
      */
     public RegistroEmail(Path percorsoLog) {
         this.percorsoLog = percorsoLog;
