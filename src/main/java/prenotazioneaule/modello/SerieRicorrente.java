@@ -1,6 +1,9 @@
 /**
  * @file SerieRicorrente.java
- * @brief Dati di una serie di prenotazioni ricorrenti.
+ * @brief Definizione della classe SerieRicorrente.
+ *
+ * Modella l'entita' che raggruppa i metadati comuni a un insieme di prenotazioni generate con cadenza settimanale (codice identificativo della serie, data di inizio e data di termine).
+ *
  * @author Gruppo 21 (Piro, Salerno, Rizzi, Viggiano)
  * @date 04/12/2026
  * @version 1.0
@@ -11,15 +14,20 @@ import java.io.Serializable;
 import java.time.LocalDate;
 
 /**
- * @brief Metadati comuni a un insieme di prenotazioni generate con
- *        cadenza settimanale (ED3.2).
- * @invariant
- * `dataInizio <= dataTermine`
+ * @brief Metadati comuni a un insieme di prenotazioni generate con cadenza settimanale (ED3.2, FI3.3a).
+ *
+ * Oggetto immutabile che identifica una serie ricorrente mediante un codice univoco e l'intervallo di date entro cui vengono generate le singole occorrenze settimanali.
+ *
+ * @invariant codice != null && !codice.isBlank() && dataInizio != null && dataTermine != null
+ * @invariant dataInizio <= dataTermine e tutti gli attributi sono immutabili dopo la creazione.
+ *
+ * @see Prenotazione
  */
 public class SerieRicorrente implements Serializable {
     private static final long serialVersionUID = 1L;
+    
     /**
-     * @brief Distanza in giorni tra due occorrenze consecutive.
+     * @brief Distanza fissa in giorni tra due occorrenze settimanali consecutive (7 giorni).
      */
     public static final int CADENZA_GIORNI = 7;
 
@@ -28,10 +36,15 @@ public class SerieRicorrente implements Serializable {
     private final LocalDate dataTermine;
 
     /**
-     * @brief Costruttore.
-     * @param[in] codice Codice identificativo della serie.
-     * @param[in] dataInizio Data della prima occorrenza.
-     * @param[in] dataTermine Data limite della serie.
+     * @brief Costruisce una nuova istanza di SerieRicorrente con i metadati specificati.
+     *
+     * @pre codice != null && !codice.isBlank() && dataInizio != null && dataTermine != null && !dataInizio.isAfter(dataTermine)
+     *
+     * @post La serie ricorrente e' inizializzata con i valori specificati, e' immutabile e soddisfa gli invarianti della classe.
+     *
+     * @param[in] codice Codice identificativo univoco della serie ricorrente.
+     * @param[in] dataInizio Data di riferimento della prima occorrenza della serie.
+     * @param[in] dataTermine Data limite entro cui generare le occorrenze della serie.
      */
     public SerieRicorrente(String codice, LocalDate dataInizio, LocalDate dataTermine) {
         this.codice = codice;
@@ -40,24 +53,33 @@ public class SerieRicorrente implements Serializable {
     }
 
     /**
-     * @brief Restituisce il codice della serie.
-     * @return Il codice.
+     * @brief Restituisce il codice identificativo univoco della serie ricorrente.
+     *
+     * @post Lo stato della serie ricorrente rimane invariato.
+     *
+     * @return Il codice della serie ricorrente.
      */
     public String getCodice() {
         return codice;
     }
 
     /**
-     * @brief Restituisce la data di inizio.
-     * @return La data di inizio.
+     * @brief Restituisce la data di inizio della serie ricorrente.
+     *
+     * @post Lo stato della serie ricorrente rimane invariato.
+     *
+     * @return La data della prima occorrenza della serie.
      */
     public LocalDate getDataInizio() {
         return dataInizio;
     }
 
     /**
-     * @brief Restituisce la data di termine.
-     * @return La data di termine.
+     * @brief Restituisce la data di termine della serie ricorrente.
+     *
+     * @post Lo stato della serie ricorrente rimane invariato.
+     *
+     * @return La data limite della serie.
      */
     public LocalDate getDataTermine() {
         return dataTermine;
