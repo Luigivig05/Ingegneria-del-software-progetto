@@ -4,7 +4,7 @@
  * 
  * Modella il gestore responsabile della visualizzazione dei messaggi di
  * feedback all'utente, distinguendo tra comunicazioni di errore, informative
- * e di conferma del buon esito delle operazioni.
+ * e di conferma dell'avvenuto invio dell'e-mail.
  * 
  * @author Gruppo 21 (Piro, Salerno, Rizzi, Viggiano)
  * @date 04/12/2026
@@ -55,13 +55,14 @@ public class GestoreMessaggi {
     }
 
     /**
-     * @brief Mostra all'utente un messaggio di successo (IU3.1-IU3.9).
-     *
-     * Conferma il completamento con successo dell'operazione richiesta dall'utente.
-     *
-     * @param[in] messaggio Testo di conferma dell'esito positivo da visualizzare.
+     * @brief Mostra all'utente il messaggio di conferma di invio dell'e-mail (IU3.1-IU3.9).
+     * 
+     * Viene invocato esclusivamente quando un'e-mail è stata inviata correttamente,
+     * mostrando all'utente la notifica di successo «E-mail inviata».
+     * 
+     * @param[in] messaggio Testo di conferma da visualizzare (es. "E-mail inviata").
      * @pre `messaggio != null && !messaggio.trim().isEmpty()`.
-     * @post Il messaggio di successo viene mostrato all'utente nell'interfaccia.
+     * @post Il pop-up di conferma «E-mail inviata» viene mostrato all'utente nell'interfaccia.
      */
     public void mostraSuccesso(String messaggio) {
         throw new UnsupportedOperationException("Da implementare");
