@@ -26,12 +26,12 @@ import prenotazioneaule.modello.Archivio;
  *
  * @invariant `percorsoFile != null`
  *
- * @see prenotazioneaule.modello.Archivio
+ * @see Archivio
  * @see GestoreArchivio
  * @see ErrorePersistenzaException
  */
 public class GestorePersistenza {
-    private Path percorsoFile;
+    private Path percorsoFile; 
 
     /**
      * @brief Costruttore. Crea un nuovo gestore della persistenza associato al file indicato.
@@ -41,11 +41,11 @@ public class GestorePersistenza {
      *
      * @param[in] percorsoFile Percorso del file binario locale dell'archivio.
      *
-     * @see carica()
-     * @see salva(Archivio)
+     * @see #carica()
+     * @see #salva(Archivio)
      */
     public GestorePersistenza(Path percorsoFile) {
-        this.percorsoFile = percorsoFile; ///< Percorso del file binario locale su cui salvare e caricare l'archivio.
+        this.percorsoFile = percorsoFile; 
     }
 
     
@@ -64,7 +64,7 @@ public class GestorePersistenza {
      * @return L'istanza di Archivio caricata dal file oppure vuota al primo avvio.
      * @throws ErrorePersistenzaException Se si verifica un errore di I/O, se il file e' corrotto o se contiene riferimenti incoerenti.
      *
-     * @see prenotazioneaule.modello.Archivio#isCoerente()
+     * @see Archivio#isCoerente(LocalDateTime)
      * @see ErrorePersistenzaException
      */
     public Archivio carica() throws ErrorePersistenzaException {
@@ -86,7 +86,7 @@ public class GestorePersistenza {
      * @param[in] archivio L'istanza di Archivio da serializzare su file.
      * @throws ErrorePersistenzaException Se si verifica un errore di I/O durante la scrittura sul file.
      *
-     * @see carica()
+     * @see #carica()
      * @see ErrorePersistenzaException
      */
     public void salva(Archivio archivio) throws ErrorePersistenzaException {

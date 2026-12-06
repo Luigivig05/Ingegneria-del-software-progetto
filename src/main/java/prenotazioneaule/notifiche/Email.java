@@ -19,9 +19,9 @@ package prenotazioneaule.notifiche;
 /**
  * @brief Singolo messaggio di posta elettronica immutabile (IS2.1, NF2, UC17).
  * 
- * Rappresenta una comunicazione pronta per essere accodata nel file di log
- * testuale locale tramite RegistroEmail ( simula l'invio verso il server
- * di posta). Tutti gli attributi sono impostati alla creazione e non sono
+ * Modella un singolo messaggio di posta elettronica destinato a un docente,
+ * composto da destinatario, oggetto e corpo, da registrare nel file di log
+ * locale delle notifiche. Tutti gli attributi sono impostati alla creazione e non sono
  * modificabili successivamente, garantendo l'integrita' dei dati.
  *
  *
@@ -34,9 +34,9 @@ package prenotazioneaule.notifiche;
  * @see RegistroEmail
  */
 public class Email {
-    private final String destinatario; ///< Indirizzo e-mail del docente destinatario da scrivere nel log.
-    private final String oggetto;      ///< Oggetto sintetico della notifica.
-    private final String corpo;        ///< Testo completo del messaggio da registrare nel log
+    private final String destinatario; 
+    private final String oggetto;      
+    private final String corpo;       
 
     /**
      * @brief Costruttore. Crea un nuovo messaggio di posta elettronica immutabile.
@@ -53,9 +53,9 @@ public class Email {
      * @param[in] oggetto Oggetto del messaggio di notifica.
      * @param[in] corpo Testo completo del messaggio.
      * 
-     * @see getDestinatario()
-     * @see getOggetto()
-     * @see getCorpo()
+     * @see #getDestinatario()
+     * @see #getOggetto()
+     * @see #getCorpo()
      */
     public Email(String destinatario, String oggetto, String corpo) {
         this.destinatario = destinatario;
@@ -68,7 +68,7 @@ public class Email {
      *
      * @return Stringa non vuota contenente l'indirizzo del destinatario.
      *
-     * @see Email(String, String, String)
+     * @see #Email(String, String, String)
      */
     public String getDestinatario() {
         return destinatario;
@@ -79,7 +79,7 @@ public class Email {
      *
      * @return Stringa non nulla contenente l'oggetto della comunicazione.
      *
-     * @see Email(String, String, String)
+     * @see #Email(String, String, String)
      */
     public String getOggetto() {
         return oggetto;
@@ -90,7 +90,7 @@ public class Email {
      *
      * @return Stringa non nulla contenente il corpo della comunicazione.
      *
-     * @see Email(String, String, String)
+     * @see #(String, String, String)
      */
     public String getCorpo() {
         return corpo;
