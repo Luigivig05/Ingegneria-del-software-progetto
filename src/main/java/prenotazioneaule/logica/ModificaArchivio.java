@@ -1,6 +1,7 @@
 /**
  * @file ModificaArchivio.java
- * @brief Operazione di modifica dell'archivio eseguita con salvataggio automatico.
+ * @brief Operazione di modifica dell'archivio eseguita con salvataggio
+ *        automatico.
  *
  * Interfaccia del package logica che rappresenta una singola operazione
  * di modifica dell'Archivio. I servizi (ServizioAule, ServizioDocenti,
@@ -9,7 +10,7 @@
  * l'archivio su file e ne ripristina lo stato in caso di errore.
  *
  * @author Gruppo 21 (Piro, Salerno, Rizzi, Viggiano)
- * @date 05/12/2026
+ * @date 06/12/2026
  * @version 1.1
  */
 package prenotazioneaule.logica;
@@ -20,6 +21,12 @@ import prenotazioneaule.modello.Archivio;
  * @brief Operazione di modifica dell'archivio, eseguita da
  *        GestoreArchivio#esegui con salvataggio automatico e ripristino
  *        in caso di errore (UC19, FI6.1b, FI6.3a).
+ *
+ * Astrae qualsiasi operazione di scrittura sull'archivio, cosi' che
+ * GestoreArchivio#esegui possa centralizzare in un unico punto la copia
+ * di sicurezza, il salvataggio su file e il ripristino. Le sole
+ * consultazioni, come quelle di ServizioDisponibilita, non passano da
+ * questa interfaccia.
  *
  * Un'implementazione raccoglie in un unico passo i controlli che
  * dipendono dall'archivio e la modifica vera e propria: ad esempio il
@@ -53,18 +60,19 @@ public interface ModificaArchivio<R> {
      * Invocato esclusivamente da GestoreArchivio#esegui, dopo aver creato
      * una copia di sicurezza dell'archivio.
      *
-     * @param[inout] archivio L'archivio in memoria da modificare: in
-     *               ingresso contiene lo stato corrente, in uscita lo stato
-     *               dopo la modifica.
      * @pre `archivio != null` ed e' l'archivio corrente fornito da
      *      GestoreArchivio#esegui.
-     * @return Il risultato dell'operazione, utilizzato dal servizio per
-     *         costruire l'esito e le eventuali notifiche.
      * @post Se termina normalmente, l'archivio contiene la modifica
      *       completa.
      * @post Se solleva OperazioneRifiutataException, l'archivio puo'
      *       essere stato modificato solo in parte: GestoreArchivio#esegui
      *       ripristina la copia di sicurezza e propaga l'eccezione.
+     *
+     * @param[inout] archivio L'archivio in memoria da modificare: in
+     *               ingresso contiene lo stato corrente, in uscita lo
+     *               stato dopo la modifica.
+     * @return Il risultato dell'operazione, utilizzato dal servizio per
+     *         costruire l'esito e le eventuali notifiche.
      */
     R applica(Archivio archivio) throws OperazioneRifiutataException;
 }

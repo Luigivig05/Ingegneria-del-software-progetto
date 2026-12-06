@@ -1,6 +1,7 @@
 /**
  * @file EsitoOperazione.java
- * @brief Esito di un'operazione completata, restituito all'interfaccia grafica.
+ * @brief Esito di un'operazione completata, restituito all'interfaccia
+ *        grafica.
  *
  * Oggetto di esito del package logica: e' il valore restituito dai
  * metodi di ServizioAule, ServizioDocenti e ServizioPrenotazioni che
@@ -10,7 +11,7 @@
  * GestoreArchivio, con la persistenza o con le notifiche.
  *
  * @author Gruppo 21 (Piro, Salerno, Rizzi, Viggiano)
- * @date 05/12/2026
+ * @date 06/12/2026
  * @version 1.1
  */
 package prenotazioneaule.logica;
@@ -19,27 +20,36 @@ import java.util.List;
 import prenotazioneaule.modello.Conflitto;
 
 /**
- * @brief Esito immutabile di un'operazione completata e salvata su file, restituito all'interfaccia grafica.
+ * @brief Esito immutabile di un'operazione completata e salvata su
+ *        file, restituito all'interfaccia grafica.
  *
  * Viene creato solo al termine di un'operazione riuscita, dopo il
  * salvataggio dell'archivio e l'eventuale registrazione delle
  * notifiche. Se l'operazione viene rifiutata o il salvataggio fallisce,
  * il servizio non restituisce un esito ma solleva un'eccezione
- * (OperazioneRifiutataException o ErrorePersistenzaException).
+ * (OperazioneRifiutataException o ErrorePersistenzaException), che
+ * l'interfaccia comunica con un messaggio di errore (IU3.6, IU3.7).
  *
  * L'esito contiene:
- * - il messaggio riepilogativo dell'operazione (IU3.6);
+ * - il messaggio di conferma dell'operazione (es. UC13 passo 15,
+ *   UC16 passo 7);
  * - l'esito del salvataggio, da mostrare nella barra di stato
  *   (FI6.1d, IU1.1b);
  * - le date saltate per conflitto, solo per le serie ricorrenti
  *   (FI3.4e, FI7.3a, IU3.2);
  * - l'esito delle notifiche e-mail, se l'operazione le prevede (UC17).
  *
+ * La conferma di un'operazione riuscita non apre finestre di dialogo
+ * modali: viene mostrata tramite la barra di stato e l'aggiornamento
+ * delle viste. Le date saltate e il mancato invio dell'e-mail sono
+ * invece comunicati con una finestra di dialogo tramite GestoreMessaggi.
+ *
  * @invariant `getEsitoSalvataggio().isRiuscito()` e' true.
  * @invariant #getConflitti non restituisce mai null.
  *
  * @see EsitoSalvataggio
  * @see EsitoNotifica
+ * @see BarraStato#aggiorna
  */
 public class EsitoOperazione {
     private final String messaggio;
@@ -50,7 +60,13 @@ public class EsitoOperazione {
     /**
      * @brief Crea l'esito di un'operazione completata.
      *
-     * @param[in] messaggio Messaggio riepilogativo per il Segretario,
+     * @pre `messaggio != null` e non vuoto.
+     * @pre `esitoSalvataggio != null` e `esitoSalvataggio.isRiuscito()`.
+     * @pre `conflitti != null`.
+     * @post I getter restituiscono i valori ricevuti; l'esito non puo'
+     *       piu' essere modificato.
+     *
+     * @param[in] messaggio Messaggio di conferma per il Segretario,
      *            comprensibile e privo di dettagli tecnici (NF14); per le
      *            serie indica il numero di occorrenze registrate,
      *            modificate o cancellate (UC13 passo 15, UC16 passo 7).
@@ -63,11 +79,6 @@ public class EsitoOperazione {
      * @param[in] esitoNotifica Esito della registrazione delle e-mail
      *            (vedi GestoreNotifiche#generaERegistra), oppure null se
      *            l'operazione non prevede notifiche.
-     * @pre `messaggio != null` e non vuoto.
-     * @pre `esitoSalvataggio != null` e `esitoSalvataggio.isRiuscito()`.
-     * @pre `conflitti != null`.
-     * @post I getter restituiscono i valori ricevuti; l'esito non puo'
-     *       piu' essere modificato.
      */
     public EsitoOperazione(String messaggio, EsitoSalvataggio esitoSalvataggio,
                            List<Conflitto> conflitti, EsitoNotifica esitoNotifica) {
@@ -78,8 +89,12 @@ public class EsitoOperazione {
     }
 
     /**
-     * @brief Restituisce il messaggio riepilogativo dell'operazione.
-     * @return Il messaggio da mostrare al Segretario (IU3.6); mai null.
+     * @brief Restituisce il messaggio di conferma dell'operazione.
+     *
+     * L'interfaccia lo mostra senza finestre modali, tramite
+     * BarraStato#mostraMessaggio.
+     *
+     * @return Il messaggio da mostrare al Segretario; mai null.
      */
     public String getMessaggio() {
         return messaggio;
@@ -98,16 +113,17 @@ public class EsitoOperazione {
     }
 
     /**
-     * @brief Restituisce le date saltate per conflitto in una serie ricorrente.
+     * @brief Restituisce le date saltate per conflitto in una serie
+     *        ricorrente.
      *
      * Le date sono quelle non registrate nell'inserimento di una serie
      * (FI3.4e, UC13 flusso 12a) o non modificate nella modifica delle
      * occorrenze future (FI7.3a, UC18 flusso 8a), quando i conflitti non
      * superano il 20%. L'interfaccia le mostra con il relativo tipo di
-     * sovrapposizione (IU3.2).
+     * sovrapposizione tramite GestoreMessaggi (IU3.2).
      *
      * @return La lista dei conflitti; vuota se nessuna data e' stata
-     *         saltata o se l'operazione non riguarda una serie.
+     *         saltata o se l'operazione non riguarda una serie. Mai null.
      */
     public List<Conflitto> getConflitti() {
         return conflitti;

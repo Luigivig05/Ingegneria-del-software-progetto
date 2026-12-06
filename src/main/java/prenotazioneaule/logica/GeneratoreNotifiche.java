@@ -8,7 +8,7 @@
  * affidato a RegistroEmail tramite GestoreNotifiche#generaERegistra.
  *
  * @author Gruppo 21 (Piro, Salerno, Rizzi, Viggiano)
- * @date 05/12/2026
+ * @date 06/12/2026
  * @version 1.1
  */
 package prenotazioneaule.logica;
@@ -40,24 +40,6 @@ import prenotazioneaule.notifiche.Email;
 public class GeneratoreNotifiche {
 
     /**
-     * @brief Compone l'e-mail di conferma di avvenuta registrazione di un
-     *        docente (FI2.1a, UC7 passo 8).
-     *
-     * L'e-mail conferma al docente la registrazione nell'archivio e ne
-     * consente la verifica dell'indirizzo istituzionale (UC17 2c).
-     *
-     * @param[in] evento L'evento da notificare.
-     * @pre `evento != null`
-     * @pre `evento.getTipo()` vale TipoEventoNotifica#REGISTRAZIONE_DOCENTE
-     *      e `evento.getDocente() != null`.
-     * @return Una lista con una sola e-mail, destinata all'indirizzo del
-     *         docente registrato.
-     */
-    public List<Email> registrazioneDocente(EventoNotifiche evento) {
-        throw new UnsupportedOperationException("Da implementare");
-    }
-
-     /**
      * @brief Compone l'e-mail di conferma di una nuova prenotazione
      *        singola (FI3.6a, UC12 passo 9).
      *
@@ -65,14 +47,39 @@ public class GeneratoreNotifiche {
      * denominazione dell'attivita', data, ora di inizio, ora di fine e
      * docente responsabile (UC17 2a).
      *
-     * @param[in] evento L'evento da notificare.
-     * @pre `evento != null`
+     * @pre `evento != null`.
      * @pre `evento.getTipo()` vale TipoEventoNotifica#NUOVA_PRENOTAZIONE
      *      e `evento.getPrenotazioni()` contiene una sola prenotazione.
+     * @post L'evento non viene modificato.
+     *
+     * @param[in] evento L'evento da notificare.
      * @return Una lista con una sola e-mail, destinata al docente
      *         responsabile della prenotazione.
      */
     public List<Email> prenotazione(EventoNotifiche evento) {
+        throw new UnsupportedOperationException("Da implementare");
+    }
+
+    /**
+     * @brief Compone l'e-mail riepilogativa dell'inserimento di una serie
+     *        ricorrente (FI3.6a, UC13 passo 14).
+     *
+     * Il corpo contiene aula, tipo e denominazione dell'attivita',
+     * elenco completo delle date effettivamente registrate, ora di
+     * inizio, ora di fine e docente responsabile (UC17 2b). Le date
+     * saltate per conflitto non compaiono nell'elenco.
+     *
+     * @pre `evento != null`.
+     * @pre `evento.getTipo()` vale TipoEventoNotifica#SERIE_RICORRENTE e
+     *      `evento.getPrenotazioni()` contiene le occorrenze salvate della
+     *      stessa serie (almeno una).
+     * @post L'evento non viene modificato.
+     *
+     * @param[in] evento L'evento da notificare.
+     * @return Una lista con una sola e-mail, destinata al docente
+     *         responsabile della serie.
+     */
+    public List<Email> serie(EventoNotifiche evento) {
         throw new UnsupportedOperationException("Da implementare");
     }
 
@@ -87,11 +94,13 @@ public class GeneratoreNotifiche {
      * denominazione dell'attivita', elenco delle date modificate, ora di
      * inizio, ora di fine e docente responsabile (UC17 2b).
      *
-     * @param[in] evento L'evento da notificare.
-     * @pre `evento != null`
+     * @pre `evento != null`.
      * @pre `evento.getTipo()` vale TipoEventoNotifica#MODIFICA_PRENOTAZIONE
      *      e `evento.getPrenotazioni()` non e' vuota; se contiene piu'
      *      prenotazioni, appartengono alla stessa serie.
+     * @post L'evento non viene modificato.
+     *
+     * @param[in] evento L'evento da notificare.
      * @return Una lista con una sola e-mail, destinata al docente
      *         responsabile.
      */
@@ -110,12 +119,14 @@ public class GeneratoreNotifiche {
      * denominazione dell'attivita', elenco delle date cancellate, ora di
      * inizio, ora di fine e docente responsabile (UC17 2b).
      *
-     * @param[in] evento L'evento da notificare.
-     * @pre `evento != null`
+     * @pre `evento != null`.
      * @pre `evento.getTipo()` vale
      *      TipoEventoNotifica#CANCELLAZIONE_PRENOTAZIONE e
      *      `evento.getPrenotazioni()` non e' vuota; se contiene piu'
      *      prenotazioni, appartengono alla stessa serie.
+     * @post L'evento non viene modificato.
+     *
+     * @param[in] evento L'evento da notificare.
      * @return Una lista con una sola e-mail, destinata al docente
      *         responsabile.
      */
@@ -124,39 +135,20 @@ public class GeneratoreNotifiche {
     }
 
     /**
-     * @brief Compone l'e-mail riepilogativa dell'inserimento di una serie
-     *        ricorrente (FI3.6a, UC13 passo 14).
-     *
-     * Il corpo contiene aula, tipo e denominazione dell'attivita',
-     * elenco completo delle date effettivamente registrate, ora di
-     * inizio, ora di fine e docente responsabile (UC17 2b). Le date
-     * saltate per conflitto non compaiono nell'elenco.
-     *
-     * @param[in] evento L'evento da notificare.
-     * @pre `evento != null`
-     * @pre `evento.getTipo()` vale TipoEventoNotifica#SERIE_RICORRENTE e
-     *      `evento.getPrenotazioni()` contiene le occorrenze salvate della
-     *      stessa serie (almeno una).
-     * @return Una lista con una sola e-mail, destinata al docente
-     *         responsabile della serie.
-     */
-    public List<Email> serie(EventoNotifiche evento) {
-        throw new UnsupportedOperationException("Da implementare");
-    }
-
-    /**
      * @brief Compone le e-mail ai docenti con prenotazioni future
      *        nell'aula di cui e' stata ridotta la capienza (FI1.2b, UC3
-     *        flusso 5a).
+     *        flusso 6a).
      *
      * Ogni e-mail contiene i dati aggiornati dell'aula e l'elenco delle
-     * sole prenotazioni future del docente destinatario (UC17 2d).
+     * sole prenotazioni future del docente destinatario (UC17 2c).
      *
-     * @param[in] evento L'evento da notificare.
-     * @pre `evento != null`
+     * @pre `evento != null`.
      * @pre `evento.getTipo()` vale TipoEventoNotifica#RIDUZIONE_CAPIENZA,
      *      `evento.getAula() != null` e `evento.getPrenotazioni()` non e'
      *      vuota.
+     * @post L'evento non viene modificato.
+     *
+     * @param[in] evento L'evento da notificare.
      * @return Una e-mail per ciascun docente distinto responsabile di
      *         almeno una delle prenotazioni dell'evento.
      */
@@ -171,17 +163,39 @@ public class GeneratoreNotifiche {
      *
      * Ogni e-mail identifica l'aula cancellata ed elenca le sole
      * prenotazioni rimosse del docente destinatario, con tipo e
-     * denominazione dell'attivita', data e intervallo orario (UC17 2e).
+     * denominazione dell'attivita', data e intervallo orario (UC17 2d).
      *
-     * @param[in] evento L'evento da notificare.
-     * @pre `evento != null`
+     * @pre `evento != null`.
      * @pre `evento.getTipo()` vale TipoEventoNotifica#CANCELLAZIONE_AULA,
      *      `evento.getAula() != null` e `evento.getPrenotazioni()` non e'
      *      vuota.
+     * @post L'evento non viene modificato.
+     *
+     * @param[in] evento L'evento da notificare.
      * @return Una e-mail per ciascun docente distinto responsabile di
      *         almeno una delle prenotazioni rimosse.
      */
     public List<Email> cancellazioneAula(EventoNotifiche evento) {
+        throw new UnsupportedOperationException("Da implementare");
+    }
+
+    /**
+     * @brief Compone l'e-mail di conferma di avvenuta registrazione di un
+     *        docente (FI2.1a, UC7 passo 8).
+     *
+     * L'e-mail conferma al docente la registrazione nell'archivio e ne
+     * consente la verifica dell'indirizzo istituzionale (UC17 2e).
+     *
+     * @pre `evento != null`.
+     * @pre `evento.getTipo()` vale TipoEventoNotifica#REGISTRAZIONE_DOCENTE
+     *      e `evento.getDocente() != null`.
+     * @post L'evento non viene modificato.
+     *
+     * @param[in] evento L'evento da notificare.
+     * @return Una lista con una sola e-mail, destinata all'indirizzo del
+     *         docente registrato.
+     */
+    public List<Email> registrazioneDocente(EventoNotifiche evento) {
         throw new UnsupportedOperationException("Da implementare");
     }
 }
