@@ -1,0 +1,26 @@
+var searchData=
+[
+  ['elenca_0',['elenca',['../classprenotazioneaule_1_1logica_1_1_servizio_prenotazioni.html#a0d97b892d4702d2395500c04b95483d8',1,'prenotazioneaule::logica::ServizioPrenotazioni']]],
+  ['elenco_1',['elenco',['../classprenotazioneaule_1_1logica_1_1_servizio_aule.html#a95b0696f245e986d7cff0a2babe1364e',1,'prenotazioneaule.logica.ServizioAule.elenco()'],['../classprenotazioneaule_1_1logica_1_1_servizio_docenti.html#a4804ccb42b2a198db8bef7e226a89523',1,'prenotazioneaule.logica.ServizioDocenti.elenco()']]],
+  ['elimina_2',['elimina',['../classprenotazioneaule_1_1logica_1_1_servizio_aule.html#a142d685521f7241b440c793c96f63d39',1,'prenotazioneaule.logica.ServizioAule.elimina()'],['../classprenotazioneaule_1_1logica_1_1_servizio_docenti.html#aa4963af966939f529bc9cf3608eadbe1',1,'prenotazioneaule.logica.ServizioDocenti.elimina()']]],
+  ['eliminaaula_3',['eliminaAula',['../classprenotazioneaule_1_1interfaccia_1_1_schermata_aule.html#ad109899e7d1dbb3936a53a41c5012336',1,'prenotazioneaule::interfaccia::SchermataAule']]],
+  ['eliminadocente_4',['eliminaDocente',['../classprenotazioneaule_1_1interfaccia_1_1_schermata_docenti.html#a20a16bb2f7fe1ad081c33f4cd750b884',1,'prenotazioneaule::interfaccia::SchermataDocenti']]],
+  ['email_5',['Email',['../classprenotazioneaule_1_1notifiche_1_1_email.html',1,'prenotazioneaule.notifiche.Email'],['../classprenotazioneaule_1_1notifiche_1_1_email.html#aac420c930cf18768bd39b15e90126a7a',1,'prenotazioneaule.notifiche.Email.Email()']]],
+  ['email_2ejava_6',['Email.java',['../_email_8java.html',1,'']]],
+  ['equals_7',['equals',['../classprenotazioneaule_1_1modello_1_1_fascia_oraria.html#acf52c2fc3351370907dc7d07beb767fe',1,'prenotazioneaule::modello::FasciaOraria']]],
+  ['errorepersistenzaexception_8',['ErrorePersistenzaException',['../classprenotazioneaule_1_1persistenza_1_1_errore_persistenza_exception.html',1,'prenotazioneaule.persistenza.ErrorePersistenzaException'],['../classprenotazioneaule_1_1persistenza_1_1_errore_persistenza_exception.html#aae33d3765cef9482db647a95842b8a0d',1,'prenotazioneaule.persistenza.ErrorePersistenzaException.ErrorePersistenzaException()']]],
+  ['errorepersistenzaexception_2ejava_9',['ErrorePersistenzaException.java',['../_errore_persistenza_exception_8java.html',1,'']]],
+  ['erroreregistrazioneemailexception_10',['ErroreRegistrazioneEmailException',['../classprenotazioneaule_1_1notifiche_1_1_errore_registrazione_email_exception.html',1,'prenotazioneaule.notifiche.ErroreRegistrazioneEmailException'],['../classprenotazioneaule_1_1notifiche_1_1_errore_registrazione_email_exception.html#a1904853b38a170babf5d6a50c4ed87d9',1,'prenotazioneaule.notifiche.ErroreRegistrazioneEmailException.ErroreRegistrazioneEmailException()']]],
+  ['erroreregistrazioneemailexception_2ejava_11',['ErroreRegistrazioneEmailException.java',['../_errore_registrazione_email_exception_8java.html',1,'']]],
+  ['errorivalidazione_12',['ErroriValidazione',['../classprenotazioneaule_1_1modello_1_1_errori_validazione.html',1,'prenotazioneaule::modello']]],
+  ['errorivalidazione_2ejava_13',['ErroriValidazione.java',['../_errori_validazione_8java.html',1,'']]],
+  ['esame_14',['ESAME',['../enumprenotazioneaule_1_1modello_1_1_tipo_attivita.html#a1a1839cb4b24d1458330ca1dab04faff',1,'prenotazioneaule::modello::TipoAttivita']]],
+  ['esitonotifica_15',['EsitoNotifica',['../classprenotazioneaule_1_1logica_1_1_esito_notifica.html',1,'prenotazioneaule.logica.EsitoNotifica'],['../classprenotazioneaule_1_1logica_1_1_esito_notifica.html#a0ab15cadd2013f9b9be2618e2ec36a73',1,'prenotazioneaule.logica.EsitoNotifica.EsitoNotifica()']]],
+  ['esitonotifica_2ejava_16',['EsitoNotifica.java',['../_esito_notifica_8java.html',1,'']]],
+  ['esitooperazione_17',['EsitoOperazione',['../classprenotazioneaule_1_1logica_1_1_esito_operazione.html',1,'prenotazioneaule.logica.EsitoOperazione'],['../classprenotazioneaule_1_1logica_1_1_esito_operazione.html#aa59356429b7d64ef200c20f803c66607',1,'prenotazioneaule.logica.EsitoOperazione.EsitoOperazione()']]],
+  ['esitooperazione_2ejava_18',['EsitoOperazione.java',['../_esito_operazione_8java.html',1,'']]],
+  ['esitosalvataggio_19',['EsitoSalvataggio',['../classprenotazioneaule_1_1logica_1_1_esito_salvataggio.html',1,'prenotazioneaule.logica.EsitoSalvataggio'],['../classprenotazioneaule_1_1logica_1_1_esito_salvataggio.html#a377854bc06aa2c60bb0aeaae7e8a59d8',1,'prenotazioneaule.logica.EsitoSalvataggio.EsitoSalvataggio()']]],
+  ['esitosalvataggio_2ejava_20',['EsitoSalvataggio.java',['../_esito_salvataggio_8java.html',1,'']]],
+  ['eventonotifiche_21',['EventoNotifiche',['../classprenotazioneaule_1_1logica_1_1_evento_notifiche.html',1,'prenotazioneaule.logica.EventoNotifiche'],['../classprenotazioneaule_1_1logica_1_1_evento_notifiche.html#a3d40bd8e36d261705dec3e45449ca1bc',1,'prenotazioneaule.logica.EventoNotifiche.EventoNotifiche()']]],
+  ['eventonotifiche_2ejava_22',['EventoNotifiche.java',['../_evento_notifiche_8java.html',1,'']]]
+];

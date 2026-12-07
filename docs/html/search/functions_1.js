@@ -1,0 +1,25 @@
+var searchData=
+[
+  ['calendarioaccademico_0',['CalendarioAccademico',['../classprenotazioneaule_1_1modello_1_1_calendario_accademico.html#a401f78891bf4bcaeff0fd97e5d22ed52',1,'prenotazioneaule::modello::CalendarioAccademico']]],
+  ['cambiasettimana_1',['cambiaSettimana',['../classprenotazioneaule_1_1interfaccia_1_1_schermata_prenotazioni.html#ad79f9d09194ea67695295f8d1c6d3265',1,'prenotazioneaule::interfaccia::SchermataPrenotazioni']]],
+  ['cancellaprenotazione_2',['cancellaPrenotazione',['../classprenotazioneaule_1_1interfaccia_1_1_schermata_prenotazioni.html#a81a24cb07cef5d4b84b52ba0026df6f6',1,'prenotazioneaule::interfaccia::SchermataPrenotazioni']]],
+  ['cancellaseriefutura_3',['cancellaSerieFutura',['../classprenotazioneaule_1_1logica_1_1_servizio_prenotazioni.html#ad9c9d322b1f95bd0fbcca6081b552c37',1,'prenotazioneaule::logica::ServizioPrenotazioni']]],
+  ['cancellasingola_4',['cancellaSingola',['../classprenotazioneaule_1_1logica_1_1_servizio_prenotazioni.html#a76fdc7d3e2c19b3dd1a08f97a4a36a01',1,'prenotazioneaule::logica::ServizioPrenotazioni']]],
+  ['cancellazioneaula_5',['cancellazioneAula',['../classprenotazioneaule_1_1logica_1_1_generatore_notifiche.html#a61a904020188eab8efb3ca77585e05f1',1,'prenotazioneaule::logica::GeneratoreNotifiche']]],
+  ['cancellazioneprenotazione_6',['cancellazionePrenotazione',['../classprenotazioneaule_1_1logica_1_1_generatore_notifiche.html#ab68a02d7861b6cadb3559a40788fc4bd',1,'prenotazioneaule::logica::GeneratoreNotifiche']]],
+  ['carica_7',['carica',['../classprenotazioneaule_1_1persistenza_1_1_gestore_persistenza.html#a0955e59b7c956ab09c771b86835cd147',1,'prenotazioneaule::persistenza::GestorePersistenza']]],
+  ['caricaarchivio_8',['caricaArchivio',['../classprenotazioneaule_1_1logica_1_1_gestore_archivio.html#adfaedb4b1ab7e2ad0901b6dad73e16cb',1,'prenotazioneaule::logica::GestoreArchivio']]],
+  ['cerca_9',['cerca',['../classprenotazioneaule_1_1logica_1_1_servizio_aule.html#a29f822da2cb20d66972e213498d9c730',1,'prenotazioneaule.logica.ServizioAule.cerca()'],['../classprenotazioneaule_1_1logica_1_1_servizio_docenti.html#a753f4dbcc53ebcf5c438f396d4813b89',1,'prenotazioneaule.logica.ServizioDocenti.cerca()']]],
+  ['cercaaule_10',['cercaAule',['../classprenotazioneaule_1_1interfaccia_1_1_schermata_aule.html#ad4dcd27645dd8d440cc1a00ea1f64848',1,'prenotazioneaule::interfaccia::SchermataAule']]],
+  ['cercaauledisponibili_11',['cercaAuleDisponibili',['../classprenotazioneaule_1_1interfaccia_1_1_schermata_prenotazioni.html#a2de13ad546d7abcbd102a7d1d3bfd996',1,'prenotazioneaule.interfaccia.SchermataPrenotazioni.cercaAuleDisponibili()'],['../classprenotazioneaule_1_1logica_1_1_servizio_disponibilita.html#a82cad25f4ca236b0bb47471005cf8716',1,'prenotazioneaule.logica.ServizioDisponibilita.cercaAuleDisponibili()']]],
+  ['cercadocenti_12',['cercaDocenti',['../classprenotazioneaule_1_1interfaccia_1_1_schermata_docenti.html#a9d7fd3aea37f324e1b475784d49aff29',1,'prenotazioneaule::interfaccia::SchermataDocenti']]],
+  ['condata_13',['conData',['../classprenotazioneaule_1_1modello_1_1_fascia_oraria.html#a7a7056261101b9a5aaa8acf3cf2e7904',1,'prenotazioneaule::modello::FasciaOraria']]],
+  ['conflittiexception_14',['ConflittiException',['../classprenotazioneaule_1_1logica_1_1_conflitti_exception.html#aa9bdc11a22aae7719765bb462b965ea4',1,'prenotazioneaule::logica::ConflittiException']]],
+  ['conflitto_15',['Conflitto',['../classprenotazioneaule_1_1modello_1_1_conflitto.html#ae5dd9f9567485d12ec005a9d9a51013b',1,'prenotazioneaule::modello::Conflitto']]],
+  ['contaoccorrenzefuture_16',['contaOccorrenzeFuture',['../classprenotazioneaule_1_1logica_1_1_servizio_prenotazioni.html#a34fe6fd50e5dafd49920797c3de43407',1,'prenotazioneaule::logica::ServizioPrenotazioni']]],
+  ['contaprenotazionifuture_17',['contaPrenotazioniFuture',['../classprenotazioneaule_1_1logica_1_1_servizio_aule.html#aeeae203bb6de821def5afe2b61e4d413',1,'prenotazioneaule.logica.ServizioAule.contaPrenotazioniFuture()'],['../classprenotazioneaule_1_1logica_1_1_servizio_docenti.html#ae0178274c3bcd1b2d03b201dd68783e0',1,'prenotazioneaule.logica.ServizioDocenti.contaPrenotazioniFuture()']]],
+  ['copia_18',['copia',['../classprenotazioneaule_1_1modello_1_1_archivio.html#a3fd486f97e4bd1204eca1a968aa0dbca',1,'prenotazioneaule::modello::Archivio']]],
+  ['criteridisponibilita_19',['CriteriDisponibilita',['../classprenotazioneaule_1_1logica_1_1_criteri_disponibilita.html#a47e36dd09bfe415d9db81d477e9852e7',1,'prenotazioneaule::logica::CriteriDisponibilita']]],
+  ['criteriricercaaula_20',['CriteriRicercaAula',['../classprenotazioneaule_1_1modello_1_1_criteri_ricerca_aula.html#a34866b82ed0b1616df22f2f006b4ea2e',1,'prenotazioneaule::modello::CriteriRicercaAula']]],
+  ['criteriricercadocente_21',['CriteriRicercaDocente',['../classprenotazioneaule_1_1modello_1_1_criteri_ricerca_docente.html#a609493eb805ce9fc67a8f0e704522e44',1,'prenotazioneaule::modello::CriteriRicercaDocente']]]
+];
