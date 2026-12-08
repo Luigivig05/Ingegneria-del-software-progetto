@@ -11,6 +11,9 @@
  */
 package prenotazioneaule.modello;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 /**
  * @brief Raccoglie i messaggi di errore associati ai singoli campi di un modulo (IU2.5, IU3.1).
  *
@@ -24,6 +27,12 @@ package prenotazioneaule.modello;
  */
 public class ErroriValidazione {
 
+    private static final String SEPARATORE = "\n"; // Separatore tra i messaggi nella vista aggregata restituita da getMessaggio().
+    
+    // LinkedHashMap (e non HashMap) per conservare l'ordine di inserimento: i messaggi vengono
+    // mostrati all'utente nello stesso ordine in cui i campi compaiono nel modulo.
+    private final Map<String, String> errori = new LinkedHashMap<>(); // Associazione campo -> messaggio di errore.
+    
     /**
      * @brief Registra un messaggio di errore associato al campo specificato.
      *
@@ -38,7 +47,9 @@ public class ErroriValidazione {
      * @see #getMessaggio(String)
      */
     public void aggiungi(String campo, String messaggio) {
-        throw new UnsupportedOperationException("Da implementare");
+        // putIfAbsent invece di put: un secondo errore sullo stesso campo non deve sovrascrivere il primo,
+        // che e' il piu' significativo perche' i controlli vanno dal generale al particolare.
+        errori.putIfAbsent(campo, messaggio);
     }
 
     /**
@@ -49,7 +60,7 @@ public class ErroriValidazione {
      * @return true se non e' presente alcun errore (tutti i campi verificati sono validi), false se e' stato registrato almeno un errore.
      */
     public boolean isVuoto() {
-        throw new UnsupportedOperationException("Da implementare");
+        return errori.isEmpty();
     }
 
     /**
@@ -62,7 +73,8 @@ public class ErroriValidazione {
      * @see #isVuoto
      */
     public String getMessaggio() {
-        throw new UnsupportedOperationException("Da implementare");
+        // String.join restituisce "" se non ci sono errori, come richiesto dalla postcondizione.
+        return String.join(SEPARATORE, errori.values());
     }
 
     /**
@@ -77,6 +89,6 @@ public class ErroriValidazione {
      * @return Il messaggio di errore associato al campo, oppure null se per quel campo non sono stati registrati errori.
      */
     public String getMessaggio(String campo) {
-        throw new UnsupportedOperationException("Da implementare");
+        return errori.get(campo);
     }
 }

@@ -11,7 +11,7 @@
 package prenotazioneaule.modello;
 
 /**
- * @brief Centralizza i pattern testuali condivisi di date e orari (IU4.4).
+ * @brief Centralizza i pattern testuali condivisi di date e orari (IU4.2, IU4.3).
  *
  * Classe di utilita' del dominio che espone come costanti pubbliche immutabili i formati standard utilizzati per rappresentare e analizzare date (gg/mm/aaaa) e orari (HH:mm) nell'interfaccia utente, nelle notifiche e nei filtri.
  *
@@ -29,4 +29,11 @@ public class FormatiDataOra {
      * @brief Pattern standard di formattazione e parsing degli orari (HH:mm).
      */
     public static final String FORMATO_ORA = "HH:mm";
+    
+    /**
+     * @brief Costruttore privato per impedire l'istanziazione della classe di utilita'.
+     */
+    private FormatiDataOra() {
+    }
+    
 }
