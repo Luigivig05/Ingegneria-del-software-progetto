@@ -10,7 +10,9 @@
  */
 package prenotazioneaule.modello;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.Set;
 
 /**
@@ -25,7 +27,13 @@ import java.util.Set;
  * @see SerieRicorrente
  */
 public class CalendarioAccademico {
-    private Set<LocalDate> giorniNonDidattici;
+    /**
+     * @brief Giorno della settimana sempre non didattico, indipendentemente dalle date dell'insieme (domenica).
+     */
+    public static final DayOfWeek GIORNO_FESTIVO_SETTIMANALE = DayOfWeek.SUNDAY;
+
+    // final: il riferimento all'insieme non cambia dopo la costruzione.
+    private final Set<LocalDate> giorniNonDidattici;
 
     /**
      * @brief Costruisce un nuovo calendario accademico a partire dall'insieme delle date non didattiche.
@@ -37,7 +45,9 @@ public class CalendarioAccademico {
      * @param[in] giorniNonDidattici L'insieme delle date festive o di sospensione didattica da considerare non prenotabili (eventualmente vuoto).
      */
     public CalendarioAccademico(Set<LocalDate> giorniNonDidattici) {
-        this.giorniNonDidattici = giorniNonDidattici;
+        // Copia dell'insieme ricevuto: se il chiamante modifica in seguito il proprio insieme,
+        // il calendario non cambia "di nascosto".
+        this.giorniNonDidattici = new HashSet<>(giorniNonDidattici);
     }
 
     /**
@@ -52,6 +62,8 @@ public class CalendarioAccademico {
      * @return true se la data e' festiva o di sospensione didattica, false se e' un giorno didattico prenotabile.
      */
     public boolean isNonDidattico(LocalDate data) {
-        throw new UnsupportedOperationException("Da implementare");
+        // La domenica e' gestita qui e non inserita a mano nell'insieme: cosi' vale per qualunque anno
+        // e la regola sta in un solo punto, usato sia dal Diario Settimanale sia dalle serie ricorrenti.
+        return data.getDayOfWeek() == GIORNO_FESTIVO_SETTIMANALE || giorniNonDidattici.contains(data);
     }
 }
