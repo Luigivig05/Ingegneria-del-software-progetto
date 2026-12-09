@@ -24,7 +24,7 @@ import prenotazioneaule.persistenza.GestorePersistenza;
  *        su file (UC1, UC19, FI6.1b, FI6.1d, FI6.3a).
  *
  * Ogni modifica alle aule, ai docenti e alle prenotazioni deve avvenire
- * tramite GestoreArchivio GestoreArchivio#esegui, che la applica, salva l'archivio su file e, in caso
+ * tramite GestoreArchivio#esegui, che la applica, salva l'archivio su file e, in caso
  * di errore, ripristina lo stato precedente: in questo modo l'archivio
  * in memoria e quello su file restano allineati (FI6.1b, NF3) e una
  * modifica non salvata non resta in memoria (FI6.3a). L'archivio
