@@ -42,7 +42,7 @@ public class GestorePersistenza {
      * @param[in] percorsoFile Percorso del file binario locale dell'archivio.
      *
      * @see #carica()
-     * @see #salva(Archivio)
+     * @see #salva(Archivio) 
      */
     public GestorePersistenza(Path percorsoFile) {
         this.percorsoFile = percorsoFile; 
