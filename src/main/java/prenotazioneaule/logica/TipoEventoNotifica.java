@@ -23,11 +23,11 @@ package prenotazioneaule.logica;
  * @see GestoreNotifiche
  */
 public enum TipoEventoNotifica {
-    REGISTRAZIONE_DOCENTE,      
-    NUOVA_PRENOTAZIONE,        
-    MODIFICA_PRENOTAZIONE,      
-    CANCELLAZIONE_PRENOTAZIONE, 
-    SERIE_RICORRENTE,           
-    RIDUZIONE_CAPIENZA,        
-    CANCELLAZIONE_AULA         
+    REGISTRAZIONE_DOCENTE,      ///< Registrazione di un nuovo docente.
+    NUOVA_PRENOTAZIONE,         ///< Inserimento di una prenotazione singola.
+    MODIFICA_PRENOTAZIONE,      ///< Modifica di una prenotazione.
+    CANCELLAZIONE_PRENOTAZIONE, ///< Cancellazione di una prenotazione.
+    SERIE_RICORRENTE,           ///< Inserimento di una serie ricorrente.
+    RIDUZIONE_CAPIENZA,         ///< Riduzione della capienza di un'aula.
+    CANCELLAZIONE_AULA          ///< Cancellazione di un'aula.      
 }
