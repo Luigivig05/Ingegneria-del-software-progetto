@@ -39,7 +39,7 @@ public class RegistroEmail {
      *
      * @param[in] percorsoLog Percorso del file di log locale su cui accodare le e-mail.
      *
-     * @see #registraTutte(List)
+     * @see #registraTutte
      */
     public RegistroEmail(Path percorsoLog) {
         this.percorsoLog = percorsoLog;
