@@ -1,0 +1,21 @@
+var searchData=
+[
+  ['salva_0',['salva',['../classprenotazioneaule_1_1persistenza_1_1_gestore_persistenza.html#aa55c39e86be6c13ffba7c8adff6a3e00',1,'prenotazioneaule::persistenza::GestorePersistenza']]],
+  ['schermataaule_1',['SchermataAule',['../classprenotazioneaule_1_1interfaccia_1_1_schermata_aule.html#a0dc643a97af78f60c195629d9f21159c',1,'prenotazioneaule::interfaccia::SchermataAule']]],
+  ['schermatadiariosettimanale_2',['SchermataDiarioSettimanale',['../classprenotazioneaule_1_1interfaccia_1_1_schermata_diario_settimanale.html#abb61a66f51a268fd6697cc23515a78eb',1,'prenotazioneaule::interfaccia::SchermataDiarioSettimanale']]],
+  ['schermatadocenti_3',['SchermataDocenti',['../classprenotazioneaule_1_1interfaccia_1_1_schermata_docenti.html#acb6fd7e3b7bec10125acb9674b344bcd',1,'prenotazioneaule::interfaccia::SchermataDocenti']]],
+  ['schermatahome_4',['SchermataHome',['../classprenotazioneaule_1_1interfaccia_1_1_schermata_home.html#aa962cf67e0850a0eb108816d5afdf7cb',1,'prenotazioneaule::interfaccia::SchermataHome']]],
+  ['schermataprenotazioni_5',['SchermataPrenotazioni',['../classprenotazioneaule_1_1interfaccia_1_1_schermata_prenotazioni.html#a8d95b7ae0b78f87bc28677b8e2b7b58f',1,'prenotazioneaule::interfaccia::SchermataPrenotazioni']]],
+  ['selezionadatafinericorrenza_6',['selezionaDataFineRicorrenza',['../classprenotazioneaule_1_1interfaccia_1_1_schermata_prenotazioni.html#a01bb102de25e92c793cb093266462b32',1,'prenotazioneaule::interfaccia::SchermataPrenotazioni']]],
+  ['selezionaorafine_7',['selezionaOraFine',['../classprenotazioneaule_1_1interfaccia_1_1_schermata_diario_settimanale.html#adb429513a7dd0ab635a60a0a3ce68998',1,'prenotazioneaule::interfaccia::SchermataDiarioSettimanale']]],
+  ['selezionaprenotazioni_8',['selezionaPrenotazioni',['../classprenotazioneaule_1_1modello_1_1_archivio.html#a7b2d0141bd6df0db6f2089ae08c3963f',1,'prenotazioneaule::modello::Archivio']]],
+  ['selezionaslot_9',['selezionaSlot',['../classprenotazioneaule_1_1interfaccia_1_1_schermata_diario_settimanale.html#aefc206e9073ba28e9f8ce860a85bcf4e',1,'prenotazioneaule::interfaccia::SchermataDiarioSettimanale']]],
+  ['serie_10',['serie',['../classprenotazioneaule_1_1logica_1_1_generatore_notifiche.html#a9c82df881a7cfe4468a72bc09d38c80c',1,'prenotazioneaule::logica::GeneratoreNotifiche']]],
+  ['seriericorrente_11',['SerieRicorrente',['../classprenotazioneaule_1_1modello_1_1_serie_ricorrente.html#ab422f72ec0eb89400598e7840f5564a4',1,'prenotazioneaule::modello::SerieRicorrente']]],
+  ['servizioaule_12',['ServizioAule',['../classprenotazioneaule_1_1logica_1_1_servizio_aule.html#aeae1801d7d59392e9b432b1b223134cf',1,'prenotazioneaule::logica::ServizioAule']]],
+  ['serviziodisponibilita_13',['ServizioDisponibilita',['../classprenotazioneaule_1_1logica_1_1_servizio_disponibilita.html#a4a195f943d0396e77c64433729f07286',1,'prenotazioneaule::logica::ServizioDisponibilita']]],
+  ['serviziodocenti_14',['ServizioDocenti',['../classprenotazioneaule_1_1logica_1_1_servizio_docenti.html#af8284c3294bf4441b5b91460b3e1371a',1,'prenotazioneaule::logica::ServizioDocenti']]],
+  ['servizioprenotazioni_15',['ServizioPrenotazioni',['../classprenotazioneaule_1_1logica_1_1_servizio_prenotazioni.html#a6dedd98c3cc2a60530aa96080aecb2aa',1,'prenotazioneaule::logica::ServizioPrenotazioni']]],
+  ['sisovrapponea_16',['siSovrapponeA',['../classprenotazioneaule_1_1modello_1_1_fascia_oraria.html#adaa74b77e1da8d8748dd09c0bb4c85f9',1,'prenotazioneaule::modello::FasciaOraria']]],
+  ['soddisfattoda_17',['soddisfattoDa',['../interfaceprenotazioneaule_1_1modello_1_1_criterio.html#a07baef9547692c14da4e521efe3d151a',1,'prenotazioneaule.modello.Criterio.soddisfattoDa()'],['../classprenotazioneaule_1_1modello_1_1_criteri_ricerca_aula.html#a6b68aa27a02535ceb66465d62748acf9',1,'prenotazioneaule.modello.CriteriRicercaAula.soddisfattoDa()'],['../classprenotazioneaule_1_1modello_1_1_criteri_ricerca_docente.html#aae442a69122a804ca223e5b6afba38d4',1,'prenotazioneaule.modello.CriteriRicercaDocente.soddisfattoDa()'],['../classprenotazioneaule_1_1modello_1_1_filtro_prenotazioni.html#a1c3082e0332422d2e87783611fa77593',1,'prenotazioneaule.modello.FiltroPrenotazioni.soddisfattoDa()']]]
+];

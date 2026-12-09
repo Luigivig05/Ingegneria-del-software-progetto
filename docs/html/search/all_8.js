@@ -1,0 +1,23 @@
+var searchData=
+[
+  ['impostaricorrenza_0',['impostaRicorrenza',['../classprenotazioneaule_1_1interfaccia_1_1_schermata_prenotazioni.html#a2d59d2ee449bc55e7e99bafd2d05b8e4',1,'prenotazioneaule::interfaccia::SchermataPrenotazioni']]],
+  ['impostaslot_1',['impostaSlot',['../classprenotazioneaule_1_1interfaccia_1_1_schermata_prenotazioni.html#a774bdcaeef7b5c81cab4061e8b461e2d',1,'prenotazioneaule.interfaccia.SchermataPrenotazioni.impostaSlot()'],['../classprenotazioneaule_1_1modello_1_1_diario_settimanale.html#a525c9b86e7f356d045d0c0b8a67def07',1,'prenotazioneaule.modello.DiarioSettimanale.impostaSlot()']]],
+  ['inserisci_2',['inserisci',['../classprenotazioneaule_1_1logica_1_1_servizio_aule.html#ae8483711980928928ecd8f0243fb71b6',1,'prenotazioneaule.logica.ServizioAule.inserisci()'],['../classprenotazioneaule_1_1logica_1_1_servizio_docenti.html#abe80ba826ccdc7a885490bfb20d6eaf5',1,'prenotazioneaule.logica.ServizioDocenti.inserisci()']]],
+  ['inserisciaula_3',['inserisciAula',['../classprenotazioneaule_1_1interfaccia_1_1_schermata_aule.html#a5e5e393c57074c3b12f4d049d01dafeb',1,'prenotazioneaule::interfaccia::SchermataAule']]],
+  ['inseriscidocente_4',['inserisciDocente',['../classprenotazioneaule_1_1interfaccia_1_1_schermata_docenti.html#a649ce3471cd40b547a396c4b342864c3',1,'prenotazioneaule::interfaccia::SchermataDocenti']]],
+  ['inserisciprenotazione_5',['inserisciPrenotazione',['../classprenotazioneaule_1_1interfaccia_1_1_schermata_prenotazioni.html#a7e10bb6bbe1a51be66af0993d1252d02',1,'prenotazioneaule::interfaccia::SchermataPrenotazioni']]],
+  ['inserisciricorrente_6',['inserisciRicorrente',['../classprenotazioneaule_1_1logica_1_1_servizio_prenotazioni.html#acd966daf9b0ec4f0aab7696bcd25ee64',1,'prenotazioneaule::logica::ServizioPrenotazioni']]],
+  ['inseriscisingola_7',['inserisciSingola',['../classprenotazioneaule_1_1logica_1_1_servizio_prenotazioni.html#aa199b51527c94295a8a7c41e64270641',1,'prenotazioneaule::logica::ServizioPrenotazioni']]],
+  ['iscoerente_8',['isCoerente',['../classprenotazioneaule_1_1modello_1_1_archivio.html#a0c5da7ba832f8ef8d99adb3ff51df994',1,'prenotazioneaule::modello::Archivio']]],
+  ['isconclusa_9',['isConclusa',['../classprenotazioneaule_1_1modello_1_1_prenotazione.html#a1047aff6995b1e0402b53ab973c1f16b',1,'prenotazioneaule::modello::Prenotazione']]],
+  ['isdataselezionabile_10',['isDataSelezionabile',['../classprenotazioneaule_1_1logica_1_1_servizio_disponibilita.html#a93d19541a2ebb45e016a646a29158eea',1,'prenotazioneaule::logica::ServizioDisponibilita']]],
+  ['isemailvalida_11',['isEmailValida',['../classprenotazioneaule_1_1modello_1_1_docente.html#ada6a620f997f734e0b5dcdea3c78b218',1,'prenotazioneaule::modello::Docente']]],
+  ['isfutura_12',['isFutura',['../classprenotazioneaule_1_1modello_1_1_prenotazione.html#a9d0ed79fad318cb5d71f49bf1c4747d8',1,'prenotazioneaule::modello::Prenotazione']]],
+  ['isnondidattico_13',['isNonDidattico',['../classprenotazioneaule_1_1modello_1_1_calendario_accademico.html#ae24717d49d15bc82f4922b78830e7839',1,'prenotazioneaule::modello::CalendarioAccademico']]],
+  ['isorariovalido_14',['isOrarioValido',['../classprenotazioneaule_1_1modello_1_1_fascia_oraria.html#aace50634393786ef0d41bb2456bbd5a7',1,'prenotazioneaule::modello::FasciaOraria']]],
+  ['isricorrente_15',['isRicorrente',['../classprenotazioneaule_1_1logica_1_1_dati_prenotazione.html#a651fc6777033f1703e716bee2c302359',1,'prenotazioneaule.logica.DatiPrenotazione.isRicorrente()'],['../classprenotazioneaule_1_1modello_1_1_prenotazione.html#a04a3cd4b5adad7e8af12e5de7b4b2bb1',1,'prenotazioneaule.modello.Prenotazione.isRicorrente()']]],
+  ['isriuscita_16',['isRiuscita',['../classprenotazioneaule_1_1logica_1_1_esito_notifica.html#ab109795b93fa1df7a6dedd3e220a6a59',1,'prenotazioneaule::logica::EsitoNotifica']]],
+  ['isriuscito_17',['isRiuscito',['../classprenotazioneaule_1_1logica_1_1_esito_salvataggio.html#af48639a21b9318fd4eaea239b6ed7a0b',1,'prenotazioneaule::logica::EsitoSalvataggio']]],
+  ['isvalido_18',['isValido',['../classprenotazioneaule_1_1logica_1_1_piano_serie.html#a6c35958a0a781fcd5871aca0591e120c',1,'prenotazioneaule::logica::PianoSerie']]],
+  ['isvuoto_19',['isVuoto',['../classprenotazioneaule_1_1modello_1_1_errori_validazione.html#a69073896ea5ef85f2ff2819fa0ebd29d',1,'prenotazioneaule.modello.ErroriValidazione.isVuoto()'],['../classprenotazioneaule_1_1modello_1_1_filtro_prenotazioni.html#a0aba0bc380e8c6026cd356a795df67ea',1,'prenotazioneaule.modello.FiltroPrenotazioni.isVuoto()']]]
+];

@@ -1,6 +1,9 @@
 /**
  * @file Aula.java
- * @brief Entita' Aula.
+ * @brief Definizione della classe Aula.
+ * 
+ * Modella l'entita' aula universitaria del dipartimento con i relativi dati anagrafici, le costanti per la validazione dei campi e il criterio di ordinamento alfabetico.
+ * 
  * @author Gruppo 21 (Piro, Salerno, Rizzi, Viggiano)
  * @date 04/12/2026
  * @version 1.0
@@ -12,38 +15,57 @@ import java.util.Comparator;
 
 /**
  * @brief Un'aula universitaria del dipartimento (ED1.1).
- * @invariant
- * Il codice identificativo non cambia dopo la creazione.
- * @invariant
- * La capienza e' strettamente positiva.
+ *
+ * Raccoglie i dati identificativi e logistici di un'aula (codice univoco, nome, edificio, piano e capienza) e mette a disposizione le costanti per la segnalazione degli errori di validazione e il comparatore per l'ordinamento alfabetico.
+ *
+ * @invariant Il codice identificativo dell'aula non e' nullo ne' vuoto e non cambia dopo la creazione.
+ * @invariant La capienza dell'aula e' strettamente positiva (> 0).
+ *
+ * @see ErroriValidazione
+ * @see Archivio
  */
 public class Aula implements Serializable {
     private static final long serialVersionUID = 1L;
+    
     /**
-     * @brief Identificativo del campo codice (per ErroriValidazione).
+     * @brief Identificativo del campo codice utilizzato nella validazione dei dati.
+     *
+     * @see ErroriValidazione
      */
     public static final String CAMPO_CODICE = "codice";
+    
     /**
-     * @brief Identificativo del campo nome.
+     * @brief Identificativo del campo nome utilizzato nella validazione dei dati.
+     *
+     * @see ErroriValidazione
      */
     public static final String CAMPO_NOME = "nome";
+    
     /**
-     * @brief Identificativo del campo edificio.
+     * @brief Identificativo del campo edificio utilizzato nella validazione dei dati.
+     *
+     * @see ErroriValidazione
      */
     public static final String CAMPO_EDIFICIO = "edificio";
+    
     /**
-     * @brief Identificativo del campo piano.
+     * @brief Identificativo del campo piano utilizzato nella validazione dei dati.
+     *
+     * @see ErroriValidazione
      */
     public static final String CAMPO_PIANO = "piano";
+    
     /**
-     * @brief Identificativo del campo capienza.
+     * @brief Identificativo del campo capienza utilizzato nella validazione dei dati.
+     *
+     * @see ErroriValidazione
      */
     public static final String CAMPO_CAPIENZA = "capienza";
+    
     /**
-     * @brief Ordinamento alfabetico per nome.
+     * @brief Comparatore per l'ordinamento alfabetico crescente delle aule in base al nome (senza distinzione tra maiuscole e minuscole).
      */
-    public static final Comparator<Aula> ORDINE_PER_NOME =
-            Comparator.comparing(Aula::getNome, String.CASE_INSENSITIVE_ORDER);
+    public static final Comparator<Aula> ORDINE_PER_NOME = Comparator.comparing(Aula::getNome, String.CASE_INSENSITIVE_ORDER);
 
     private final String codice;
     private String nome;
@@ -52,14 +74,19 @@ public class Aula implements Serializable {
     private int capienza;
 
     /**
-     * @brief Costruttore.
-     * @param[in] codice Codice identificativo univoco.
+     * @brief Costruisce una nuova istanza di Aula con i dati anagrafici specificati.
+     *
+     * @pre I dati forniti sono formalmente validi secondo #verificaDati (campi testuali non nulli ne' vuoti e capienza > 0).
+     *
+     * @post L'aula e' inizializzata con i valori passati come argomenti e soddisfa gli invarianti della classe.
+     *
+     * @param[in] codice Codice identificativo univoco dell'aula.
      * @param[in] nome Nome dell'aula.
-     * @param[in] edificio Edificio in cui si trova.
-     * @param[in] piano Piano.
-     * @param[in] capienza Numero di posti.
-     * @pre
-     * I dati sono validi (vedi #verificaDati).
+     * @param[in] edificio Edificio in cui si trova l'aula.
+     * @param[in] piano Piano in cui si trova l'aula (0 indica il piano terra).
+     * @param[in] capienza Numero massimo di posti a sedere dell'aula.
+     *
+     * @see #verificaDati
      */
     public Aula(String codice, String nome, String edificio, int piano, int capienza) {
         this.codice = codice;
@@ -70,17 +97,21 @@ public class Aula implements Serializable {
     }
 
     /**
-     * @brief Verifica la validita' formale dei dati di un'aula.
+     * @brief Verifica la validita' formale dei dati anagrafici di un'aula.
      *
-     * Controlla l'obbligatorieta' dei campi e che la capienza sia
-     * strettamente positiva (FI1.1a-FI1.1d).
+     * Controlla l'obbligatorieta' dei campi testuali (codice, nome ed edificio non nulli ne' costituiti da soli spazi) e verifica che la capienza sia strettamente positiva (FI1.1a-FI1.1d).
      *
-     * @param[in] codice Codice identificativo.
-     * @param[in] nome Nome.
-     * @param[in] edificio Edificio.
-     * @param[in] piano Piano.
-     * @param[in] capienza Capienza.
-     * @return Gli errori rilevati (vuoto se i dati sono validi).
+     * @post Lo stato del sistema rimane invariato (metodo statico privo di effetti collaterali).
+     *
+     * @param[in] codice Codice identificativo da validare.
+     * @param[in] nome Nome dell'aula da validare.
+     * @param[in] edificio Edificio dell'aula da validare.
+     * @param[in] piano Numero del piano da validare.
+     * @param[in] capienza Capienza in posti da validare.
+     *
+     * @return Un oggetto ErroriValidazione contenente gli eventuali errori rilevati associati ai rispettivi campi (risulta vuoto se tutti i dati sono validi).
+     *
+     * @see ErroriValidazione
      */
     public static ErroriValidazione verificaDati(String codice, String nome, String edificio,
                                                  int piano, int capienza) {
@@ -88,67 +119,89 @@ public class Aula implements Serializable {
     }
 
     /**
-     * @brief Verifica se l'aula ha il codice indicato.
+     * @brief Verifica se l'aula possiede il codice identificativo indicato (senza distinzione tra maiuscole e minuscole).
      *
-     * Il confronto non distingue maiuscole e minuscole.
+     * @post Lo stato dell'aula rimane invariato.
      *
-     * @param[in] altroCodice Il codice da confrontare.
-     * @return true se i codici coincidono.
+     * @param[in] altroCodice Il codice identificativo da confrontare con quello dell'aula.
+     *
+     * @return true se altroCodice non e' nullo e coincide con il codice dell'aula ignorando maiuscole e minuscole, false altrimenti.
+     *
+     * @see #getCodice
      */
     public boolean haCodice(String altroCodice) {
         throw new UnsupportedOperationException("Da implementare");
     }
 
     /**
-     * @brief Restituisce il codice identificativo.
-     * @return Il codice.
+     * @brief Restituisce il codice identificativo univoco dell'aula.
+     *
+     * @post Lo stato dell'aula rimane invariato.
+     *
+     * @return Il codice identificativo dell'aula.
      */
     public String getCodice() {
         return codice;
     }
 
     /**
-     * @brief Restituisce il nome.
-     * @return Il nome.
+     * @brief Restituisce il nome dell'aula.
+     *
+     * @post Lo stato dell'aula rimane invariato.
+     *
+     * @return Il nome dell'aula.
      */
     public String getNome() {
         return nome;
     }
 
     /**
-     * @brief Restituisce l'edificio.
-     * @return L'edificio.
+     * @brief Restituisce l'edificio in cui si trova l'aula.
+     *
+     * @post Lo stato dell'aula rimane invariato.
+     *
+     * @return Il nome o identificativo dell'edificio.
      */
     public String getEdificio() {
         return edificio;
     }
 
     /**
-     * @brief Restituisce il piano.
-     * @return Il piano.
+     * @brief Restituisce il piano in cui si trova l'aula.
+     *
+     * @post Lo stato dell'aula rimane invariato.
+     *
+     * @return Il numero del piano (0 indica il piano terra).
      */
     public int getPiano() {
         return piano;
     }
 
     /**
-     * @brief Restituisce la capienza.
-     * @return Il numero di posti.
+     * @brief Restituisce la capienza massima dell'aula.
+     *
+     * @post Lo stato dell'aula rimane invariato.
+     *
+     * @return Il numero massimo di posti a sedere (sempre > 0).
      */
     public int getCapienza() {
         return capienza;
     }
 
     /**
-     * @brief Aggiorna i dati modificabili dell'aula.
-     * @param[in] nome Nuovo nome.
-     * @param[in] edificio Nuovo edificio.
-     * @param[in] piano Nuovo piano.
-     * @param[in] capienza Nuova capienza.
-     * @pre
-     * I dati sono validi (vedi #verificaDati).
-     * @post
-     * Il codice identificativo resta invariato.
+     * @brief Aggiorna i dati anagrafici modificabili dell'aula.
+     *
+     * @pre I nuovi dati forniti sono formalmente validi secondo #verificaDati (campi testuali non nulli ne' vuoti e capienza > 0).
+     *
+     * @post Il codice identificativo dell'aula (#getCodice) resta invariato, mentre nome, edificio, piano e capienza sono aggiornati ai nuovi valori e soddisfano gli invarianti della classe.
+     *
+     * @param[in] nome Nuovo nome dell'aula.
+     * @param[in] edificio Nuovo edificio in cui si trova l'aula.
+     * @param[in] piano Nuovo numero del piano (0 indica il piano terra).
+     * @param[in] capienza Nuova capienza massima in posti a sedere.
+     *
+     * @see #verificaDati
+     * @see #getCodice
      */
     public void aggiornaDati(String nome, String edificio, int piano, int capienza) {
         throw new UnsupportedOperationException("Da implementare");

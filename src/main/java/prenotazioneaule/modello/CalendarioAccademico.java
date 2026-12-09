@@ -1,6 +1,9 @@
 /**
  * @file CalendarioAccademico.java
- * @brief Giorni non didattici del calendario accademico.
+ * @brief Definizione della classe CalendarioAccademico.
+ * 
+ * Modella il calendario accademico del dipartimento raccogliendo l'insieme delle date non prenotabili (festivita' e periodi di sospensione didattica) e consentendo di verificarne l'appartenenza.
+ * 
  * @author Gruppo 21 (Piro, Salerno, Rizzi, Viggiano)
  * @date 04/12/2026
  * @version 1.0
@@ -11,24 +14,42 @@ import java.time.LocalDate;
 import java.util.Set;
 
 /**
- * @brief Insieme delle date non prenotabili (festivita' e periodi di
- *        sospensione didattica), usato per escluderle (FI3.2d, FI3.3c).
+ * @brief Insieme delle date non prenotabili (festivita' e periodi di sospensione didattica), usato per escluderle dalle prenotazioni (FI3.2d, FI3.3c).
+ *
+ * Incapsula le date in cui non e' consentito effettuare prenotazioni singole o generare occorrenze di serie ricorrenti, supportando la costruzione del diario settimanale e la pianificazione delle ricorrenze.
+ *
+ * @invariant L'insieme delle date non didattiche gestite dal calendario non e' mai null.
+ *
+ * @see DiarioSettimanale
+ * @see StatoSlot
+ * @see SerieRicorrente
  */
 public class CalendarioAccademico {
     private Set<LocalDate> giorniNonDidattici;
 
     /**
-     * @brief Costruttore.
-     * @param[in] giorniNonDidattici Le date non prenotabili.
+     * @brief Costruisce un nuovo calendario accademico a partire dall'insieme delle date non didattiche.
+     *
+     * @pre giorniNonDidattici != null
+     *
+     * @post Il calendario e' inizializzato con le date non didattiche specificate e soddisfa l'invariante della classe.
+     *
+     * @param[in] giorniNonDidattici L'insieme delle date festive o di sospensione didattica da considerare non prenotabili (eventualmente vuoto).
      */
     public CalendarioAccademico(Set<LocalDate> giorniNonDidattici) {
         this.giorniNonDidattici = giorniNonDidattici;
     }
 
     /**
-     * @brief Verifica se una data e' un giorno non didattico.
+     * @brief Verifica se una specifica data ricade in un giorno non didattico.
+     *
+     * @pre data != null
+     *
+     * @post Lo stato del calendario accademico rimane invariato.
+     *
      * @param[in] data La data da verificare.
-     * @return true se la data e' festiva o di sospensione didattica.
+     *
+     * @return true se la data e' festiva o di sospensione didattica, false se e' un giorno didattico prenotabile.
      */
     public boolean isNonDidattico(LocalDate data) {
         throw new UnsupportedOperationException("Da implementare");

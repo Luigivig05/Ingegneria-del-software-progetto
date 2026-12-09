@@ -1,6 +1,9 @@
 /**
  * @file Docente.java
- * @brief Entita' Docente.
+ * @brief Definizione della classe Docente.
+ *
+ * Modella l'entita' docente titolare di attivita' didattiche con i relativi dati anagrafici, le costanti per la validazione dell'e-mail istituzionale e dei campi e il criterio di ordinamento alfabetico.
+ *
  * @author Gruppo 21 (Piro, Salerno, Rizzi, Viggiano)
  * @date 04/12/2026
  * @version 1.0
@@ -12,46 +15,65 @@ import java.util.Comparator;
 
 /**
  * @brief Un docente titolare di attivita' didattiche (ED2.1).
- * @invariant
- * L'e-mail istituzionale non cambia dopo la registrazione.
+ *
+ * Raccoglie i dati identificativi e anagrafici di un docente (e-mail istituzionale univoca, nome e cognome) e mette a disposizione le costanti per la validazione dei campi e il comparatore per l'ordinamento alfabetico.
+ *
+ * @invariant L'e-mail istituzionale del docente non e' nulla, rispetta il dominio istituzionale unisa.it e non cambia dopo la registrazione.
+ * @invariant Il nome e il cognome del docente non sono nulli ne' costituiti da soli spazi.
+ *
+ * @see ErroriValidazione
+ * @see Archivio
  */
 public class Docente implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /**
-     * @brief Dominio obbligatorio dell'e-mail istituzionale.
+     * @brief Dominio obbligatorio dell'e-mail istituzionale dei docenti (unisa.it).
      */
     public static final String DOMINIO_ISTITUZIONALE = "unisa.it";
+    
     /**
-     * @brief Identificativo del campo e-mail (per ErroriValidazione).
+     * @brief Identificativo del campo e-mail utilizzato nella validazione dei dati.
+     *
+     * @see ErroriValidazione
      */
     public static final String CAMPO_EMAIL = "email";
+    
     /**
-     * @brief Identificativo del campo nome.
+     * @brief Identificativo del campo nome utilizzato nella validazione dei dati.
+     *
+     * @see ErroriValidazione
      */
     public static final String CAMPO_NOME = "nome";
+    
     /**
-     * @brief Identificativo del campo cognome.
+     * @brief Identificativo del campo cognome utilizzato nella validazione dei dati.
+     *
+     * @see ErroriValidazione
      */
     public static final String CAMPO_COGNOME = "cognome";
+    
     /**
-     * @brief Ordinamento per cognome e poi per nome.
+     * @brief Comparatore per l'ordinamento alfabetico crescente dei docenti per cognome e, a parita' di cognome, per nome (senza distinzione tra maiuscole e minuscole).
      */
-    public static final Comparator<Docente> ORDINE_COGNOME_NOME =
-            Comparator.comparing(Docente::getCognome, String.CASE_INSENSITIVE_ORDER)
-                      .thenComparing(Docente::getNome, String.CASE_INSENSITIVE_ORDER);
+    public static final Comparator<Docente> ORDINE_COGNOME_NOME = Comparator.comparing(Docente::getCognome, String.CASE_INSENSITIVE_ORDER).thenComparing(Docente::getNome, String.CASE_INSENSITIVE_ORDER);
 
     private final String email;
     private String nome;
     private String cognome;
 
     /**
-     * @brief Costruttore.
-     * @param[in] email E-mail istituzionale.
-     * @param[in] nome Nome.
-     * @param[in] cognome Cognome.
-     * @pre
-     * I dati sono validi (vedi #verificaDati).
+     * @brief Costruisce una nuova istanza di Docente con i dati anagrafici specificati.
+     *
+     * @pre I dati forniti sono formalmente validi secondo #verificaDati (e-mail istituzionale valida, nome e cognome non nulli ne' costituiti da soli spazi).
+     *
+     * @post Il docente e' inizializzato con i valori passati come argomenti e soddisfa gli invarianti della classe.
+     *
+     * @param[in] email E-mail istituzionale univoca del docente.
+     * @param[in] nome Nome del docente.
+     * @param[in] cognome Cognome del docente.
+     *
+     * @see #verificaDati
      */
     public Docente(String email, String nome, String cognome) {
         this.email = email;
@@ -60,71 +82,102 @@ public class Docente implements Serializable {
     }
 
     /**
-     * @brief Verifica la validita' formale dei dati di un docente.
-     * @param[in] email E-mail istituzionale.
-     * @param[in] nome Nome.
-     * @param[in] cognome Cognome.
-     * @return Gli errori rilevati (vuoto se i dati sono validi).
-     * @see isEmailValida()
+     * @brief Verifica la validita' formale dei dati anagrafici di un docente.
+     *
+     * Controlla l'obbligatorieta' e il formato istituzionale dell'indirizzo e-mail tramite #isEmailValida e verifica che nome e cognome non siano nulli ne' costituiti da soli spazi (FI2.1a-FI2.1c).
+     *
+     * @post Lo stato del sistema rimane invariato (metodo statico privo di effetti collaterali).
+     *
+     * @param[in] email Indirizzo e-mail istituzionale da validare.
+     * @param[in] nome Nome del docente da validare.
+     * @param[in] cognome Cognome del docente da validare.
+     *
+     * @return Un oggetto ErroriValidazione contenente gli eventuali errori rilevati associati ai rispettivi campi (risulta vuoto se tutti i dati sono validi).
+     *
+     * @see #isEmailValida
+     * @see ErroriValidazione
      */
     public static ErroriValidazione verificaDati(String email, String nome, String cognome) {
         throw new UnsupportedOperationException("Da implementare");
     }
 
     /**
-     * @brief Verifica che un'e-mail appartenga al dominio istituzionale.
-     * @param[in] email L'indirizzo da verificare.
-     * @return true se l'indirizzo e' ben formato e termina con
-     *         "@" + DOMINIO_ISTITUZIONALE.
+     * @brief Verifica che un indirizzo e-mail sia formalmente valido e appartenga al dominio istituzionale.
+     *
+     * Controlla che l'indirizzo non sia nullo, presenti una parte locale non vuota e termini con "@" seguito da #DOMINIO_ISTITUZIONALE (senza distinzione tra maiuscole e minuscole).
+     *
+     * @post Lo stato del sistema rimane invariato (metodo statico privo di effetti collaterali).
+     *
+     * @param[in] email L'indirizzo e-mail da sottoporre a verifica.
+     *
+     * @return true se l'indirizzo e' ben formato e appartiene al dominio istituzionale, false altrimenti.
+     *
+     * @see #DOMINIO_ISTITUZIONALE
      */
     public static boolean isEmailValida(String email) {
         throw new UnsupportedOperationException("Da implementare");
     }
 
     /**
-     * @brief Verifica se il docente ha l'e-mail indicata.
+     * @brief Verifica se il docente possiede l'indirizzo e-mail indicato (senza distinzione tra maiuscole e minuscole).
      *
-     * Il confronto non distingue maiuscole e minuscole.
+     * @post Lo stato del docente rimane invariato.
      *
-     * @param[in] altraEmail L'e-mail da confrontare.
-     * @return true se le e-mail coincidono.
+     * @param[in] altraEmail L'indirizzo e-mail da confrontare con quello del docente.
+     *
+     * @return true se altraEmail non e' nullo e coincide con l'e-mail del docente ignorando maiuscole e minuscole, false altrimenti.
+     *
+     * @see #getEmail
      */
     public boolean haEmail(String altraEmail) {
         throw new UnsupportedOperationException("Da implementare");
     }
 
     /**
-     * @brief Restituisce l'e-mail istituzionale.
-     * @return L'e-mail.
+     * @brief Restituisce l'indirizzo e-mail istituzionale del docente.
+     *
+     * @post Lo stato del docente rimane invariato.
+     *
+     * @return L'indirizzo e-mail istituzionale del docente.
      */
     public String getEmail() {
         return email;
     }
 
     /**
-     * @brief Restituisce il nome.
-     * @return Il nome.
+     * @brief Restituisce il nome del docente.
+     *
+     * @post Lo stato del docente rimane invariato.
+     *
+     * @return Il nome del docente.
      */
     public String getNome() {
         return nome;
     }
 
     /**
-     * @brief Restituisce il cognome.
-     * @return Il cognome.
+     * @brief Restituisce il cognome del docente.
+     *
+     * @post Lo stato del docente rimane invariato.
+     *
+     * @return Il cognome del docente.
      */
     public String getCognome() {
         return cognome;
     }
 
     /**
-     * @brief Aggiorna nome e cognome del docente.
-     * @param[in] nome Nuovo nome.
-     * @param[in] cognome Nuovo cognome.
-     * @pre
-     * I dati sono validi (vedi #verificaDati).
-     * @post
-     * L'e-mail resta invariata.
+     * @brief Aggiorna i dati anagrafici modificabili del docente.
+     *
+     * @pre I nuovi dati forniti sono formalmente validi secondo #verificaDati (nome e cognome non nulli ne' costituiti da soli spazi).
+     *
+     * @post L'indirizzo e-mail istituzionale del docente (#getEmail) resta invariato, mentre nome e cognome sono aggiornati ai nuovi valori e soddisfano gli invarianti della classe.
+     *
+     * @param[in] nome Nuovo nome del docente.
+     * @param[in] cognome Nuovo cognome del docente.
+     *
+     * @see #verificaDati
+     * @see #getEmail
      */
     public void aggiornaDati(String nome, String cognome) {
         throw new UnsupportedOperationException("Da implementare");
