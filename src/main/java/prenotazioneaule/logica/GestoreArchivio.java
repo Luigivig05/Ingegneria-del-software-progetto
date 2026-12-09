@@ -24,7 +24,7 @@ import prenotazioneaule.persistenza.GestorePersistenza;
  *        su file (UC1, UC19, FI6.1b, FI6.1d, FI6.3a).
  *
  * Ogni modifica alle aule, ai docenti e alle prenotazioni deve avvenire
- * tramite #esegui, che la applica, salva l'archivio su file e, in caso
+ * tramite GestoreArchivio GestoreArchivio#esegui, che la applica, salva l'archivio su file e, in caso
  * di errore, ripristina lo stato precedente: in questo modo l'archivio
  * in memoria e quello su file restano allineati (FI6.1b, NF3) e una
  * modifica non salvata non resta in memoria (FI6.3a). L'archivio
@@ -33,7 +33,7 @@ import prenotazioneaule.persistenza.GestorePersistenza;
  * (vedi #getArchivio).
  *
  * Il servizio che ha richiesto la modifica registra le notifiche e-mail
- * solo dopo che #esegui e' terminato con successo (UC17, precondizioni).
+ * solo dopo che GestoreArchivio#esegui e' terminato con successo (UC17, precondizioni).
  *
  * @see ModificaArchivio
  * @see GestorePersistenza
@@ -88,7 +88,7 @@ public class GestoreArchivio {
      *
      * L'archivio restituito non deve essere modificato direttamente: ogni
      * modifica alle aule, ai docenti e alle prenotazioni va eseguita
-     * tramite #esegui, altrimenti non viene salvata su file. Fa eccezione
+     * tramite GestoreArchivio#esegui, altrimenti non viene salvata su file. Fa eccezione
      * la generazione dei codici durante la pianificazione di una serie
      * (vedi PianificatoreSerie#generaOccorrenze), che fa solo avanzare i
      * contatori. Dopo un ripristino l'archivio in memoria puo' essere un
