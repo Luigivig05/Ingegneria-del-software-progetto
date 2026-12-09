@@ -8,9 +8,17 @@
  */
 package prenotazioneaule.modello;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.temporal.TemporalAdjusters;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -27,10 +35,25 @@ import java.util.Optional;
  * @see Prenotazione
  */
 public class DiarioSettimanale {
+    private static final int GIORNI_SETTIMANA = DayOfWeek.values().length;
+    private static final int PASSO_ORE_SLOT = 1;
+
     private final Aula aula;
     private final Docente docente;
     private final LocalDate dataRiferimento;
+    private final LocalDate inizioSettimana;
+    private final Map<LocalDateTime, SlotInfo> griglia;
 
+    // Associa atomicamente stato e prenotazione per ogni cella oraria ed evita due mappe parallele
+    private static final class SlotInfo {
+        private StatoSlot stato;
+        private Prenotazione prenotazione;
+
+        private SlotInfo(StatoSlot stato, Prenotazione prenotazione) {
+            this.stato = stato;
+            this.prenotazione = prenotazione;
+        }
+    }
     /**
      * @brief Costruisce una nuova griglia settimanale per l'aula, il docente e la settimana indicati.
      *
@@ -47,9 +70,14 @@ public class DiarioSettimanale {
      * @see StatoSlot
      */
     public DiarioSettimanale(Aula aula, Docente docente, LocalDate dataRiferimento) {
-        this.aula = aula;
-        this.docente = docente;
-        this.dataRiferimento = dataRiferimento;
+        this.aula = Objects.requireNonNull(aula, "L'aula non puo' essere null.");
+        this.docente = Objects.requireNonNull(docente, "Il docente non puo' essere null.");
+        this.dataRiferimento = Objects.requireNonNull(dataRiferimento, "La data di riferimento non puo' essere null.");
+
+        // Ancoriamo la griglia al lunedi' della settimana che contiene la data di riferimento
+        this.inizioSettimana = dataRiferimento.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        this.griglia = new HashMap<>();
+        inizializzaGrigliaSettimanale();
     }
 /**
      * @brief Restituisce lo stato di disponibilita' dello slot identificato da data e ora di inizio.
@@ -68,7 +96,7 @@ public class DiarioSettimanale {
      * @see StatoSlot
      */
     public StatoSlot getStato(LocalDate data, LocalTime oraInizio) {
-        throw new UnsupportedOperationException("Da implementare");
+        return getSlotInfo(data, oraInizio).stato;
     }
 
     /**
@@ -89,7 +117,14 @@ public class DiarioSettimanale {
      * @see TipoConflitto
      */
     public TipoConflitto getCausa(LocalDate data, LocalTime oraInizio) {
-        throw new UnsupportedOperationException("Da implementare");
+        StatoSlot stato = getStato(data, oraInizio);
+        if (stato == StatoSlot.AULA_OCCUPATA) {
+            return TipoConflitto.AULA_OCCUPATA;
+        }
+        if (stato == StatoSlot.DOCENTE_IMPEGNATO) {
+            return TipoConflitto.DOCENTE_IMPEGNATO;
+        }
+        throw new IllegalStateException("Lo slot indicato non presenta alcun conflitto o occupazione.");
     }
 
     /**
@@ -110,7 +145,7 @@ public class DiarioSettimanale {
      * @see getStato
      */
     public Optional<Prenotazione> getPrenotazione(LocalDate data, LocalTime oraInizio) {
-        throw new UnsupportedOperationException("Da implementare");
+        return Optional.ofNullable(getSlotInfo(data, oraInizio).prenotazione);
     }
 
     /**
@@ -131,9 +166,26 @@ public class DiarioSettimanale {
      * @see StatoSlot
      * @see FasciaOraria#isOrarioValido
      */
-    public void impostaSlot(LocalDate data, LocalTime oraInizio, LocalTime oraFine,
-                            Prenotazione prenotazione) {
-        throw new UnsupportedOperationException("Da implementare");
+    public void impostaSlot(LocalDate data, LocalTime oraInizio, LocalTime oraFine, Prenotazione prenotazione) {
+        Objects.requireNonNull(data, "La data non puo' essere null.");
+        Objects.requireNonNull(oraInizio, "L'ora di inizio non puo' essere null.");
+        Objects.requireNonNull(oraFine, "L'ora di fine non puo' essere null.");
+        Objects.requireNonNull(prenotazione, "La prenotazione non puo' essere null.");
+        if (!FasciaOraria.isOrarioValido(oraInizio, oraFine)) {
+            throw new IllegalArgumentException("Intervallo orario non valido.");
+        }
+        
+        boolean stessaAula = aula.getCodice().equalsIgnoreCase(prenotazione.getAula().getCodice());
+        StatoSlot nuovoStato = stessaAula ? StatoSlot.AULA_OCCUPATA : StatoSlot.DOCENTE_IMPEGNATO;
+
+        for (LocalTime corrente = oraInizio; corrente.isBefore(oraFine); corrente = corrente.plusHours(PASSO_ORE_SLOT)) {
+            SlotInfo slot = getSlotInfo(data, corrente);
+            // L'occupazione diretta dell'aula ha priorita' visiva su un impegno concomitante del docente in un'altra aula
+            if (stessaAula || slot.stato != StatoSlot.AULA_OCCUPATA) {
+                slot.stato = nuovoStato;
+                slot.prenotazione = prenotazione;
+            }
+        }
     }
 
     /**
@@ -155,6 +207,46 @@ public class DiarioSettimanale {
      * @see FasciaOraria#ORA_CHIUSURA
      */
     public List<LocalTime> getOreFineSelezionabili(LocalDate data, LocalTime oraInizio) {
-        throw new UnsupportedOperationException("Da implementare");
+        if (getStato(data, oraInizio) != StatoSlot.LIBERO) {
+            throw new IllegalArgumentException("Lo slot iniziale deve essere libero.");
+        }
+
+        List<LocalTime> oreFine = new ArrayList<>();
+        LocalTime corrente = oraInizio;
+
+        while (corrente.isBefore(FasciaOraria.ORA_CHIUSURA)) {
+            StatoSlot statoCorrente = getStato(data, corrente);
+            // Interrompiamo la selezione prima del primo slot indisponibile per evitare sovrapposizioni sull'aula
+            if (statoCorrente == StatoSlot.AULA_OCCUPATA || statoCorrente == StatoSlot.NON_PRENOTABILE) {
+                break;
+            }
+            LocalTime fineCandidata = corrente.plusHours(PASSO_ORE_SLOT);
+            oreFine.add(fineCandidata);
+            corrente = fineCandidata;
+        }
+
+        return Collections.unmodifiableList(oreFine);
+    }
+    
+    // Popola tutti gli slot orari dei 7 giorni della settimana nello stato iniziale LIBERO
+    private void inizializzaGrigliaSettimanale() {
+        for (int giorno = 0; giorno < GIORNI_SETTIMANA; giorno++) {
+            LocalDate dataGiorno = inizioSettimana.plusDays(giorno);
+            for (int ora = FasciaOraria.ORA_APERTURA.getHour(); ora < FasciaOraria.ORA_CHIUSURA.getHour(); ora += PASSO_ORE_SLOT) {
+                LocalDateTime chiave = LocalDateTime.of(dataGiorno, LocalTime.of(ora, 0));
+                griglia.put(chiave, new SlotInfo(StatoSlot.LIBERO, null));
+            }
+        }
+    }
+
+    // Centralizza la validazione degli indici temporali e il recupero della cella dalla griglia
+    private SlotInfo getSlotInfo(LocalDate data, LocalTime oraInizio) {
+        Objects.requireNonNull(data, "La data non puo' essere null.");
+        Objects.requireNonNull(oraInizio, "L'ora di inizio non puo' essere null.");
+        SlotInfo info = griglia.get(LocalDateTime.of(data, oraInizio));
+        if (info == null) {
+            throw new IllegalArgumentException("Slot fuori dalla settimana di riferimento o dall'orario 08:00-18:00.");
+        }
+        return info;
     }
 }

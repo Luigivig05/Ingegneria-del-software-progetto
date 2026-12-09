@@ -66,8 +66,7 @@ public class Prenotazione implements Serializable {
      * @see FasciaOraria
      * @see SerieRicorrente
      */
-    public Prenotazione(String codice, Aula aula, Docente docente, TipoAttivita tipo,
-                        String denominazione, FasciaOraria fascia, SerieRicorrente serie) {
+    public Prenotazione(String codice, Aula aula, Docente docente, TipoAttivita tipo, String denominazione, FasciaOraria fascia, SerieRicorrente serie) {
         this.codice = codice;
         this.aula = aula;
         this.docente = docente;
@@ -174,7 +173,7 @@ public class Prenotazione implements Serializable {
      * @see #getSerie
      */
     public boolean isRicorrente() {
-        throw new UnsupportedOperationException("Da implementare");
+        return serie != null;
     }
 
     /**
@@ -191,7 +190,7 @@ public class Prenotazione implements Serializable {
      * @see FasciaOraria#getInizio
      */
     public boolean isFutura(LocalDateTime adesso) {
-        throw new UnsupportedOperationException("Da implementare");
+        return fascia.getInizio().isAfter(adesso);
     }
 
     /**
@@ -208,7 +207,7 @@ public class Prenotazione implements Serializable {
      * @see FasciaOraria#getFine
      */
     public boolean isConclusa(LocalDateTime adesso) {
-        throw new UnsupportedOperationException("Da implementare");
+        return !fascia.getFine().isAfter(adesso);
     }
 
     /**
@@ -227,6 +226,8 @@ public class Prenotazione implements Serializable {
      * @see #getDocente
      */
     public void aggiornaDati(TipoAttivita tipo, String denominazione, FasciaOraria fascia) {
-        throw new UnsupportedOperationException("Da implementare");
+        this.tipo = tipo;
+        this.denominazione = denominazione;
+        this.fascia = fascia;
     }
 }
