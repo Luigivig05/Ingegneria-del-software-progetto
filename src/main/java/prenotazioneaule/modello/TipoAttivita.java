@@ -47,7 +47,7 @@ public enum TipoAttivita {
     /**
      * @brief Costruisce una costante TipoAttivita associandole la relativa etichetta testuale.
      *
-     * @pre etichetta != null && !etichetta.isBlank()
+     * @pre etichetta != null && !etichetta.trim().isEmpty()
      *
      * @post L'istanza enumerativa e' inizializzata con l'etichetta specificata.
      *

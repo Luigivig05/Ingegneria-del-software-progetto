@@ -98,13 +98,33 @@ public class Docente implements Serializable {
      * @see ErroriValidazione
      */
     public static ErroriValidazione verificaDati(String email, String nome, String cognome) {
-        throw new UnsupportedOperationException("Da implementare");
+        ErroriValidazione errori = new ErroriValidazione();
+        // Ordine dei controlli = ordine dei campi nel modulo (e-mail, nome, cognome).
+        // Per l'e-mail si distingue il campo vuoto dal formato errato, cosi' il messaggio dice cosa correggere.
+        if (isTestoVuoto(email)) {
+            errori.aggiungi(CAMPO_EMAIL, "L'e-mail istituzionale e' obbligatoria.");
+        } else if (!isEmailValida(email)) {
+            errori.aggiungi(CAMPO_EMAIL, "L'e-mail deve essere nel formato nome@" + DOMINIO_ISTITUZIONALE + ".");
+        }
+        if (isTestoVuoto(nome)) {
+            errori.aggiungi(CAMPO_NOME, "Il nome e' obbligatorio.");
+        }
+        if (isTestoVuoto(cognome)) {
+            errori.aggiungi(CAMPO_COGNOME, "Il cognome e' obbligatorio.");
+        }
+        // L'unicita' dell'e-mail non si controlla qui: richiede l'archivio, quindi spetta al livello logica (FI2.1b).
+        return errori;
+    }
+    
+    private static boolean isTestoVuoto(String testo) {
+        // Un campo composto da soli spazi conta come non compilato.
+        return testo == null || testo.trim().isEmpty();
     }
 
     /**
      * @brief Verifica che un indirizzo e-mail sia formalmente valido e appartenga al dominio istituzionale.
      *
-     * Controlla che l'indirizzo non sia nullo, presenti una parte locale non vuota e termini con "@" seguito da #DOMINIO_ISTITUZIONALE (senza distinzione tra maiuscole e minuscole).
+     * Controlla che l'indirizzo non sia nullo, non contenga spazi, contenga un solo carattere "@", presenti una parte locale non vuota e che il dominio coincida esattamente con #DOMINIO_ISTITUZIONALE (senza distinzione tra maiuscole e minuscole).
      *
      * @post Lo stato del sistema rimane invariato (metodo statico privo di effetti collaterali).
      *
@@ -115,7 +135,19 @@ public class Docente implements Serializable {
      * @see #DOMINIO_ISTITUZIONALE
      */
     public static boolean isEmailValida(String email) {
-        throw new UnsupportedOperationException("Da implementare");
+        if (email == null) {
+            return false;
+        }
+        int chiocciola = email.indexOf('@');
+        // Una sola chiocciola: indexOf e lastIndexOf coincidono solo se ce n'e' esattamente una.
+        boolean unaSolaChiocciola = chiocciola >= 0 && chiocciola == email.lastIndexOf('@');
+        if (!unaSolaChiocciola || email.contains(" ")) {
+            return false;
+        }
+        String parteLocale = email.substring(0, chiocciola);
+        String dominio = email.substring(chiocciola + 1);
+        // Il dominio deve essere esattamente unisa.it: sottodomini come studenti.unisa.it non sono ammessi.
+        return !parteLocale.isEmpty() && dominio.equalsIgnoreCase(DOMINIO_ISTITUZIONALE);
     }
 
     /**
@@ -130,7 +162,8 @@ public class Docente implements Serializable {
      * @see #getEmail
      */
     public boolean haEmail(String altraEmail) {
-        throw new UnsupportedOperationException("Da implementare");
+        // equalsIgnoreCase: l'e-mail e' univoca senza distinzione tra maiuscole e minuscole (FI2.1b, ED2.1).
+        return altraEmail != null && email.equalsIgnoreCase(altraEmail);
     }
 
     /**
@@ -180,6 +213,8 @@ public class Docente implements Serializable {
      * @see #getEmail
      */
     public void aggiornaDati(String nome, String cognome) {
-        throw new UnsupportedOperationException("Da implementare");
+        // L'e-mail non viene toccata: e' l'identificativo del docente e resta invariata (FI2.2).
+        this.nome = nome;
+        this.cognome = cognome;
     }
 }

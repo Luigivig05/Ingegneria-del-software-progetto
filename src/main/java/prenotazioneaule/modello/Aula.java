@@ -20,6 +20,7 @@ import java.util.Comparator;
  *
  * @invariant Il codice identificativo dell'aula non e' nullo ne' vuoto e non cambia dopo la creazione.
  * @invariant La capienza dell'aula e' strettamente positiva (> 0).
+ * @invariant Il piano dell'aula e' maggiore o uguale a zero (0 indica il piano terra).
  *
  * @see ErroriValidazione
  * @see Archivio
@@ -66,6 +67,9 @@ public class Aula implements Serializable {
      * @brief Comparatore per l'ordinamento alfabetico crescente delle aule in base al nome (senza distinzione tra maiuscole e minuscole).
      */
     public static final Comparator<Aula> ORDINE_PER_NOME = Comparator.comparing(Aula::getNome, String.CASE_INSENSITIVE_ORDER);
+    
+    private static final int PIANO_MINIMO = 0;     // 0 = piano terra (ED1.1)
+    private static final int CAPIENZA_MINIMA = 1;  // la capienza deve essere maggiore di zero (FI1.1d)
 
     private final String codice;
     private String nome;
@@ -76,7 +80,7 @@ public class Aula implements Serializable {
     /**
      * @brief Costruisce una nuova istanza di Aula con i dati anagrafici specificati.
      *
-     * @pre I dati forniti sono formalmente validi secondo #verificaDati (campi testuali non nulli ne' vuoti e capienza > 0).
+     * @pre I dati forniti sono formalmente validi secondo #verificaDati (campi testuali non nulli ne' vuoti, piano >= 0 e capienza > 0).
      *
      * @post L'aula e' inizializzata con i valori passati come argomenti e soddisfa gli invarianti della classe.
      *
@@ -99,7 +103,7 @@ public class Aula implements Serializable {
     /**
      * @brief Verifica la validita' formale dei dati anagrafici di un'aula.
      *
-     * Controlla l'obbligatorieta' dei campi testuali (codice, nome ed edificio non nulli ne' costituiti da soli spazi) e verifica che la capienza sia strettamente positiva (FI1.1a-FI1.1d).
+     * Controlla l'obbligatorieta' dei campi testuali (codice, nome ed edificio non nulli ne' costituiti da soli spazi), verifica che il piano sia maggiore o uguale a zero e che la capienza sia strettamente positiva (FI1.1a-FI1.1d, ED1.1).
      *
      * @post Lo stato del sistema rimane invariato (metodo statico privo di effetti collaterali).
      *
@@ -113,11 +117,33 @@ public class Aula implements Serializable {
      *
      * @see ErroriValidazione
      */
-    public static ErroriValidazione verificaDati(String codice, String nome, String edificio,
-                                                 int piano, int capienza) {
-        throw new UnsupportedOperationException("Da implementare");
+    public static ErroriValidazione verificaDati(String codice, String nome, String edificio, int piano, int capienza) {
+        ErroriValidazione errori = new ErroriValidazione();
+        // I controlli seguono l'ordine dei campi nel modulo, cosi' i messaggi compaiono nello stesso ordine.
+        if (isTestoVuoto(codice)) {
+            errori.aggiungi(CAMPO_CODICE, "Il codice identificativo e' obbligatorio.");
+        }
+        if (isTestoVuoto(nome)) {
+            errori.aggiungi(CAMPO_NOME, "Il nome dell'aula e' obbligatorio.");
+        }
+        if (isTestoVuoto(edificio)) {
+            errori.aggiungi(CAMPO_EDIFICIO, "L'edificio e' obbligatorio.");
+        }
+        if (piano < PIANO_MINIMO) {
+            errori.aggiungi(CAMPO_PIANO, "Il piano deve essere un numero intero maggiore o uguale a " + PIANO_MINIMO + ".");
+        }
+        if (capienza < CAPIENZA_MINIMA) {
+            errori.aggiungi(CAMPO_CAPIENZA, "La capienza deve essere un numero intero maggiore di zero.");
+        }
+        // L'unicita' del codice non si controlla qui: richiede l'archivio, quindi spetta al livello logica (FI1.1b).
+        return errori;
     }
 
+    private static boolean isTestoVuoto(String testo) {
+        // Un campo composto da soli spazi conta come non compilato.
+        return testo == null || testo.trim().isEmpty();
+    }
+    
     /**
      * @brief Verifica se l'aula possiede il codice identificativo indicato (senza distinzione tra maiuscole e minuscole).
      *
@@ -130,7 +156,8 @@ public class Aula implements Serializable {
      * @see #getCodice
      */
     public boolean haCodice(String altroCodice) {
-        throw new UnsupportedOperationException("Da implementare");
+        // equalsIgnoreCase: il codice e' univoco senza distinzione tra maiuscole e minuscole (FI1.1b, ED1.1).
+        return altroCodice != null && codice.equalsIgnoreCase(altroCodice);
     }
 
     /**
@@ -191,7 +218,7 @@ public class Aula implements Serializable {
     /**
      * @brief Aggiorna i dati anagrafici modificabili dell'aula.
      *
-     * @pre I nuovi dati forniti sono formalmente validi secondo #verificaDati (campi testuali non nulli ne' vuoti e capienza > 0).
+     * @pre I nuovi dati forniti sono formalmente validi secondo #verificaDati (campi testuali non nulli ne' vuoti, piano >= 0 e capienza > 0).
      *
      * @post Il codice identificativo dell'aula (#getCodice) resta invariato, mentre nome, edificio, piano e capienza sono aggiornati ai nuovi valori e soddisfano gli invarianti della classe.
      *
@@ -204,6 +231,10 @@ public class Aula implements Serializable {
      * @see #getCodice
      */
     public void aggiornaDati(String nome, String edificio, int piano, int capienza) {
-        throw new UnsupportedOperationException("Da implementare");
+        // Il codice non viene toccato: e' l'identificativo dell'aula e resta invariato (FI1.2a).
+        this.nome = nome;
+        this.edificio = edificio;
+        this.piano = piano;
+        this.capienza = capienza;
     }
 }

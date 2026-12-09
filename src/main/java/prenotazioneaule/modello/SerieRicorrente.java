@@ -14,11 +14,11 @@ import java.io.Serializable;
 import java.time.LocalDate;
 
 /**
- * @brief Metadati comuni a un insieme di prenotazioni generate con cadenza settimanale (ED3.2, FI3.3a).
+ * @brief Metadati comuni a un insieme di prenotazioni generate con cadenza settimanale (ED3.2, FI3.3a, FI3.5b).
  *
  * Oggetto immutabile che identifica una serie ricorrente mediante un codice univoco e l'intervallo di date entro cui vengono generate le singole occorrenze settimanali.
  *
- * @invariant codice != null && !codice.isBlank() && dataInizio != null && dataTermine != null
+ * @invariant codice != null && !codice.trim().isEmpty() && dataInizio != null && dataTermine != null
  * @invariant dataInizio <= dataTermine e tutti gli attributi sono immutabili dopo la creazione.
  *
  * @see Prenotazione
@@ -38,7 +38,7 @@ public class SerieRicorrente implements Serializable {
     /**
      * @brief Costruisce una nuova istanza di SerieRicorrente con i metadati specificati.
      *
-     * @pre codice != null && !codice.isBlank() && dataInizio != null && dataTermine != null && !dataInizio.isAfter(dataTermine)
+     * @pre codice != null && !codice.trim().isEmpty() && dataInizio != null && dataTermine != null && !dataInizio.isAfter(dataTermine)
      *
      * @post La serie ricorrente e' inizializzata con i valori specificati, e' immutabile e soddisfa gli invarianti della classe.
      *

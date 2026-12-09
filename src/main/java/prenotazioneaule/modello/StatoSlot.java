@@ -11,7 +11,7 @@
 package prenotazioneaule.modello;
 
 /**
- * @brief Stato di uno slot orario nel Diario Settimanale (FI4.2a-FI4.2d, IU4.3).
+ * @brief Stato di uno slot orario nel Diario Settimanale (IU2.2a, IU4.3, FI3.1e, FI3.2c, FI3.2d, FI3.4a, FI3.4b).
  *
  * Rappresenta le quattro condizioni mutuamente esclusive in cui puo' trovarsi ciascun intervallo orario della griglia settimanale, determinando sia la resa cromatica nell'interfaccia utente sia la possibilita' di avviare direttamente una nuova prenotazione.
  *
