@@ -120,11 +120,10 @@ public class GestorePersistenzaTest {
      */
     @Test
     public void testSalvaECaricaArchivioValido() throws Exception {
-        
-// Preparazione: creiamo un archivio e inseriamo un'aula e un docente di prova
+        // Preparazione: creiamo un archivio con Aula H (Edificio E2) e la docente Maria Maddaloni
         Archivio archivioOriginale = new Archivio();
-        Aula aula = new Aula("H", "Aula H", "Edificio E1", 0, 120);
-        Docente docente = new Docente("Maria", "Mengoni", "m.mengoni@unisa.it");
+        Aula aula = new Aula("H", "Aula H", "Edificio E2", 0, 120);
+        Docente docente = new Docente("m.maddaloni@unisa.it", "Maria", "Maddaloni");
         archivioOriginale.aggiungiAula(aula);
         archivioOriginale.aggiungiDocente(docente);
 
@@ -139,8 +138,18 @@ public class GestorePersistenzaTest {
         assertNotNull(archivioCaricato, "L'archivio caricato non deve essere null");
         assertEquals(1, archivioCaricato.getAule().size(), "Deve essere presente l'aula salvata");
         assertEquals(1, archivioCaricato.getDocenti().size(), "Deve essere presente il docente salvato");
-        assertTrue(archivioCaricato.getAule().contains(aula), "L'aula F1 deve essere ripristinata correttamente");
-        assertTrue(archivioCaricato.getDocenti().contains(docente), "Il docente Rossi deve essere ripristinato correttamente");
+
+        Aula aulaCaricata = archivioCaricato.getAule().iterator().next();
+        assertEquals(aula.getCodice(), aulaCaricata.getCodice(), "Il codice dell'aula H deve essere ripristinato");
+        assertEquals(aula.getNome(), aulaCaricata.getNome(), "Il nome dell'aula H deve essere ripristinato");
+        assertEquals(aula.getEdificio(), aulaCaricata.getEdificio(), "L'edificio E2 deve essere ripristinato");
+        assertEquals(aula.getPiano(), aulaCaricata.getPiano(), "Il piano dell'aula deve essere ripristinato");
+        assertEquals(aula.getCapienza(), aulaCaricata.getCapienza(), "La capienza dell'aula deve essere ripristinata");
+
+        Docente docenteCaricato = archivioCaricato.getDocenti().iterator().next();
+        assertEquals(docente.getEmail(), docenteCaricato.getEmail(), "L'e-mail della docente deve essere ripristinata");
+        assertEquals(docente.getNome(), docenteCaricato.getNome(), "Il nome Maria deve essere ripristinato");
+        assertEquals(docente.getCognome(), docenteCaricato.getCognome(), "Il cognome Maddaloni deve essere ripristinato");
     }
     
     /**
@@ -234,9 +243,10 @@ public class GestorePersistenzaTest {
      */
     @Test
     public void testSalvaSuFileInSolaLetturaPreservaPrecedente() throws Exception {
-        // Preparazione: salviamo prima un archivio valido con un'aula
+        // Preparazione: salviamo prima un archivio valido con Aula H (Edificio E2)
         Archivio archivioValido = new Archivio();
-        archivioValido.aggiungiAula(new Aula("I", "Aula I", "Edificio E2", 1, 80));
+        Aula aulaOriginale = new Aula("H", "Aula H", "Edificio E2", 1, 80);
+        archivioValido.aggiungiAula(aulaOriginale);
         gestore.salva(archivioValido);
 
         // Rendiamo il file di sola lettura per impedire l'apertura dello stream in scrittura
@@ -246,18 +256,21 @@ public class GestorePersistenzaTest {
         try {
             // Prepariamo un secondo archivio modificato
             Archivio archivioModificato = new Archivio();
-            archivioModificato.aggiungiAula(new Aula("S2", "Aula S2", "Edificio F", 2, 100));
+            archivioModificato.aggiungiAula(new Aula("P1", "Aula P1", "Edificio E2", 2, 100));
 
             // Esecuzione e verifica: il tentativo di salvataggio deve fallire con ErrorePersistenzaException
             assertThrows(ErrorePersistenzaException.class,
                     () -> gestore.salva(archivioModificato),
                     "Il salvataggio su file in sola lettura deve sollevare ErrorePersistenzaException");
 
-            // Verifica integrita': ricaricando l'archivio dobbiamo trovare ancora i dati originali (S1, non S2)
+            // Verifica integrita': ricaricando l'archivio dobbiamo trovare ancora i dati originali (Aula H)
             Archivio archivioRicaricato = gestore.carica();
             assertEquals(1, archivioRicaricato.getAule().size());
-            assertEquals("S1", archivioRicaricato.getAule().iterator().next().getCodice(),
+            Aula aulaRicaricata = archivioRicaricato.getAule().iterator().next();
+            assertEquals(aulaOriginale.getCodice(), aulaRicaricata.getCodice(),
                     "Il file preesistente deve restare integro se la scrittura non puo' avviarsi");
+            assertEquals(aulaOriginale.getNome(), aulaRicaricata.getNome(),
+                    "I dati dell'aula preesistente non devono essere alterati");
         } finally {
             // Ripristiniamo i permessi di scrittura per consentire a JUnit di eliminare la cartella a fine test
             fileArchivio.toFile().setWritable(true);
