@@ -15,7 +15,10 @@
  */
 package prenotazioneaule.logica;
 
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import prenotazioneaule.modello.*;
 
 /**
@@ -37,6 +40,12 @@ import prenotazioneaule.modello.*;
  * @see VerificatoreConflitti
  */
 public class PianificatoreSerie {
+    /** Numero massimo di occorrenze generate ammesse per una serie (FI3.4c, FI7.3b). */
+    private static final int MAX_OCCORRENZE = 30;
+    /** Percentuale massima di date in conflitto ammessa; il valore esatto e' ammesso (FI3.4d). */
+    private static final double SOGLIA_CONFLITTI = 20.0;
+
+    // Collaboratori ricevuti dal costruttore (dipendenze di PianificatoreSerie nel diagramma delle classi).
     private CalendarioAccademico calendario;
     private VerificatoreConflitti verificatore;
 
@@ -94,6 +103,10 @@ public class PianificatoreSerie {
      * @post I contatori dei codici dell'archivio sono avanzati: anche se
      *       il piano non e' ammissibile, alcuni codici restano
      *       inutilizzati, ma l'univocita' dei codici e' garantita.
+     * @post La percentuale dei conflitti e' calcolata sulle date in
+     *       conflitto, non sul numero di Conflitto: una data con l'aula
+     *       occupata e il docente impegnato conta una sola volta, ma compare
+     *       nel piano con entrambi i conflitti.
      *
      * @param[in] dati I dati della serie: fascia della prima occorrenza,
      *            data di termine, aula, docente, tipo e denominazione.
@@ -110,6 +123,50 @@ public class PianificatoreSerie {
      */
     public PianoSerie generaOccorrenze(DatiPrenotazione dati, Archivio archivio,
                                        Collection<Prenotazione> escluse) {
-        throw new UnsupportedOperationException("Da implementare");
+        FasciaOraria primaFascia = dati.getFasciaOraria();
+        LocalDate dataTermine = dati.getDataFineRicorrenza();
+
+        // La serie viene creata subito, cosi' ogni occorrenza ammessa nasce gia' collegata ad essa (FI3.5b).
+        SerieRicorrente serie = new SerieRicorrente(archivio.generaCodiceSerie(),
+                primaFascia.getData(), dataTermine);
+
+        List<Prenotazione> occorrenzeValide = new ArrayList<>();
+        List<Conflitto> conflitti = new ArrayList<>();
+        int occorrenzeGenerate = 0;
+        int dateInConflitto = 0;
+
+        // Date settimanali dalla prima occorrenza alla data di termine inclusa (FI3.3c).
+        for (LocalDate data = primaFascia.getData(); !data.isAfter(dataTermine);
+                data = data.plusDays(SerieRicorrente.CADENZA_GIORNI)) {
+            // I giorni festivi e di sospensione non sono occorrenze generate e non contano nei limiti.
+            if (calendario.isNonDidattico(data)) {
+                continue;
+            }
+            occorrenzeGenerate++;
+
+            // Stessi dati della serie, con la fascia (stessi orari) spostata nella data dell'occorrenza.
+            FasciaOraria fascia = primaFascia.conData(data);
+            DatiPrenotazione occorrenza = new DatiPrenotazione(dati.getDocente(), dati.getAula(),
+                    dati.getDenominazioneAttivita(), dati.getTipoAttivita(), fascia,
+                    dati.isRicorrente(), dataTermine);
+
+            List<Conflitto> conflittiOccorrenza = verificatore.trovaConflitti(occorrenza, archivio, escluse);
+            if (conflittiOccorrenza.isEmpty()) {
+                // Occorrenza ammessa: nasce completa di codice e serie, pronta per la registrazione (FI3.5a).
+                occorrenzeValide.add(new Prenotazione(archivio.generaCodicePrenotazione(),
+                        dati.getAula(), dati.getDocente(), dati.getTipoAttivita(),
+                        dati.getDenominazioneAttivita(), fascia, serie));
+            } else {
+                // Data saltata: si conta una volta sola, anche con aula occupata e docente impegnato.
+                dateInConflitto++;
+                conflitti.addAll(conflittiOccorrenza);
+            }
+        }
+
+        // Percentuale sulle occorrenze generate; 0 se non ne e' stata generata alcuna.
+        double percentuale = occorrenzeGenerate == 0 ? 0 : dateInConflitto * 100.0 / occorrenzeGenerate;
+        boolean valido = occorrenzeGenerate >= 1 && occorrenzeGenerate <= MAX_OCCORRENZE
+                && percentuale <= SOGLIA_CONFLITTI;
+        return new PianoSerie(occorrenzeValide, conflitti, percentuale, valido);
     }
 }
