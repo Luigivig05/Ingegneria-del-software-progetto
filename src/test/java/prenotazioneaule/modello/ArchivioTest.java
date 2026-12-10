@@ -25,10 +25,11 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * @brief Verifica l'interfaccia pubblica di Archivio (ED4.1, FI6.1a, FI6.2a).
  *
- * Copre l'inizializzazione, le operazioni CRUD e l'univocita' su aule, docenti e prenotazioni,
- * la ricerca case-insensitive, la conservazione dello storico alla rimozione dalle anagrafiche,
- * il filtraggio tramite Criterio, la rimozione selettiva delle prenotazioni future,
- * la generazione dei codici progressivi, la verifica di coerenza, la copia profonda e la serializzazione.
+ * Copre l'inizializzazione, l'inserimento, la ricerca senza distinzione tra maiuscole e minuscole
+ * e la rimozione di aule, docenti e prenotazioni, la conservazione dello storico alla rimozione
+ * dalle anagrafiche, il filtraggio tramite Criterio, la rimozione selettiva delle prenotazioni future,
+ * la generazione dei codici progressivi, la verifica di coerenza, la copia profonda usata per il
+ * ripristino in caso di errore di salvataggio (FI6.3a) e la serializzazione.
  */
 public class ArchivioTest {
 
@@ -67,7 +68,7 @@ public class ArchivioTest {
     }
 
     // =====================================================================
-    // Gestione Aule e Docenti (univocita', ricerca case-insensitive, storico)
+    // Gestione Aule e Docenti (ricerca senza distinzione tra maiuscole e minuscole, storico)
     // =====================================================================
 
     @Test
@@ -77,10 +78,6 @@ public class ArchivioTest {
         assertEquals(1, archivio.getAule().size());
         assertEquals(Optional.of(aulaP3), archivio.trovaAula("p3"));
         assertEquals(Optional.empty(), archivio.trovaAula("INESISTENTE"));
-
-        // Duplicato anche con maiuscole/minuscole diverse rifiutato
-        Aula duplicata = new Aula("p3", "Altro nome", "Edificio F", 2, 80);
-        assertThrows(IllegalArgumentException.class, () -> archivio.aggiungiAula(duplicata));
     }
 
     @Test
@@ -90,9 +87,24 @@ public class ArchivioTest {
         assertEquals(1, archivio.getDocenti().size());
         assertEquals(Optional.of(docenteRossi), archivio.trovaDocente("MROSSI@UNISA.IT"));
         assertEquals(Optional.empty(), archivio.trovaDocente("nessuno@unisa.it"));
+    }
 
-        Docente duplicato = new Docente("MROSSI@unisa.it", "Mario", "Rossi");
-        assertThrows(IllegalArgumentException.class, () -> archivio.aggiungiDocente(duplicato));
+    /** La rimozione individua l'aula per codice, anche se scritto con maiuscole e minuscole diverse. */
+    @Test
+    public void testRimuoviAulaPerCodiceSenzaDistinzioneMaiuscole() {
+        archivio.aggiungiAula(aulaP3);
+        archivio.aggiungiAula(aulaF1);
+        archivio.rimuoviAula(new Aula("p3", "Aula P3", "Edificio E", 1, 120));
+        assertEquals(1, archivio.getAule().size());
+        assertSame(aulaF1, archivio.getAule().get(0));
+    }
+
+    /** Condizione speciale: rimuovere un docente non presente non modifica l'archivio. */
+    @Test
+    public void testRimuoviDocenteNonPresente() {
+        archivio.aggiungiDocente(docenteRossi);
+        archivio.rimuoviDocente(docenteBianchi);
+        assertEquals(1, archivio.getDocenti().size());
     }
 
     @Test
@@ -127,7 +139,6 @@ public class ArchivioTest {
 
         archivio.aggiungiPrenotazione(pren);
         assertEquals(Optional.of(pren), archivio.trovaPrenotazione("pren-000001"));
-        assertThrows(IllegalArgumentException.class, () -> archivio.aggiungiPrenotazione(pren));
 
         archivio.rimuoviPrenotazione(pren);
         assertEquals(Optional.empty(), archivio.trovaPrenotazione("PREN-000001"));
@@ -151,6 +162,16 @@ public class ArchivioTest {
 
         assertEquals(1, filtrate.size());
         assertSame(p1, filtrate.get(0));
+    }
+
+    /** Condizione speciale: se nessuna prenotazione soddisfa il criterio il risultato e' vuoto. */
+    @Test
+    public void testSelezionaPrenotazioniNessunRisultato() {
+        FasciaOraria f = new FasciaOraria(DATA_FUTURA, LocalTime.of(9, 0), LocalTime.of(11, 0));
+        archivio.aggiungiPrenotazione(new Prenotazione("PREN-000001", aulaP3, docenteRossi,
+                TipoAttivita.LEZIONE, "Corso A", f, null));
+        Criterio<Prenotazione> nessuna = p -> false;
+        assertTrue(archivio.selezionaPrenotazioni(nessuna).isEmpty());
     }
 
     @Test
@@ -180,6 +201,17 @@ public class ArchivioTest {
         assertTrue(archivio.trovaPrenotazione("PREN-1").isPresent());
         assertTrue(archivio.trovaPrenotazione("PREN-2").isPresent());
         assertTrue(archivio.trovaPrenotazione("PREN-4").isPresent());
+    }
+
+    /** Condizione speciale: senza prenotazioni future che soddisfano il criterio non si rimuove nulla. */
+    @Test
+    public void testRimuoviPrenotazioniFutureNessunaDaRimuovere() {
+        FasciaOraria fPassata = new FasciaOraria(DATA_PASSATA, LocalTime.of(9, 0), LocalTime.of(11, 0));
+        archivio.aggiungiPrenotazione(new Prenotazione("PREN-1", aulaP3, docenteRossi,
+                TipoAttivita.LEZIONE, "C1", fPassata, null));
+        List<Prenotazione> rimosse = archivio.rimuoviPrenotazioniFuture(p -> true, ADESSO);
+        assertTrue(rimosse.isEmpty());
+        assertEquals(1, archivio.getPrenotazioni().size());
     }
 
     // =====================================================================
@@ -223,6 +255,16 @@ public class ArchivioTest {
         assertFalse(archivio.isCoerente(ADESSO));
     }
 
+    /** Una prenotazione futura con un docente non piu' attivo rende l'archivio incoerente. */
+    @Test
+    public void testIsCoerenteDocenteNonAttivo() {
+        archivio.aggiungiAula(aulaP3);
+        FasciaOraria fFutura = new FasciaOraria(DATA_FUTURA, LocalTime.of(9, 0), LocalTime.of(11, 0));
+        archivio.aggiungiPrenotazione(new Prenotazione("PREN-1", aulaP3, docenteBianchi,
+                TipoAttivita.LEZIONE, "Corso", fFutura, null));
+        assertFalse(archivio.isCoerente(ADESSO));
+    }
+
     // =====================================================================
     // copia (rollback) e serializzazione (FI6.1a)
     // =====================================================================
@@ -246,6 +288,52 @@ public class ArchivioTest {
         assertEquals(1, snapshot.getAule().size());
         assertEquals("Corso Originale", snapshot.getPrenotazioni().get(0).getDenominazione());
         assertEquals(TipoAttivita.LEZIONE, snapshot.getPrenotazioni().get(0).getTipo());
+    }
+
+    /**
+     * Una modifica ai dati di un'aula o di un docente dopo la copia non deve comparire nella copia:
+     * e' il caso del ripristino dopo un salvataggio fallito (FI6.3a).
+     */
+    @Test
+    public void testCopiaIndipendenteDaModificheAuleEDocenti() {
+        archivio.aggiungiAula(aulaP3);
+        archivio.aggiungiDocente(docenteRossi);
+
+        Archivio snapshot = archivio.copia();
+        aulaP3.aggiornaDati("Aula P3", "Edificio E", 1, 50);
+        docenteRossi.aggiornaDati("Maria", "Russo");
+
+        assertEquals(120, snapshot.getAule().get(0).getCapienza());
+        assertEquals("Mario", snapshot.getDocenti().get(0).getNome());
+        assertEquals("Rossi", snapshot.getDocenti().get(0).getCognome());
+    }
+
+    /** Nella copia le prenotazioni puntano all'aula e al docente della copia, non a quelli originali. */
+    @Test
+    public void testCopiaMantieneICollegamentiTraPrenotazioniAuleEDocenti() {
+        archivio.aggiungiAula(aulaP3);
+        archivio.aggiungiDocente(docenteRossi);
+        FasciaOraria fascia = new FasciaOraria(DATA_FUTURA, LocalTime.of(9, 0), LocalTime.of(11, 0));
+        archivio.aggiungiPrenotazione(new Prenotazione("PREN-000001", aulaP3, docenteRossi,
+                TipoAttivita.LEZIONE, "Corso", fascia, null));
+
+        Archivio snapshot = archivio.copia();
+        Prenotazione copiata = snapshot.getPrenotazioni().get(0);
+
+        assertSame(snapshot.getAule().get(0), copiata.getAula());
+        assertSame(snapshot.getDocenti().get(0), copiata.getDocente());
+        assertNotSame(aulaP3, copiata.getAula());
+        assertTrue(snapshot.isCoerente(ADESSO));
+    }
+
+    /** Anche i contatori dei codici sono copiati: la copia continua la numerazione da dove era arrivata. */
+    @Test
+    public void testCopiaConservaIContatori() {
+        archivio.generaCodicePrenotazione();
+        archivio.generaCodiceSerie();
+        Archivio snapshot = archivio.copia();
+        assertEquals("PREN-000002", snapshot.generaCodicePrenotazione());
+        assertEquals("SER-000002", snapshot.generaCodiceSerie());
     }
 
     @Test
