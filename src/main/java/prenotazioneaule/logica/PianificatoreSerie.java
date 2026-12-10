@@ -41,7 +41,7 @@ import prenotazioneaule.modello.*;
  */
 public class PianificatoreSerie {
     /** Numero massimo di occorrenze generate ammesse per una serie (FI3.4c, FI7.3b). */
-    private static final int MAX_OCCORRENZE = 30;
+    static final int MAX_OCCORRENZE = 30;
     /** Percentuale massima di date in conflitto ammessa; il valore esatto e' ammesso (FI3.4d). */
     private static final double SOGLIA_CONFLITTI = 20.0;
 
