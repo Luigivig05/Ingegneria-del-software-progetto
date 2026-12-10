@@ -14,6 +14,8 @@
  */
 package prenotazioneaule.logica;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import prenotazioneaule.modello.Conflitto;
 import prenotazioneaule.modello.Prenotazione;
@@ -47,6 +49,8 @@ import prenotazioneaule.modello.Prenotazione;
  * @see PianificatoreSerie#generaOccorrenze
  */
 public class PianoSerie {
+    // Le liste sono copie in sola lettura di quelle ricevute: ne' il chiamante ne' chi usa
+    // i getter possono modificare il piano dopo la creazione (postcondizione del costruttore).
     private final List<Prenotazione> occorrenzeValide;
     private final List<Conflitto> conflitti;
     private final double percentualeConflitti;
@@ -60,6 +64,12 @@ public class PianoSerie {
      * @pre Se `valido` e' true, `occorrenzeValide` non e' vuota.
      * @post I getter restituiscono i valori ricevuti; il piano non puo'
      *       piu' essere modificato.
+     * @post Le liste restituite da #getOccorrenzeValide e #getConflitti
+     *       contengono gli stessi elementi, nello stesso ordine, delle liste
+     *       ricevute, ma sono copie in sola lettura: le modifiche successive
+     *       alle liste ricevute non alterano il piano e un tentativo di
+     *       modificare le liste restituite solleva
+     *       UnsupportedOperationException.
      *
      * @param[in] occorrenzeValide Occorrenze generate prive di conflitti,
      *            in ordine cronologico, ciascuna con il proprio codice e
@@ -77,8 +87,9 @@ public class PianoSerie {
      */
     public PianoSerie(List<Prenotazione> occorrenzeValide, List<Conflitto> conflitti,
                       double percentualeConflitti, boolean valido) {
-        this.occorrenzeValide = occorrenzeValide;
-        this.conflitti = conflitti;
+        // Copia difensiva + vista non modificabile: il piano resta immutabile ({readOnly}).
+        this.occorrenzeValide = Collections.unmodifiableList(new ArrayList<>(occorrenzeValide));
+        this.conflitti = Collections.unmodifiableList(new ArrayList<>(conflitti));
         this.percentualeConflitti = percentualeConflitti;
         this.valido = valido;
     }

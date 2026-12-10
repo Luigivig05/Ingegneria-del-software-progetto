@@ -16,6 +16,8 @@
 package prenotazioneaule.logica;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import prenotazioneaule.modello.*;
 
 /**
@@ -50,6 +52,73 @@ import prenotazioneaule.modello.*;
  * @see VerificatoreConflitti#trovaConflitti
  */
 public class DatiPrenotazione {
+
+    /**
+     * @brief Identificativo del campo docente utilizzato nella validazione
+     *        dei dati.
+     *
+     * @see ErroriValidazione
+     */
+    public static final String CAMPO_DOCENTE = "docente";
+
+    /**
+     * @brief Identificativo del campo aula utilizzato nella validazione dei
+     *        dati.
+     *
+     * @see ErroriValidazione
+     */
+    public static final String CAMPO_AULA = "aula";
+
+    /**
+     * @brief Identificativo del campo denominazione dell'attivita'
+     *        utilizzato nella validazione dei dati.
+     *
+     * @see ErroriValidazione
+     */
+    public static final String CAMPO_DENOMINAZIONE = "denominazione";
+
+    /**
+     * @brief Identificativo del campo tipologia di attivita' utilizzato
+     *        nella validazione dei dati.
+     *
+     * @see ErroriValidazione
+     */
+    public static final String CAMPO_TIPO = "tipo";
+
+    /**
+     * @brief Identificativo del campo data della fascia oraria utilizzato
+     *        nella validazione dei dati.
+     *
+     * @see ErroriValidazione
+     */
+    public static final String CAMPO_DATA = "data";
+
+    /**
+     * @brief Identificativo del campo ora di inizio utilizzato nella
+     *        validazione dei dati.
+     *
+     * @see ErroriValidazione
+     */
+    public static final String CAMPO_ORA_INIZIO = "oraInizio";
+
+    /**
+     * @brief Identificativo del campo ora di fine utilizzato nella
+     *        validazione dei dati.
+     *
+     * @see ErroriValidazione
+     */
+    public static final String CAMPO_ORA_FINE = "oraFine";
+
+    /**
+     * @brief Identificativo del campo data di termine della serie
+     *        utilizzato nella validazione dei dati.
+     *
+     * @see ErroriValidazione
+     */
+    public static final String CAMPO_DATA_FINE_RICORRENZA = "dataFineRicorrenza";
+
+    // Valori ricevuti dal costruttore e mai modificati (oggetto immutabile).
+    // Possono essere null o non validi: li segnala #verifica.
     private final Docente docente;
     private final Aula aula;
     private final String denominazioneAttivita;
@@ -110,6 +179,25 @@ public class DatiPrenotazione {
      * sovrapposizioni ne' i limiti delle serie (vedi la descrizione
      * della classe).
      *
+     * Ogni errore e' associato al campo a cui si riferisce:
+     * - #CAMPO_DOCENTE, #CAMPO_AULA, #CAMPO_TIPO: valore non specificato;
+     * - #CAMPO_DENOMINAZIONE: denominazione null o composta da soli spazi;
+     * - #CAMPO_DATA: fascia oraria non specificata (o senza data), oppure
+     *   data precedente alla data corrente;
+     * - #CAMPO_ORA_INIZIO: ora di inizio mancante, non intera, precedente
+     *   alle 08:00 o non precedente alle 18:00, oppure, nella data
+     *   corrente, non successiva al momento attuale;
+     * - #CAMPO_ORA_FINE: ora di fine mancante, non intera, successiva alle
+     *   18:00 o non successiva alle 08:00, oppure non successiva all'ora di
+     *   inizio (segnalato solo se i due orari sono singolarmente validi);
+     * - #CAMPO_DATA_FINE_RICORRENZA: per una prenotazione ricorrente, data
+     *   di termine non specificata o precedente alla data della fascia.
+     *
+     * Per ciascun campo e' riportato al massimo un errore. La data di
+     * termine coincidente con la data della fascia e' ammessa (serie di
+     * una sola occorrenza); se `ricorrente` e' false la data di termine non
+     * viene controllata.
+     *
      * @post I dati non vengono modificati.
      *
      * @return Gli errori rilevati, uno per ogni campo non valido, da
@@ -120,7 +208,112 @@ public class DatiPrenotazione {
      * @see ErroriValidazione#isVuoto
      */
     public ErroriValidazione verifica() {
-        throw new UnsupportedOperationException("Da implementare");
+        ErroriValidazione errori = new ErroriValidazione();
+        // I controlli seguono l'ordine dei campi nel modulo, cosi' i messaggi compaiono nello stesso ordine.
+        if (docente == null) {
+            errori.aggiungi(CAMPO_DOCENTE, "Il docente responsabile e' obbligatorio.");
+        }
+        if (aula == null) {
+            errori.aggiungi(CAMPO_AULA, "L'aula e' obbligatoria.");
+        }
+        // Una denominazione composta da soli spazi conta come non compilata (come in Aula e Docente).
+        if (denominazioneAttivita == null || denominazioneAttivita.trim().isEmpty()) {
+            errori.aggiungi(CAMPO_DENOMINAZIONE, "La denominazione dell'attivita' e' obbligatoria.");
+        }
+        if (tipoAttivita == null) {
+            errori.aggiungi(CAMPO_TIPO, "La tipologia di attivita' e' obbligatoria.");
+        }
+
+        if (fasciaOraria == null || fasciaOraria.getData() == null) {
+            errori.aggiungi(CAMPO_DATA, "Selezionare la data e la fascia oraria.");
+        } else {
+            verificaFascia(errori);
+        }
+
+        // La data di termine conta solo per le serie ricorrenti (FI3.3a, FI3.3b).
+        if (ricorrente) {
+            if (dataFineRicorrenza == null) {
+                errori.aggiungi(CAMPO_DATA_FINE_RICORRENZA, "Indicare la data di termine della serie.");
+            } else if (fasciaOraria != null && fasciaOraria.getData() != null
+                    && dataFineRicorrenza.isBefore(fasciaOraria.getData())) {
+                errori.aggiungi(CAMPO_DATA_FINE_RICORRENZA,
+                        "La data di termine non puo' essere precedente alla data della prima occorrenza.");
+            }
+        }
+        return errori;
+    }
+
+    /**
+     * @brief Controlla data e orari della fascia e registra gli eventuali
+     *        errori sui rispettivi campi.
+     *
+     * Metodo di supporto di #verifica. Prima controlla ciascun orario da
+     * solo (presenza, ora intera, orario di apertura); se entrambi sono
+     * corretti, controlla che l'ora di fine sia successiva all'ora di
+     * inizio. Infine controlla che l'inizio della fascia non sia gia'
+     * trascorso rispetto al momento corrente.
+     *
+     * @pre errori != null && fasciaOraria != null && fasciaOraria.getData() != null
+     * @post Su #CAMPO_DATA, #CAMPO_ORA_INIZIO e #CAMPO_ORA_FINE e' registrato
+     *       al massimo un errore ciascuno; i dati non vengono modificati.
+     *
+     * @param[in,out] errori Contenitore in cui registrare gli errori rilevati.
+     *
+     * @see FasciaOraria#isOrarioValido
+     */
+    private void verificaFascia(ErroriValidazione errori) {
+        LocalDate data = fasciaOraria.getData();
+        LocalTime oraInizio = fasciaOraria.getOraInizio();
+        LocalTime oraFine = fasciaOraria.getOraFine();
+
+        // Ogni orario e' controllato da solo, cosi' l'errore compare accanto al campo da correggere.
+        // L'inizio puo' valere al massimo 17:00, perche' la fascia deve chiudersi entro le 18:00.
+        if (oraInizio == null) {
+            errori.aggiungi(CAMPO_ORA_INIZIO, "Indicare l'ora di inizio.");
+        } else if (!isOraIntera(oraInizio) || oraInizio.isBefore(FasciaOraria.ORA_APERTURA)
+                || !oraInizio.isBefore(FasciaOraria.ORA_CHIUSURA)) {
+            errori.aggiungi(CAMPO_ORA_INIZIO, "L'ora di inizio deve essere un'ora intera dalle 08:00 alle 17:00.");
+        }
+
+        // La fine puo' valere al minimo 09:00, perche' la fascia deve iniziare dalle 08:00.
+        if (oraFine == null) {
+            errori.aggiungi(CAMPO_ORA_FINE, "Indicare l'ora di fine.");
+        } else if (!isOraIntera(oraFine) || oraFine.isAfter(FasciaOraria.ORA_CHIUSURA)
+                || !oraFine.isAfter(FasciaOraria.ORA_APERTURA)) {
+            errori.aggiungi(CAMPO_ORA_FINE, "L'ora di fine deve essere un'ora intera dalle 09:00 alle 18:00.");
+        }
+
+        // L'ordine tra i due orari si controlla solo quando entrambi sono corretti presi singolarmente;
+        // a quel punto la regola coincide con FasciaOraria#isOrarioValido.
+        if (errori.getMessaggio(CAMPO_ORA_INIZIO) == null && errori.getMessaggio(CAMPO_ORA_FINE) == null
+                && !FasciaOraria.isOrarioValido(oraInizio, oraFine)) {
+            errori.aggiungi(CAMPO_ORA_FINE, "L'ora di fine deve essere successiva all'ora di inizio.");
+        }
+
+        // L'inizio deve essere strettamente successivo al momento corrente (FI3.2c, FI7.3b):
+        // se la data e' passata l'errore va sulla data, se e' oggi sull'ora di inizio.
+        LocalDateTime adesso = LocalDateTime.now();
+        if (data.isBefore(adesso.toLocalDate())) {
+            errori.aggiungi(CAMPO_DATA, "La data non puo' essere precedente alla data odierna.");
+        } else if (oraInizio != null && !LocalDateTime.of(data, oraInizio).isAfter(adesso)) {
+            // aggiungi non sovrascrive un errore gia' presente sull'ora di inizio.
+            errori.aggiungi(CAMPO_ORA_INIZIO, "L'ora di inizio e' gia' trascorsa.");
+        }
+    }
+
+    /**
+     * @brief Indica se un orario e' un'ora intera (es. 10:00 si', 10:30 no).
+     *
+     * @pre ora != null
+     * @post Lo stato del sistema rimane invariato.
+     *
+     * @param[in] ora L'orario da controllare.
+     * @return true se minuti, secondi e nanosecondi sono pari a zero, false
+     *         altrimenti.
+     */
+    private static boolean isOraIntera(LocalTime ora) {
+        // Le prenotazioni occupano solo slot orari interi (ED3.1).
+        return ora.getMinute() == 0 && ora.getSecond() == 0 && ora.getNano() == 0;
     }
 
     /**

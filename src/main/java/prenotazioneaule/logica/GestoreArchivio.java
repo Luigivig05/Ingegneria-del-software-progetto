@@ -15,6 +15,7 @@
  */
 package prenotazioneaule.logica;
 
+import java.time.LocalDateTime;
 import prenotazioneaule.modello.Archivio;
 import prenotazioneaule.persistenza.ErrorePersistenzaException;
 import prenotazioneaule.persistenza.GestorePersistenza;
@@ -39,7 +40,17 @@ import prenotazioneaule.persistenza.GestorePersistenza;
  * @see GestorePersistenza
  */
 public class GestoreArchivio {
+    /** Messaggio mostrato nella barra di stato dopo un salvataggio riuscito (FI6.1d). */
+    private static final String MESSAGGIO_SALVATAGGIO_RIUSCITO = "Archivio salvato correttamente.";
+    /** Messaggio per un salvataggio non riuscito: comprensibile e senza dettagli tecnici (NF14). */
+    private static final String MESSAGGIO_SALVATAGGIO_FALLITO =
+            "Salvataggio non riuscito: l'ultima modifica e' stata annullata.";
+
     private GestorePersistenza gestorePersistenza;
+    // Archivio in memoria: null finche' non e' stato caricato con caricaArchivio().
+    private Archivio archivio;
+    // Esito dell'ultimo tentativo di salvataggio: null finche' non ne e' stato tentato alcuno.
+    private EsitoSalvataggio ultimoSalvataggio;
 
     /**
      * @brief Crea il gestore collegandolo al componente di persistenza.
@@ -80,7 +91,9 @@ public class GestoreArchivio {
      *       disponibile e l'avvio deve essere interrotto.
      */
     public void caricaArchivio() throws ErrorePersistenzaException {
-        throw new UnsupportedOperationException("Da implementare");
+        // Primo avvio (file assente) e file danneggiato sono gestiti da GestorePersistenza#carica:
+        // se solleva l'eccezione, l'assegnazione non avviene e nessun archivio e' disponibile.
+        archivio = gestorePersistenza.carica();
     }
 
     /**
@@ -100,7 +113,7 @@ public class GestoreArchivio {
      * @return L'archivio corrente; mai null.
      */
     public Archivio getArchivio() {
-        throw new UnsupportedOperationException("Da implementare");
+        return archivio;
     }
 
     /**
@@ -128,13 +141,44 @@ public class GestoreArchivio {
      *       quello precedente alla chiamata (FI6.3a).
      * @post Se il salvataggio e' stato tentato, #getUltimoSalvataggio ne
      *       restituisce l'esito, riuscito o no.
+     * @post Se la modifica viene rifiutata il salvataggio non e' tentato e
+     *       #getUltimoSalvataggio restituisce lo stesso esito di prima della
+     *       chiamata.
+     *
+     * Anche un'eccezione non controllata sollevata dalla modifica o dal
+     * salvataggio provoca il ripristino della copia e viene propagata, cosi'
+     * che l'archivio in memoria non resti mai in uno stato parziale.
      *
      * @param[in] modifica La modifica da applicare all'archivio.
      * @return Il risultato restituito da ModificaArchivio#applica.
      */
     public <R> R esegui(ModificaArchivio<R> modifica)
             throws OperazioneRifiutataException, ErrorePersistenzaException {
-        throw new UnsupportedOperationException("Da implementare");
+        // Copia di sicurezza prima di qualsiasi modifica (FI6.3a).
+        Archivio copiaDiSicurezza = archivio.copia();
+
+        R risultato;
+        try {
+            risultato = modifica.applica(archivio);
+        } catch (OperazioneRifiutataException | RuntimeException e) {
+            // Modifica rifiutata (o interrotta da un errore imprevisto): si annulla quanto applicato.
+            // Il salvataggio non e' stato tentato, quindi ultimoSalvataggio non cambia.
+            archivio = copiaDiSicurezza;
+            throw e;
+        }
+
+        try {
+            gestorePersistenza.salva(archivio);
+        } catch (ErrorePersistenzaException | RuntimeException e) {
+            // Salvataggio fallito: si registra l'esito e la modifica non resta in memoria (FI6.3a).
+            ultimoSalvataggio = new EsitoSalvataggio(false, LocalDateTime.now(), MESSAGGIO_SALVATAGGIO_FALLITO);
+            archivio = copiaDiSicurezza;
+            throw e;
+        }
+
+        // Memoria e file ora coincidono (FI6.1b): l'esito riuscito alimenta la barra di stato (FI6.1d).
+        ultimoSalvataggio = new EsitoSalvataggio(true, LocalDateTime.now(), MESSAGGIO_SALVATAGGIO_RIUSCITO);
+        return risultato;
     }
 
     /**
@@ -148,6 +192,6 @@ public class GestoreArchivio {
      *         ancora stato tentato alcun salvataggio.
      */
     public EsitoSalvataggio getUltimoSalvataggio() {
-        throw new UnsupportedOperationException("Da implementare");
+        return ultimoSalvataggio;
     }
 }
