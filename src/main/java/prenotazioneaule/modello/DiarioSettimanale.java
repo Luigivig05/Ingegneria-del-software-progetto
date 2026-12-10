@@ -21,11 +21,11 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * @brief Griglia settimanale delle occupazioni di un'aula e degli impegni di un docente (FI3.1a-FI3.1e, IU1.5).
+ * @brief Griglia settimanale delle occupazioni di un'aula e degli impegni di un docente (FI3.1d, FI3.1e, IU2.2a, IU2.2b).
  *
  * Rappresenta la vista settimanale (nella fascia oraria 08:00-18:00) relativa alla settimana che contiene la data di riferimento, distinguendo per ciascuno slot tra disponibilita' libera, occupazione dell'aula, impegno del docente o giorno non prenotabile.
  *
- * @invariant aula != null && docente != null && dataRiferimento != null; ogni slot della griglia possiede uno stato coerente definito da StatoSlot.
+ * @invariant aula != null && dataRiferimento != null; ogni slot della griglia possiede uno stato coerente definito da StatoSlot.
  *
  * @see Aula
  * @see Docente
@@ -58,12 +58,12 @@ public class DiarioSettimanale {
      *
      * Inizializza la struttura della settimana contenente la data di riferimento prima dell'applicazione delle prenotazioni e dei giorni non didattici.
      *
-     * @pre aula != null && docente != null && dataRiferimento != null
+     * @pre aula != null && dataRiferimento != null
      *
      * @post Tutti gli slot della settimana sono inizializzati nello stato StatoSlot#LIBERO e l'oggetto soddisfa l'invariante della classe.
      *
      * @param[in] aula L'aula di cui rappresentare le occupazioni nella griglia settimanale.
-     * @param[in] docente Il docente di cui evidenziare eventuali impegni concomitanti in altre aule.
+     * @param[in] docente Il docente di cui evidenziare eventuali impegni concomitanti in altre aule, oppure null in sola consultazione.
      * @param[in] dataRiferimento Una data qualsiasi appartenente alla settimana da visualizzare.
      *
      * @see StatoSlot
@@ -79,12 +79,12 @@ public class DiarioSettimanale {
         this.griglia = new HashMap<>();
         inizializzaGrigliaSettimanale();
     }
-/**
+    /**
      * @brief Restituisce lo stato di disponibilita' dello slot identificato da data e ora di inizio.
      *
      * Consente di determinare se lo slot nella settimana di riferimento e' libero, occupato dall'aula, impegnato dal docente oppure non prenotabile (ad esempio per giorno festivo o non didattico).
      *
-     * @pre data != null && oraInizio != null
+     * @pre data != null && oraInizio != null && lo slot appartiene alla settimana di riferimento e alla fascia 08:00-18:00
      *
      * @post Lo stato del diario settimanale rimane invariato.
      *
@@ -104,7 +104,7 @@ public class DiarioSettimanale {
      *
      * Indica se l'indisponibilita' dello slot e' dovuta a una prenotazione esistente sull'aula selezionata oppure a un impegno concomitante del docente in un'altra aula.
      *
-     * @pre data != null && oraInizio != null && getStato(data, oraInizio) != StatoSlot.LIBERO && getStato(data, oraInizio) != StatoSlot.NON_PRENOTABILE
+     * @pre data != null && oraInizio != null && getStato(data, oraInizio) != StatoSlot.LIBERO && getStato(data, oraInizio) != StatoSlot.NON_PRENOTABILE && lo slot appartiene alla settimana di riferimento e alla fascia 08:00-18:00
      *
      * @post Lo stato del diario settimanale rimane invariato.
      *
@@ -113,7 +113,7 @@ public class DiarioSettimanale {
      *
      * @return TipoConflitto#AULA_OCCUPATA se l'aula risulta gia' prenotata nello slot, oppure TipoConflitto#DOCENTE_IMPEGNATO se il docente e' impegnato altrove.
      *
-     * @see getStato
+     * @see #getStato
      * @see TipoConflitto
      */
     public TipoConflitto getCausa(LocalDate data, LocalTime oraInizio) {
@@ -128,7 +128,7 @@ public class DiarioSettimanale {
      *
      * Consente di recuperare i dettagli della prenotazione che occupa lo slot nella settimana di riferimento (sia in caso di aula occupata sia in caso di docente impegnato altrove, FI3.4b).
      *
-     * @pre data != null && oraInizio != null
+     * @pre data != null && oraInizio != null && lo slot appartiene alla settimana di riferimento e alla fascia 08:00-18:00
      *
      * @post Lo stato del diario settimanale rimane invariato.
      *
@@ -138,7 +138,7 @@ public class DiarioSettimanale {
      * @return Un Optional contenente la prenotazione che occupa lo slot, oppure Optional#empty() se lo slot e' libero o non prenotabile.
      *
      * @see Prenotazione
-     * @see getStato
+     * @see #getStato
      */
     public Optional<Prenotazione> getPrenotazione(LocalDate data, LocalTime oraInizio) {
         return Optional.ofNullable(getSlotInfo(data, oraInizio).prenotazione);
@@ -147,9 +147,9 @@ public class DiarioSettimanale {
     /**
      * @brief Imposta lo stato degli slot compresi nell'intervallo orario specificato come occupati dalla prenotazione.
      *
-     * Aggiorna gli slot orari tra oraInizio (inclusa) e oraFine (esclusa) nel giorno indicato, registrando la prenotazione e distinguendo tra occupazione dell'aula e impegno concomitante del docente.
+     * Aggiorna gli slot orari tra oraInizio (inclusa) e oraFine (esclusa) nel giorno indicato, registrando la prenotazione e distinguendo tra occupazione dell'aula e impegno concomitante del docente. Le prenotazioni che non riguardano ne' l'aula ne' il docente del diario vengono ignorate.
      *
-     * @pre data != null && oraInizio != null && oraFine != null && FasciaOraria.isOrarioValido(oraInizio, oraFine) && prenotazione != null
+     * @pre data != null && oraInizio != null && oraFine != null && FasciaOraria.isOrarioValido(oraInizio, oraFine) && prenotazione != null && lo slot appartiene alla settimana di riferimento e alla fascia 08:00-18:00
      *
      * @post Gli slot dell'intervallo [oraInizio, oraFine) nel giorno data risultano associati a prenotazione nello stato StatoSlot#AULA_OCCUPATA oppure StatoSlot#DOCENTE_IMPEGNATO.
      *
@@ -195,7 +195,7 @@ public class DiarioSettimanale {
      *
      * @return Lista ordinata delle ore di fine selezionabili che non generano sovrapposizioni per l'aula.
      *
-     * @see getStato
+     * @see #getStato
      * @see StatoSlot
      * @see FasciaOraria#ORA_CHIUSURA
      */
@@ -220,7 +220,7 @@ public class DiarioSettimanale {
     /**
      * @brief Segna come non prenotabile uno slot libero (giorno non didattico o orario gia' trascorso).
      *
-     * @pre data != null && oraInizio != null && getStato(data, oraInizio) == StatoSlot.LIBERO
+     * @pre data != null && oraInizio != null && getStato(data, oraInizio) == StatoSlot.LIBERO && lo slot appartiene alla settimana di riferimento e alla fascia 08:00-18:00
      *
      * @post getStato(data, oraInizio) restituisce StatoSlot#NON_PRENOTABILE e getPrenotazione(data, oraInizio) e' vuoto.
      *
