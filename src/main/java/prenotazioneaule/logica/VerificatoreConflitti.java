@@ -13,6 +13,7 @@
  */
 package prenotazioneaule.logica;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import prenotazioneaule.modello.*;
@@ -44,7 +45,21 @@ public class VerificatoreConflitti {
      *
      * @pre `dati != null`
      * @pre `archivio != null`
+     * @pre `dati.verifica()` non ha rilevato errori su aula, docente e fascia
+     *      oraria (in particolare aula, docente e fascia non sono null).
      * @post Restituisce una lista non nulla dei conflitti rilevati, senza alterare lo stato dell'archivio.
+     * @post Per ogni prenotazione non esclusa la cui fascia si sovrappone a
+     *       quella di `dati`, la lista contiene un Conflitto di tipo
+     *       AULA_OCCUPATA se l'aula coincide e uno di tipo DOCENTE_IMPEGNATO
+     *       se il docente coincide (entrambi, se coincidono tutti e due);
+     *       ogni conflitto riporta la data della fascia di `dati` e la
+     *       prenotazione esistente. I conflitti seguono l'ordine delle
+     *       prenotazioni in Archivio#getPrenotazioni.
+     *
+     * Aula, docente e prenotazioni escluse sono confrontati tramite i
+     * rispettivi identificativi (codice dell'aula, e-mail del docente,
+     * codice della prenotazione), cosi' il confronto resta corretto anche
+     * se gli oggetti provengono da una copia dell'archivio (Archivio#copia).
      *
      * @param[in] dati Dati della prenotazione da verificare (aula, docente, data e fascia oraria).
      * @param[in] archivio Archivio corrente contenente le prenotazioni gia' registrate.
@@ -59,6 +74,55 @@ public class VerificatoreConflitti {
      * @see FasciaOraria#siSovrapponeA(FasciaOraria)
      */
     public List<Conflitto> trovaConflitti(DatiPrenotazione dati, Archivio archivio, Collection<Prenotazione> escluse) {
-        throw new UnsupportedOperationException("Da implementare");
+        List<Conflitto> conflitti = new ArrayList<>();
+        FasciaOraria fascia = dati.getFasciaOraria();
+
+        for (Prenotazione esistente : archivio.getPrenotazioni()) {
+            // La prenotazione in modifica (o le altre escluse) non deve entrare in conflitto con se stessa.
+            if (isEsclusa(esistente, escluse)) {
+                continue;
+            }
+            // siSovrapponeA considera anche la data e ammette le fasce consecutive (FI3.4a, FI3.4b).
+            if (!esistente.getFascia().siSovrapponeA(fascia)) {
+                continue;
+            }
+            // Stessa aula: l'aula e' gia' occupata in quella fascia (FI3.4a).
+            if (esistente.getAula().haCodice(dati.getAula().getCodice())) {
+                conflitti.add(new Conflitto(fascia.getData(), TipoConflitto.AULA_OCCUPATA, esistente));
+            }
+            // Stesso docente: il docente e' gia' impegnato, anche in un'altra aula (FI3.4b).
+            if (esistente.getDocente().haEmail(dati.getDocente().getEmail())) {
+                conflitti.add(new Conflitto(fascia.getData(), TipoConflitto.DOCENTE_IMPEGNATO, esistente));
+            }
+        }
+        return conflitti;
+    }
+
+    /**
+     * @brief Indica se una prenotazione fa parte di quelle da ignorare.
+     *
+     * Il confronto avviene sul codice identificativo della prenotazione, non
+     * sul riferimento all'oggetto: una prenotazione esclusa e' riconosciuta
+     * anche se l'oggetto proviene da una copia dell'archivio.
+     *
+     * @pre prenotazione != null
+     * @post Lo stato del sistema rimane invariato.
+     *
+     * @param[in] prenotazione La prenotazione da controllare.
+     * @param[in] escluse Le prenotazioni da ignorare; null equivale a nessuna.
+     * @return true se escluse contiene una prenotazione con lo stesso codice,
+     *         false altrimenti.
+     */
+    private static boolean isEsclusa(Prenotazione prenotazione, Collection<Prenotazione> escluse) {
+        if (escluse == null) {
+            return false;
+        }
+        for (Prenotazione esclusa : escluse) {
+            // Stesso confronto usato da Archivio#trovaPrenotazione (senza distinzione tra maiuscole e minuscole).
+            if (esclusa.getCodice().equalsIgnoreCase(prenotazione.getCodice())) {
+                return true;
+            }
+        }
+        return false;
     }
 }
