@@ -36,7 +36,7 @@ public class ErroriValidazione {
     /**
      * @brief Registra un messaggio di errore associato al campo specificato.
      *
-     * @pre campo != null && !campo.isBlank() && messaggio != null && !messaggio.isBlank()
+     * @pre campo != null && !campo.trim().isEmpty() && messaggio != null && !messaggio.trim().isEmpty()
      *
      * @post L'errore e' registrato per il campo indicato e #isVuoto restituisce false.
      *

@@ -59,18 +59,6 @@ public class DiarioSettimanaleTest {
         assertEquals(Optional.empty(), diario.getPrenotazione(LUNEDI, LocalTime.of(8, 0)));
     }
 
-    @Test
-    public void testSlotFuoriSettimanaOOrarioSollevaEccezione() {
-        assertThrows(IllegalArgumentException.class,
-                () -> diario.getStato(LUNEDI.minusDays(1), LocalTime.of(9, 0)));
-        assertThrows(IllegalArgumentException.class,
-                () -> diario.getStato(DOMENICA.plusDays(1), LocalTime.of(9, 0)));
-        assertThrows(IllegalArgumentException.class,
-                () -> diario.getStato(MERCOLEDI, LocalTime.of(7, 0)));
-        assertThrows(IllegalArgumentException.class,
-                () -> diario.getStato(MERCOLEDI, LocalTime.of(18, 0)));
-    }
-
     // =====================================================================
     // impostaSlot, getStato, getCausa e getPrenotazione
     // =====================================================================
@@ -123,10 +111,85 @@ public class DiarioSettimanaleTest {
         assertEquals(Optional.of(prenAula), diario.getPrenotazione(MERCOLEDI, LocalTime.of(10, 0)));
     }
 
+    /** Senza docente (sola consultazione) una prenotazione in un'altra aula non occupa nessuno slot. */
     @Test
-    public void testGetCausaSuSlotLiberoSollevaEccezione() {
-        assertThrows(IllegalStateException.class,
-                () -> diario.getCausa(MERCOLEDI, LocalTime.of(9, 0)));
+    public void testDiarioSenzaDocenteIgnoraPrenotazioniDiAltreAule() {
+        DiarioSettimanale consultazione = new DiarioSettimanale(aulaPrincipale, null, MERCOLEDI);
+        FasciaOraria fascia = new FasciaOraria(MERCOLEDI, LocalTime.of(14, 0), LocalTime.of(16, 0));
+        Prenotazione prenAltraAula = new Prenotazione("PREN-05", altraAula, docente,
+                TipoAttivita.ESAME, "Appello", fascia, null);
+
+        consultazione.impostaSlot(MERCOLEDI, LocalTime.of(14, 0), LocalTime.of(16, 0), prenAltraAula);
+
+        assertEquals(StatoSlot.LIBERO, consultazione.getStato(MERCOLEDI, LocalTime.of(14, 0)));
+    }
+
+    /** Senza docente l'occupazione dell'aula viene comunque mostrata. */
+    @Test
+    public void testDiarioSenzaDocenteMostraOccupazioneAula() {
+        DiarioSettimanale consultazione = new DiarioSettimanale(aulaPrincipale, null, MERCOLEDI);
+        FasciaOraria fascia = new FasciaOraria(MERCOLEDI, LocalTime.of(9, 0), LocalTime.of(10, 0));
+        Prenotazione prenAula = new Prenotazione("PREN-06", aulaPrincipale, docente,
+                TipoAttivita.LEZIONE, "Reti", fascia, null);
+
+        consultazione.impostaSlot(MERCOLEDI, LocalTime.of(9, 0), LocalTime.of(10, 0), prenAula);
+
+        assertEquals(StatoSlot.AULA_OCCUPATA, consultazione.getStato(MERCOLEDI, LocalTime.of(9, 0)));
+    }
+
+    /** Condizione speciale: una prenotazione di un altro docente in un'altra aula non riguarda il diario. */
+    @Test
+    public void testPrenotazioneDiAltroDocenteInAltraAulaIgnorata() {
+        Docente altroDocente = new Docente("lbianchi@unisa.it", "Laura", "Bianchi");
+        FasciaOraria fascia = new FasciaOraria(MERCOLEDI, LocalTime.of(9, 0), LocalTime.of(10, 0));
+        Prenotazione estranea = new Prenotazione("PREN-07", altraAula, altroDocente,
+                TipoAttivita.LEZIONE, "Analisi", fascia, null);
+
+        diario.impostaSlot(MERCOLEDI, LocalTime.of(9, 0), LocalTime.of(10, 0), estranea);
+
+        assertEquals(StatoSlot.LIBERO, diario.getStato(MERCOLEDI, LocalTime.of(9, 0)));
+        assertEquals(Optional.empty(), diario.getPrenotazione(MERCOLEDI, LocalTime.of(9, 0)));
+    }
+
+    /** Il confronto dell'aula non distingue maiuscole e minuscole nel codice. */
+    @Test
+    public void testStessaAulaConCodiceInMinuscolo() {
+        Aula stessaAula = new Aula("p3", "Aula P3", "Edificio E", 1, 120);
+        FasciaOraria fascia = new FasciaOraria(MERCOLEDI, LocalTime.of(9, 0), LocalTime.of(10, 0));
+        Prenotazione pren = new Prenotazione("PREN-08", stessaAula, docente,
+                TipoAttivita.LEZIONE, "Reti", fascia, null);
+
+        diario.impostaSlot(MERCOLEDI, LocalTime.of(9, 0), LocalTime.of(10, 0), pren);
+
+        assertEquals(StatoSlot.AULA_OCCUPATA, diario.getStato(MERCOLEDI, LocalTime.of(9, 0)));
+    }
+
+    // =====================================================================
+    // impostaNonPrenotabile (FI3.2c, FI3.2d)
+    // =====================================================================
+
+    @Test
+    public void testImpostaNonPrenotabile() {
+        diario.impostaNonPrenotabile(DOMENICA, LocalTime.of(8, 0));
+
+        assertEquals(StatoSlot.NON_PRENOTABILE, diario.getStato(DOMENICA, LocalTime.of(8, 0)));
+        assertEquals(Optional.empty(), diario.getPrenotazione(DOMENICA, LocalTime.of(8, 0)));
+    }
+
+    /** Segnare uno slot non modifica gli altri slot della stessa giornata. */
+    @Test
+    public void testImpostaNonPrenotabileNonToccaGliAltriSlot() {
+        diario.impostaNonPrenotabile(DOMENICA, LocalTime.of(8, 0));
+
+        assertEquals(StatoSlot.LIBERO, diario.getStato(DOMENICA, LocalTime.of(9, 0)));
+        assertEquals(StatoSlot.LIBERO, diario.getStato(DOMENICA, LocalTime.of(17, 0)));
+    }
+
+    /** Valore limite: anche l'ultimo slot della giornata (17:00-18:00) puo' essere reso non prenotabile. */
+    @Test
+    public void testImpostaNonPrenotabileUltimoSlot() {
+        diario.impostaNonPrenotabile(MERCOLEDI, LocalTime.of(17, 0));
+        assertEquals(StatoSlot.NON_PRENOTABILE, diario.getStato(MERCOLEDI, LocalTime.of(17, 0)));
     }
 
     // =====================================================================
@@ -166,14 +229,16 @@ public class DiarioSettimanaleTest {
         assertEquals(Collections.singletonList(LocalTime.of(18, 0)), oreFine);
     }
 
+    /** Da uno slot libero, la selezione si ferma prima di uno slot non prenotabile. */
     @Test
-    public void testGetOreFineSelezionabiliSuSlotNonLiberoSollevaEccezione() {
-        FasciaOraria fascia = new FasciaOraria(MERCOLEDI, LocalTime.of(9, 0), LocalTime.of(10, 0));
-        Prenotazione pren = new Prenotazione("PREN-04", aulaPrincipale, docente,
-                TipoAttivita.LEZIONE, "Reti", fascia, null);
-        diario.impostaSlot(MERCOLEDI, LocalTime.of(9, 0), LocalTime.of(10, 0), pren);
+    public void testGetOreFineSelezionabiliSiInterrompePrimaDiSlotNonPrenotabile() {
+        diario.impostaNonPrenotabile(MERCOLEDI, LocalTime.of(12, 0));
 
-        assertThrows(IllegalArgumentException.class,
-                () -> diario.getOreFineSelezionabili(MERCOLEDI, LocalTime.of(9, 0)));
+        List<LocalTime> oreFine = diario.getOreFineSelezionabili(MERCOLEDI, LocalTime.of(10, 0));
+
+        assertEquals(Arrays.asList(
+                LocalTime.of(11, 0),
+                LocalTime.of(12, 0)
+        ), oreFine);
     }
 }

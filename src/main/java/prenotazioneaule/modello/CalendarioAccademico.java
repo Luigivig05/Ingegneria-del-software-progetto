@@ -16,9 +16,9 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * @brief Insieme delle date non prenotabili (festivita' e periodi di sospensione didattica), usato per escluderle dalle prenotazioni (FI3.2d, FI3.3c).
+ * @brief Insieme delle date non prenotabili (domeniche, festivita' e periodi di sospensione didattica), usato per escluderle dalle prenotazioni (FI3.2d, FI3.3c).
  *
- * Incapsula le date in cui non e' consentito effettuare prenotazioni singole o generare occorrenze di serie ricorrenti, supportando la costruzione del diario settimanale e la pianificazione delle ricorrenze.
+ * Incapsula le date in cui non e' consentito effettuare prenotazioni singole o generare occorrenze di serie ricorrenti, supportando la costruzione del diario settimanale e la pianificazione delle ricorrenze. Oltre alle date esplicitamente indicate, ogni domenica e' sempre considerata non didattica (#GIORNO_FESTIVO_SETTIMANALE).
  *
  * @invariant L'insieme delle date non didattiche gestite dal calendario non e' mai null.
  *
@@ -59,7 +59,9 @@ public class CalendarioAccademico {
      *
      * @param[in] data La data da verificare.
      *
-     * @return true se la data e' festiva o di sospensione didattica, false se e' un giorno didattico prenotabile.
+     * @return true se la data e' una domenica, una festivita' o un giorno di sospensione didattica, false se e' un giorno didattico prenotabile.
+     *
+     * @see #GIORNO_FESTIVO_SETTIMANALE
      */
     public boolean isNonDidattico(LocalDate data) {
         // La domenica e' gestita qui e non inserita a mano nell'insieme: cosi' vale per qualunque anno

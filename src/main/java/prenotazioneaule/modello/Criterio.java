@@ -32,7 +32,7 @@ public interface Criterio<T> {
      *
      * @pre elemento != null
      *
-     * @post Lo stato dell'elemento verificato e del criterio rimangono invariati.
+     * @post Lo stato dell'elemento verificato e del criterio rimane invariato.
      *
      * @param[in] elemento L'elemento di tipo T da sottoporre a verifica.
      *

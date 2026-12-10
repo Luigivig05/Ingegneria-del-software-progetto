@@ -19,7 +19,7 @@ import java.util.Comparator;
  *
  * Raccoglie tutti i dati identificativi e temporali di una prenotazione (codice univoco, aula, docente responsabile, tipologia e denominazione dell'attivita', fascia oraria ed eventuale riferimento alla serie ricorrente) e mette a disposizione il comparatore per l'ordinamento cronologico.
  *
- * @invariant codice != null && !codice.isBlank() && aula != null && docente != null && tipo != null && denominazione != null && !denominazione.isBlank() && fascia != null
+ * @invariant codice != null && !codice.trim().isEmpty() && aula != null && docente != null && tipo != null && denominazione != null && !denominazione.trim().isEmpty() && fascia != null
  * @invariant Il codice identificativo, l'aula, il docente e l'eventuale serie di appartenenza non cambiano dopo la creazione.
  *
  * @see Aula
@@ -48,7 +48,7 @@ public class Prenotazione implements Serializable {
     /**
      * @brief Costruisce una nuova istanza di Prenotazione con i dati specificati.
      *
-     * @pre codice != null && !codice.isBlank() && aula != null && docente != null && tipo != null && denominazione != null && !denominazione.isBlank() && fascia != null
+     * @pre codice != null && !codice.trim().isEmpty() && aula != null && docente != null && tipo != null && denominazione != null && !denominazione.trim().isEmpty() && fascia != null
      *
      * @post La prenotazione e' inizializzata con i valori specificati e soddisfa gli invarianti della classe.
      *
@@ -213,7 +213,7 @@ public class Prenotazione implements Serializable {
     /**
      * @brief Aggiorna i dati modificabili della prenotazione.
      *
-     * @pre tipo != null && denominazione != null && !denominazione.isBlank() && fascia != null
+     * @pre tipo != null && denominazione != null && !denominazione.trim().isEmpty() && fascia != null
      *
      * @post Il codice identificativo (#getCodice), l'aula (#getAula), il docente (#getDocente) e la serie (#getSerie) restano invariati, mentre tipologia, denominazione e fascia oraria sono aggiornati ai nuovi valori e soddisfano gli invarianti della classe.
      *
