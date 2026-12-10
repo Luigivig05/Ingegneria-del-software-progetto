@@ -27,6 +27,7 @@ import prenotazioneaule.modello.ErroriValidazione;
  * @see ErroriValidazione
  */
 public class ValidazioneException extends OperazioneRifiutataException {
+    // Errori rilevati sui singoli campi, ricevuti dal costruttore e mai sostituiti.
     private final ErroriValidazione errori;
 
     /**
@@ -34,6 +35,9 @@ public class ValidazioneException extends OperazioneRifiutataException {
      *
      * @pre `errori != null && !errori.isVuoto()`
      * @post L'istanza e' inizializzata e `getErrori()` restituisce gli errori forniti.
+     * @post `getMessage()` restituisce il messaggio generico "Dati non validi"
+     *       (in italiano e privo di dettagli tecnici, NF10 e NF14); i messaggi
+     *       dei singoli campi sono accessibili tramite #getErrori.
      *
      * @param[in] errori Raccolta non vuota degli errori rilevati sui singoli campi.
      *
@@ -42,6 +46,7 @@ public class ValidazioneException extends OperazioneRifiutataException {
      * @see #getErrori()
      */
     public ValidazioneException(ErroriValidazione errori) {
+        // Messaggio generico: il dettaglio per campo e' in errori, mostrato accanto a ciascun campo (IU3.1).
         super("Dati non validi");
         this.errori = errori;
     }

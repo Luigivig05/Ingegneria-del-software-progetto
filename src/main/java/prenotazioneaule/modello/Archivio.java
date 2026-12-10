@@ -12,9 +12,16 @@
  */
 package prenotazioneaule.modello;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 
@@ -38,13 +45,16 @@ import java.util.Optional;
  */
 public class Archivio implements Serializable {
     private static final long serialVersionUID = 1L;
+    private static final String PREFISSO_CODICE_PRENOTAZIONE = "PREN-";
+    private static final String PREFISSO_CODICE_SERIE = "SER-";
+    private static final String FORMATO_PROGRESSIVO = "%06d";
 
     private long ultimoNumeroPrenotazione;
     private long ultimoNumeroSerie;
     private List<Aula> aule;
     private List<Docente> docenti;
     private List<Prenotazione> prenotazioni;
-
+    
     /**
      * @brief Costruttore di default.
      *
@@ -70,7 +80,7 @@ public class Archivio implements Serializable {
      * @see Aula
      */
     public List<Aula> getAule() {
-        throw new UnsupportedOperationException("Da implementare");
+        return Collections.unmodifiableList(aule);
     }
 
     /**
@@ -81,7 +91,7 @@ public class Archivio implements Serializable {
      * @see Docente
      */
     public List<Docente> getDocenti() {
-        throw new UnsupportedOperationException("Da implementare");
+        return Collections.unmodifiableList(docenti);
     }
 
     /**
@@ -92,7 +102,7 @@ public class Archivio implements Serializable {
      * @see Prenotazione
      */
     public List<Prenotazione> getPrenotazioni() {
-        throw new UnsupportedOperationException("Da implementare");
+        return Collections.unmodifiableList(prenotazioni);
     }
     
     /**
@@ -108,7 +118,13 @@ public class Archivio implements Serializable {
      * @see Aula
      */
     public Optional<Aula> trovaAula(String codice) {
-        throw new UnsupportedOperationException("Da implementare");
+        for (Aula aula : aule) {
+            // Il confronto senza distinzione tra maiuscole e minuscole e' gia' definito in Aula (FI1.1b).
+            if (aula.haCodice(codice)) {
+                return Optional.of(aula);
+            }
+        }
+        return Optional.empty();
     }
 
     /**
@@ -124,7 +140,12 @@ public class Archivio implements Serializable {
      * @see Docente
      */
     public Optional<Docente> trovaDocente(String email) {
-        throw new UnsupportedOperationException("Da implementare");
+        for (Docente docente : docenti) {
+            if (docente.haEmail(email)) {
+                return Optional.of(docente);
+            }
+        }
+        return Optional.empty();
     }
 
     /**
@@ -140,7 +161,12 @@ public class Archivio implements Serializable {
      * @see Prenotazione
      */
     public Optional<Prenotazione> trovaPrenotazione(String codice) {
-        throw new UnsupportedOperationException("Da implementare");
+        for (Prenotazione prenotazione : prenotazioni) {
+            if (prenotazione.getCodice().equalsIgnoreCase(codice)) {
+                return Optional.of(prenotazione);
+            }
+        }
+        return Optional.empty();
     }
 
     /**
@@ -158,7 +184,13 @@ public class Archivio implements Serializable {
      * @see Prenotazione
      */
     public List<Prenotazione> selezionaPrenotazioni(Criterio<Prenotazione> criterio) {
-        throw new UnsupportedOperationException("Da implementare");
+        List<Prenotazione> risultato = new ArrayList<>();
+        for (Prenotazione prenotazione : prenotazioni) {
+            if (criterio.soddisfattoDa(prenotazione)) {
+                risultato.add(prenotazione);
+            }
+        }
+        return risultato;
     }
 
     /**
@@ -174,7 +206,8 @@ public class Archivio implements Serializable {
      * @see #getAule
      */
     public void aggiungiAula(Aula aula) {
-        throw new UnsupportedOperationException("Da implementare");
+        // L'unicita' del codice e' una precondizione: la verifica chi chiama, tramite trovaAula (FI1.1b).
+        aule.add(aula);
     }
 
     /**
@@ -190,7 +223,8 @@ public class Archivio implements Serializable {
      * @see #getAule
      */
     public void rimuoviAula(Aula aula) {
-        throw new UnsupportedOperationException("Da implementare");
+        // Rimuoviamo solo dall'anagrafica attiva; le prenotazioni storiche conservano il riferimento
+        aule.removeIf(a -> a.haCodice(aula.getCodice()));
     }
 
     /**
@@ -206,7 +240,8 @@ public class Archivio implements Serializable {
      * @see #getDocenti
      */
     public void aggiungiDocente(Docente docente) {
-        throw new UnsupportedOperationException("Da implementare");
+        // L'unicita' dell'e-mail e' una precondizione: la verifica chi chiama, tramite trovaDocente (FI2.1b).
+        docenti.add(docente);
     }
 
     /**
@@ -222,7 +257,8 @@ public class Archivio implements Serializable {
      * @see #getDocenti
      */
     public void rimuoviDocente(Docente docente) {
-        throw new UnsupportedOperationException("Da implementare");
+        // Rimuoviamo solo dall'anagrafica attiva; le prenotazioni storiche conservano il riferimento
+        docenti.removeIf(d -> d.haEmail(docente.getEmail()));
     }
 
     /**
@@ -239,7 +275,7 @@ public class Archivio implements Serializable {
      * @see #getPrenotazioni
      */
     public void aggiungiPrenotazione(Prenotazione prenotazione) {
-        throw new UnsupportedOperationException("Da implementare");
+        prenotazioni.add(prenotazione);
     }
 
     /**
@@ -254,7 +290,7 @@ public class Archivio implements Serializable {
      * @see #getPrenotazioni
      */
     public void rimuoviPrenotazione(Prenotazione prenotazione) {
-        throw new UnsupportedOperationException("Da implementare");
+        prenotazioni.removeIf(p -> p.getCodice().equalsIgnoreCase(prenotazione.getCodice()));
     }
 
     /**
@@ -277,7 +313,17 @@ public class Archivio implements Serializable {
      * @see #getPrenotazioni
      */
     public List<Prenotazione> rimuoviPrenotazioniFuture(Criterio<Prenotazione> criterio, LocalDateTime adesso) {
-        throw new UnsupportedOperationException("Da implementare");
+        List<Prenotazione> rimosse = new ArrayList<>();
+        // Usiamo l'iteratore esplicito per rimuovere elementi in sicurezza durante la scansione
+        Iterator<Prenotazione> it = prenotazioni.iterator();
+        while (it.hasNext()) {
+            Prenotazione corrente = it.next();
+            if (corrente.isFutura(adesso) && criterio.soddisfattoDa(corrente)) {
+                it.remove();
+                rimosse.add(corrente);
+            }
+        }
+        return rimosse;
     }
 
     /**
@@ -288,7 +334,8 @@ public class Archivio implements Serializable {
      * @return Il nuovo codice univoco di prenotazione.
      */
     public String generaCodicePrenotazione() {
-        throw new UnsupportedOperationException("Da implementare");
+        ultimoNumeroPrenotazione++;
+        return PREFISSO_CODICE_PRENOTAZIONE + String.format(FORMATO_PROGRESSIVO, ultimoNumeroPrenotazione);
     }
 
     /**
@@ -300,8 +347,10 @@ public class Archivio implements Serializable {
      * @return Il nuovo codice univoco di serie ricorrente.
      */
     public String generaCodiceSerie() {
-        throw new UnsupportedOperationException("Da implementare");
+        ultimoNumeroSerie++;
+        return PREFISSO_CODICE_SERIE + String.format(FORMATO_PROGRESSIVO, ultimoNumeroSerie);
     }
+    
 
     /**
      * @brief Verifica la coerenza dei riferimenti tra le entita' (FI6.2a).
@@ -322,7 +371,16 @@ public class Archivio implements Serializable {
      * @see Prenotazione
      */
     public boolean isCoerente(LocalDateTime adesso) {
-        throw new UnsupportedOperationException("Da implementare");
+        for (Prenotazione prenotazione : prenotazioni) {
+            if (prenotazione.isFutura(adesso)) {
+                boolean aulaAttiva = trovaAula(prenotazione.getAula().getCodice()).isPresent();
+                boolean docenteAttivo = trovaDocente(prenotazione.getDocente().getEmail()).isPresent();
+                if (!aulaAttiva || !docenteAttivo) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     /**
@@ -335,6 +393,21 @@ public class Archivio implements Serializable {
      *         indipendente.
      */
     public Archivio copia() {
-        throw new UnsupportedOperationException("Da implementare");
+        // Copia profonda tramite la stessa serializzazione usata per il salvataggio (FI6.1a):
+        // duplica anche aule e docenti, che aggiornaDati modifica direttamente, e conserva
+        // i riferimenti condivisi tra prenotazioni, aule e docenti (necessario per FI6.3a).
+        try {
+            ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+            try (ObjectOutputStream out = new ObjectOutputStream(buffer)) {
+                out.writeObject(this);
+            }
+            try (ObjectInputStream in = new ObjectInputStream(
+                    new ByteArrayInputStream(buffer.toByteArray()))) {
+                return (Archivio) in.readObject();
+            }
+        } catch (IOException | ClassNotFoundException e) {
+            // Non si verifica: tutte le classi raggiungibili da Archivio sono Serializable.
+            throw new IllegalStateException("Impossibile creare la copia dell'archivio", e);
+        }
     }
 }

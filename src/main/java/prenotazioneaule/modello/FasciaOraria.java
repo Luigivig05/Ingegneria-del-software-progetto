@@ -14,6 +14,8 @@ import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.temporal.ChronoUnit;
+import java.util.Objects;
 
 /**
  * @brief Oggetto valore immutabile che rappresenta data e intervallo orario di una prenotazione (ED3.1, FI3.2b).
@@ -64,20 +66,36 @@ public class FasciaOraria implements Serializable {
     /**
      * @brief Verifica se l'intervallo orario definito da oraInizio e oraFine e' valido e ammesso.
      *
-     * Controlla che entrambi gli orari non siano nulli, che oraInizio sia strettamente precedente a oraFine e che l'intero intervallo ricada entro la fascia di apertura [ORA_APERTURA, ORA_CHIUSURA] (FI3.2b).
+     * Controlla che entrambi gli orari non siano nulli, che oraInizio sia strettamente precedente a oraFine, che entrambi siano orari interi (minuti e secondi a zero) e che l'intero intervallo ricada entro la fascia di apertura [ORA_APERTURA, ORA_CHIUSURA] (FI3.2b, ED3.1).
      *
      * @post Lo stato del sistema rimane invariato (metodo statico privo di effetti collaterali).
      *
      * @param[in] oraInizio Ora di inizio da verificare.
      * @param[in] oraFine Ora di fine da verificare.
      *
-     * @return true se oraInizio != null, oraFine != null, oraInizio < oraFine ed entrambi sono compresi tra #ORA_APERTURA e #ORA_CHIUSURA, false altrimenti.
+     * @return true se oraInizio != null, oraFine != null, entrambi sono orari interi, oraInizio < oraFine ed entrambi sono compresi tra #ORA_APERTURA e #ORA_CHIUSURA, false altrimenti.
      *
      * @see #ORA_APERTURA
      * @see #ORA_CHIUSURA
      */
     public static boolean isOrarioValido(LocalTime oraInizio, LocalTime oraFine) {
-        throw new UnsupportedOperationException("Da implementare");
+        if (oraInizio == null || oraFine == null) {
+            return false;
+        }
+        // Gli estremi coincidenti con apertura e chiusura sono ammessi (08:00-18:00 e' una fascia valida),
+        // per questo si usano !isBefore / !isAfter invece di isAfter / isBefore.
+        boolean dentroOrarioApertura = !oraInizio.isBefore(ORA_APERTURA) && !oraFine.isAfter(ORA_CHIUSURA);
+        // Le prenotazioni occupano solo slot orari interi (ED3.1).
+        boolean orariInteri = isOraIntera(oraInizio) && isOraIntera(oraFine);
+        // oraInizio < oraFine esclude sia le fasce di durata nulla sia quelle invertite.
+        return dentroOrarioApertura && orariInteri && oraInizio.isBefore(oraFine);
+    }
+    
+    
+    private static boolean isOraIntera(LocalTime ora) {
+        // Troncare all'ora elimina minuti, secondi e nanosecondi: se il risultato coincide con l'ora
+        // di partenza, l'orario e' intero (es. 10:00 si', 10:30 e 10:00:30 no).
+        return ora.equals(ora.truncatedTo(ChronoUnit.HOURS));
     }
 
     /**
@@ -124,7 +142,7 @@ public class FasciaOraria implements Serializable {
      * @see #getOraInizio
      */
     public LocalDateTime getInizio() {
-        throw new UnsupportedOperationException("Da implementare");
+        return LocalDateTime.of(data, oraInizio);
     }
 
     /**
@@ -138,7 +156,7 @@ public class FasciaOraria implements Serializable {
      * @see #getOraFine
      */
     public LocalDateTime getFine() {
-        throw new UnsupportedOperationException("Da implementare");
+        return LocalDateTime.of(data, oraFine);
     }
 
     /**
@@ -155,13 +173,18 @@ public class FasciaOraria implements Serializable {
      * @return true se le due fasce hanno la stessa data e presentano una sovrapposizione oraria effettiva, false altrimenti.
      */
     public boolean siSovrapponeA(FasciaOraria altra) {
-        throw new UnsupportedOperationException("Da implementare");
+        if (!data.equals(altra.data)) {
+            return false;
+        }
+        // Intervalli semi-aperti [inizio, fine): si sovrappongono se ciascuno inizia prima che l'altro finisca.
+        // Con il confronto stretto, due fasce consecutive (es. 09:00-11:00 e 11:00-13:00) non risultano in conflitto.
+        return oraInizio.isBefore(altra.oraFine) && altra.oraInizio.isBefore(oraFine);
     }
 
     /**
      * @brief Restituisce una nuova fascia oraria con lo stesso intervallo orario traslato alla data specificata.
      *
-     * Consente di generare in modo immutabile le singole occorrenze settimanali a partire dalla fascia oraria iniziale di una serie ricorrente (FI3.3a).
+     * Consente di generare in modo immutabile le singole occorrenze settimanali a partire dalla fascia oraria iniziale di una serie ricorrente (FI3.3c).
      *
      * @pre nuovaData != null
      *
@@ -174,7 +197,8 @@ public class FasciaOraria implements Serializable {
      * @see SerieRicorrente
      */
     public FasciaOraria conData(LocalDate nuovaData) {
-        throw new UnsupportedOperationException("Da implementare");
+        // FasciaOraria e' immutabile: la traslazione produce un nuovo oggetto invece di modificare quello corrente.
+        return new FasciaOraria(nuovaData, oraInizio, oraFine);
     }
 
     /**
@@ -190,7 +214,14 @@ public class FasciaOraria implements Serializable {
      */
     @Override
     public boolean equals(Object o) {
-        throw new UnsupportedOperationException("Da implementare");
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof FasciaOraria)) {
+            return false;
+        }
+        FasciaOraria altra = (FasciaOraria) o;
+        return data.equals(altra.data) && oraInizio.equals(altra.oraInizio) && oraFine.equals(altra.oraFine);
     }
 
     /**
@@ -204,6 +235,7 @@ public class FasciaOraria implements Serializable {
      */
     @Override
     public int hashCode() {
-        throw new UnsupportedOperationException("Da implementare");
+        // Calcolato sugli stessi tre campi di equals: due fasce uguali devono avere lo stesso hash.
+        return Objects.hash(data, oraInizio, oraFine);
     }
 }
