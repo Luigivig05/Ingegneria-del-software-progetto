@@ -186,7 +186,7 @@ public class DiarioSettimanale {
      *
      * Determina gli orari di fine validi successivi a oraInizio fino all'orario di chiusura (FasciaOraria#ORA_CHIUSURA) interrompendo la selezione prima di eventuali slot successivi gia' occupati dall'aula (FI3.1e, FI3.4a).
      *
-     * @pre data != null && oraInizio != null && getStato(data, oraInizio) == StatoSlot.LIBERO
+     * @pre data != null && oraInizio != null && getStato(data, oraInizio) == StatoSlot.LIBERO && lo slot appartiene alla settimana di riferimento e alla fascia 08:00-18:00
      *
      * @post Lo stato del diario settimanale rimane invariato.
      *
