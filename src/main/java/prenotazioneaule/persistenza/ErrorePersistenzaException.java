@@ -13,7 +13,8 @@ package prenotazioneaule.persistenza;
 
 
 /**
- * @brief Eccezione controllata per errori di lettura o scrittura dell'archivio su file (UC1, UC19, FI6.2a, FI6.2c, FI6.3a, FI6.3b, NF4, NF14).
+ * @brief Eccezione controllata per errori di lettura o scrittura dell'archivio
+ * su file (UC1, UC19, FI6.2a, FI6.2c, FI6.3a, FI6.3b, NF4, NF14).
  *
  * Viene sollevata da GestorePersistenza in caso di errore di I/O, file non
  * leggibile o corrotto, oppure riferimenti incoerenti tra prenotazioni, aule e

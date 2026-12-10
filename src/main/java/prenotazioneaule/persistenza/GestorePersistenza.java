@@ -12,8 +12,16 @@
  */
 package prenotazioneaule.persistenza;
 
-import java.nio.file.Path;
-import prenotazioneaule.modello.Archivio;
+import java.io.BufferedInputStream;   // Velocizza la lettura dal file tramite un buffer in memoria
+import java.io.BufferedOutputStream;  // Velocizza la scrittura su file tramite un buffer in memoria
+import java.io.IOException;           // Eccezione di Java catturata in caso di errori di lettura/scrittura su disco
+import java.io.ObjectInputStream;     // Deserializza i byte del file ricostruendo l'oggetto Archivio
+import java.io.ObjectOutputStream;    // Serializza l'oggetto Archivio in byte da scrivere sul file
+import java.nio.file.Files;           // Controlla esistenza e permessi del file, crea le cartelle e apre gli stream
+import java.nio.file.Path;            // Rappresenta il percorso del file binario locale dell'archivio
+import java.time.LocalDateTime;       // Fornisce data e ora correnti (LocalDateTime.now()) per archivio.isCoerente(...)
+import prenotazioneaule.modello.Archivio; // Contenitore di aule, docenti e prenotazioni da salvare e caricare
+
 
 /**
  * @brief Gestore della persistenza dell'archivio su file binario locale (FI6.1a, FI6.1b, FI6.2a, FI6.2b, FI6.2c, FI6.3b, IS1.1, IS1.2, IS1.3, NF4).
@@ -31,6 +39,7 @@ import prenotazioneaule.modello.Archivio;
  * @see ErrorePersistenzaException
  */
 public class GestorePersistenza {
+    
     private Path percorsoFile; 
 
     /**
@@ -48,7 +57,6 @@ public class GestorePersistenza {
         this.percorsoFile = percorsoFile; 
     }
 
-    
     
     /**
      * @brief Carica l'archivio dal file binario locale (UC1, FI6.2a, FI6.2b, FI6.2c, IS1.1, IS1.2).
@@ -68,7 +76,43 @@ public class GestorePersistenza {
      * @see ErrorePersistenzaException
      */
     public Archivio carica() throws ErrorePersistenzaException {
-        throw new UnsupportedOperationException("Da implementare");
+        
+        // Primo avvio: se il file non esiste ancora si parte con un archivio vuoto
+        // senza creare subito il file su disco (verra' creato al primo salvataggio).
+        if (Files.notExists(percorsoFile)) {
+            return new Archivio();
+        }
+        
+        // Verifica che il percorso punti a un file regolare leggibile.
+        if (!Files.isRegularFile(percorsoFile) || !Files.isReadable(percorsoFile)) {
+            throw new ErrorePersistenzaException("Impossibile leggere il file di archivio: accesso negato o percorso non valido.");
+        }
+        
+        // Apertura in sola lettura: in caso di errore il file su disco non viene mai sovrascritto.
+        try (ObjectInputStream in = new ObjectInputStream(
+                new BufferedInputStream(Files.newInputStream(percorsoFile)))) {
+
+            Object oggettoLetto = in.readObject();
+            if (!(oggettoLetto instanceof Archivio)) {
+                throw new ErrorePersistenzaException("Il file di archivio e' corrotto o non contiene dati validi.");
+            }
+            
+            Archivio archivio = (Archivio) oggettoLetto;
+
+            // Controllo di integrita' logica: ogni prenotazione deve riferirsi ad aule e docenti esistenti.
+            if (!archivio.isCoerente(LocalDateTime.now())) {
+                throw new ErrorePersistenzaException("Il file di archivio contiene dati incoerenti e non puo' essere caricato.");
+            }
+            
+            return archivio;
+
+        } catch (ErrorePersistenzaException e) {
+            // Rilancia direttamente le eccezioni applicative gia' formattate per l'utente.
+            throw e;
+        } catch (IOException | ClassNotFoundException | ClassCastException e) {
+            // Nasconde i dettagli tecnici di Java e segnala un messaggio comprensibile (NF14).
+            throw new ErrorePersistenzaException("Impossibile caricare l'archivio: il file risulta corrotto o non leggibile.");
+        }
     }
 
     
@@ -90,6 +134,24 @@ public class GestorePersistenza {
      * @see ErrorePersistenzaException
      */
     public void salva(Archivio archivio) throws ErrorePersistenzaException {
-        throw new UnsupportedOperationException("Da implementare");
+        
+        try {
+            // Crea le eventuali cartelle intermedie se il percorso non esiste ancora.
+            Path cartellaPadre = percorsoFile.getParent();
+            if (cartellaPadre != null) {
+                Files.createDirectories(cartellaPadre);
+            }
+
+            // Se l'apertura in scrittura fallisce (es. file in sola lettura), l'eccezione viene
+            // sollevata prima di alterare il file esistente su disco.
+            try (ObjectOutputStream out = new ObjectOutputStream(
+                    new BufferedOutputStream(Files.newOutputStream(percorsoFile)))) {
+                out.writeObject(archivio);
+                out.flush();
+            }
+
+        } catch (IOException e) {
+            throw new ErrorePersistenzaException("Impossibile salvare l'archivio su file.");
+        }
     }
 }
