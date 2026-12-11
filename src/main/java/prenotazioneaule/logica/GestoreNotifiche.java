@@ -16,7 +16,10 @@
  */
 package prenotazioneaule.logica;
 
-import prenotazioneaule.notifiche.RegistroEmail;
+import java.util.List; // Rappresenta la lista delle e-mail prodotte da GeneratoreNotifiche
+import prenotazioneaule.notifiche.Email; // Singolo messaggio e-mail da registrare nel log
+import prenotazioneaule.notifiche.ErroreRegistrazioneEmailException; // Eccezione sollevata se la scrittura sul log fallisce
+import prenotazioneaule.notifiche.RegistroEmail; // Componente che accoda le e-mail al file di log locale
 
 /**
  * @brief Coordina la composizione delle e-mail (GeneratoreNotifiche) e
@@ -30,6 +33,8 @@ import prenotazioneaule.notifiche.RegistroEmail;
  * flusso 8b).
  *
  * @see GeneratoreNotifiche
+ * @see RegistroEmail
+ * @see EventoNotifiche
  * @see EsitoNotifica
  */
 public class GestoreNotifiche {
@@ -81,8 +86,85 @@ public class GestoreNotifiche {
      *           fine (es. "Prenotazione salvata correttamente, ma
      *           l'e-mail di conferma non e' stata inviata", UC17 flusso
      *           4c).
+     * 
+     * @see GeneratoreNotifiche
+     * @see RegistroEmail#registraTutte(List)
+     * @see EsitoNotifica
      */
     public EsitoNotifica generaERegistra(EventoNotifiche evento) {
-        throw new UnsupportedOperationException("Da implementare");
+        // 1. Componiamo la lista delle e-mail invocando il metodo di GeneratoreNotifiche adatto al tipo di evento
+        List<Email> emails = componiEmail(evento);
+
+        // 2. Tentiamo di registrare tutte le e-mail sul file di log tramite RegistroEmail
+        try {
+            registroEmail.registraTutte(emails);
+            // Registrazione riuscita: restituiamo esito positivo con il messaggio di conferma (UC17 passo 5, IU3.9)
+            return new EsitoNotifica(true, "E-mail inviata");
+        } catch (ErroreRegistrazioneEmailException ex) {
+            // Registrazione fallita (UC17 flusso 4c):
+            // - NON propaghiamo l'eccezione perche' l'operazione sull'archivio e' gia' salvata e resta valida
+            // - NON effettuiamo ritentativi automatici di invio
+            // - Restituiamo esito negativo con un avviso chiaro e privo di dettagli tecnici (NF14)
+            return new EsitoNotifica(false, creaMessaggioErrore(evento.getTipo()));
+        }
+    }
+
+    // Metodi privati di supporto
+    
+    // Seleziona in base a TipoEventoNotifica il metodo di GeneratoreNotifiche da invocare
+    private List<Email> componiEmail(EventoNotifiche evento) {
+        switch (evento.getTipo()) {
+            case REGISTRAZIONE_DOCENTE:
+                // Caso UC17 2e: conferma di registrazione di un nuovo docente (UC7)
+                return generatore.registrazioneDocente(evento);
+
+            case NUOVA_PRENOTAZIONE:
+                // Caso UC17 2a: conferma di una nuova prenotazione singola (UC12)
+                return generatore.prenotazione(evento);
+
+            case MODIFICA_PRENOTAZIONE:
+                // Caso UC17 2a-2b: conferma della modifica di una prenotazione singola o di una serie (UC18)
+                return generatore.modificaPrenotazione(evento);
+
+            case CANCELLAZIONE_PRENOTAZIONE:
+                // Caso UC17 2a-2b: notifica di cancellazione di una prenotazione singola o di una serie (UC15, UC16)
+                return generatore.cancellazionePrenotazione(evento);
+
+            case SERIE_RICORRENTE:
+                // Caso UC17 2b: e-mail riepilogativa dell'inserimento di una serie ricorrente (UC13)
+                return generatore.serie(evento);
+
+            case RIDUZIONE_CAPIENZA:
+                // Caso UC17 2c: avviso ai docenti con prenotazioni future nell'aula ridotta di capienza (UC3)
+                return generatore.riduzioneCapienza(evento);
+
+            case CANCELLAZIONE_AULA:
+                // Caso UC17 2d: avviso ai docenti le cui prenotazioni future sono state rimosse con l'aula (UC4)
+                return generatore.cancellazioneAula(evento);
+
+            default:
+                // Ramo difensivo richiesto dal compilatore Java per coprire tutti i casi dello switch
+                throw new IllegalArgumentException("Tipologia di evento non supportata: " + evento.getTipo());
+        }
+    }
+
+    // Costruisce un messaggio di avviso per il Segretario privo di dettagli tecnici (UC17 flusso 4c, NF14)
+    private String creaMessaggioErrore(TipoEventoNotifica tipo) {
+        switch (tipo) {
+            case REGISTRAZIONE_DOCENTE:
+                return "Docente salvato correttamente, ma l'e-mail di conferma non e' stata inviata";
+            case RIDUZIONE_CAPIENZA:
+                return "Modifica dell'aula salvata correttamente, ma l'e-mail di avviso non e' stata inviata";
+            case CANCELLAZIONE_AULA:
+                return "Aula eliminata correttamente, ma l'e-mail di avviso non e' stata inviata";
+            case CANCELLAZIONE_PRENOTAZIONE:
+                return "Prenotazione cancellata correttamente, ma l'e-mail di notifica non e' stata inviata";
+            case MODIFICA_PRENOTAZIONE:
+                return "Modifica salvata correttamente, ma l'e-mail di conferma non e' stata inviata";
+            case NUOVA_PRENOTAZIONE:
+            case SERIE_RICORRENTE:
+            default:
+                return "Prenotazione salvata correttamente, ma l'e-mail di conferma non e' stata inviata";
+        }
     }
 }
