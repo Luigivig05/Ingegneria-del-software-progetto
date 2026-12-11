@@ -52,6 +52,7 @@ import prenotazioneaule.modello.Prenotazione;
  *
  * @see TipoEventoNotifica
  * @see GeneratoreNotifiche
+ * @see GestoreNotifiche
  */
 public class EventoNotifiche {
     private final TipoEventoNotifica tipo;
