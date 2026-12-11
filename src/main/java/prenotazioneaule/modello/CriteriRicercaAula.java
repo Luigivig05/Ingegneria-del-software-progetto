@@ -21,9 +21,11 @@ package prenotazioneaule.modello;
  * @see Aula
  */
 public class CriteriRicercaAula implements Criterio<Aula> {
-    private String nome;
-    private String codice;
-    private Integer capienzaMinima;
+    // final perchè i parametri della ricerca non cambiano dopo la creazione dell'oggetto
+    private final String nome;
+    private final String codice;
+    //Integer invece di int così può valere null quando non si filtra per capienza minima
+    private final Integer capienzaMinima; 
 
     /**
      * @brief Costruisce un nuovo insieme di criteri di ricerca per le aule.
@@ -57,6 +59,26 @@ public class CriteriRicercaAula implements Criterio<Aula> {
      */
     @Override
     public boolean soddisfattoDa(Aula aula) {
-        throw new UnsupportedOperationException("Da implementare");
+
+    //I criteri impostati a null vengono saltati; basta che uno attivo fallisca per scartare l'aula.
+        if (nome != null) {
+            if (!aula.getNome().toLowerCase().contains(nome.toLowerCase())) {
+                return false;
+            }
+        }
+        
+        if (codice != null) {
+            if (!aula.getCodice().toLowerCase().contains(codice.toLowerCase())) {
+                return false;
+            }
+        }
+        
+        if (capienzaMinima != null) {
+            // superano il filtro le aule con capienza >= capienzaMinima (FI1.5d)
+            if (aula.getCapienza() < capienzaMinima) {
+                return false;
+            }
+        }
+        return true;
     }
 }
