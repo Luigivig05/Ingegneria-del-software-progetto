@@ -22,8 +22,9 @@ package prenotazioneaule.modello;
  * @see Docente
  */
 public class CriteriRicercaDocente implements Criterio<Docente> {
-    private String cognome;
-    private String email;
+    // final perchè i parametri della ricerca non cambiano dopo la creazione dell'oggetto
+    private final String cognome;
+    private final String email;
 
     /**
      * @brief Costruisce un nuovo insieme di criteri di ricerca per i docenti.
@@ -55,6 +56,18 @@ public class CriteriRicercaDocente implements Criterio<Docente> {
      */
     @Override
     public boolean soddisfattoDa(Docente docente) {
-        throw new UnsupportedOperationException("Da implementare");
+        // I criteri impostati a null vengono saltati; basta che uno attivo fallisca per scartare il docente.
+        if (cognome != null) {
+            if (!docente.getCognome().toLowerCase().contains(cognome.toLowerCase())) {
+                return false;
+            }
+        }
+
+        if (email != null) {
+            if (!docente.getEmail().toLowerCase().contains(email.toLowerCase())) {
+                return false;
+            }
+        }
+        return true;
     }
 }
