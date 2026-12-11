@@ -11,8 +11,15 @@
  */
 package prenotazioneaule.notifiche;
 
-import java.nio.file.Path;
-import java.util.List;
+import java.io.IOException;                 // Eccezione di Java catturata in caso di errori di scrittura su disco
+import java.nio.charset.StandardCharsets;   // Codifica UTF-8 per conservare correttamente tutti i caratteri nel log
+import java.nio.file.Files;                 // Crea le cartelle mancanti e apre il writer sul file di log
+import java.nio.file.Path;                  // Rappresenta il percorso del file di log locale
+import java.nio.file.StandardOpenOption;    // Opzioni CREATE e APPEND per creare il file e scrivere in coda
+import java.time.LocalDateTime;             // Fornisce data e ora correnti da registrare accanto a ogni e-mail
+import java.time.format.DateTimeFormatter;  // Formatta data e ora in formato leggibile (dd/MM/yyyy HH:mm:ss)
+import java.util.List;                      // Lista dei messaggi Email da registrare nel log
+
 
 /**
  * @brief Gestore del recapito simulato delle e-mail su file di log locale (IS2.1, NF2, NF13, UC17).
@@ -29,6 +36,11 @@ import java.util.List;
  * @see ErroreRegistrazioneEmailException
  */
 public class RegistroEmail {
+    
+    // Formato italiano per data e ora di registrazione della singola notifica nel log
+    private static final DateTimeFormatter FORMATO_DATA_ORA =
+            DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+    
     private Path percorsoLog; 
 
    /**
@@ -62,6 +74,42 @@ public class RegistroEmail {
      * @see ErroreRegistrazioneEmailException
      */
     public void registraTutte(List<Email> email) throws ErroreRegistrazioneEmailException {
-        throw new UnsupportedOperationException("Da implementare");
+        
+// Se non ci sono messaggi da inviare non occorre aprire o modificare il file di log
+        if (email.isEmpty()) {
+            return;
+        }
+
+        // 1. Costruiamo tutto il testo delle notifiche in memoria tramite StringBuffer
+        StringBuffer buffer = new StringBuffer();
+        String dataOra = LocalDateTime.now().format(FORMATO_DATA_ORA);
+        String aCapo = System.lineSeparator();
+
+        for (Email messaggio : email) {
+            buffer.append("Data e ora: ").append(dataOra).append(aCapo);
+            buffer.append("Destinatario: ").append(messaggio.getDestinatario()).append(aCapo);
+            buffer.append("Oggetto: ").append(messaggio.getOggetto()).append(aCapo);
+            buffer.append("Corpo:").append(aCapo);
+            buffer.append(messaggio.getCorpo()).append(aCapo);
+            buffer.append("----------------------------------------").append(aCapo);
+        }
+
+        // 2. Scriviamo il contenuto del StringBuffer sul file di log su disco
+        try {
+            Path cartellaPadre = percorsoLog.getParent();
+            if (cartellaPadre != null) {
+                Files.createDirectories(cartellaPadre);
+            }
+
+            Files.write(
+                    percorsoLog,
+                    buffer.toString().getBytes(StandardCharsets.UTF_8),
+                    StandardOpenOption.CREATE,
+                    StandardOpenOption.APPEND
+            );
+        } catch (IOException e) {
+            throw new ErroreRegistrazioneEmailException(
+                    "Impossibile registrare le notifiche e-mail nel file di log locale.");
+        }
     }
 }

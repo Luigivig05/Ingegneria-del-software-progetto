@@ -34,7 +34,7 @@ import prenotazioneaule.modello.Docente;  // Entita' di esempio inserita nell'ar
  */
 
 /**
- * @brief Suite di test JUnit 5 per GestorePersistenza.
+ * @brief Test JUnit 5 per GestorePersistenza.
  *
  * @see GestorePersistenza
  * @see ErrorePersistenzaException
@@ -97,8 +97,7 @@ public class GestorePersistenzaTest {
     public void testCaricaPrimoAvvioFileInesistente() throws Exception {
         
         // Verifica: il file di archivio non esiste ancora su disco
-        assertTrue(Files.notExists(fileArchivio),
-                "Prima del caricamento il file di archivio non deve esistere");
+        assertTrue(Files.notExists(fileArchivio), "Prima del caricamento il file di archivio non deve esistere");
 
         // Esecuzione: simuliamo il primo avvio dell'applicazione tramite il gestore preparato in setUp()
         Archivio caricato = gestore.carica();
@@ -110,8 +109,7 @@ public class GestorePersistenzaTest {
         assertTrue(caricato.getPrenotazioni().isEmpty(), "L'archivio iniziale non deve contenere prenotazioni");
 
         // Verifica: il file su disco non va creato durante carica(), ma solo al primo salva()
-        assertTrue(Files.notExists(fileArchivio),
-                "carica() non deve creare il file su disco al primo avvio");
+        assertTrue(Files.notExists(fileArchivio), "carica() non deve creare il file su disco al primo avvio");
     }
     
     
@@ -165,8 +163,7 @@ public class GestorePersistenzaTest {
         gestoreAnnidato.salva(new Archivio());
 
         // Verifica: cartelle intermedie e file devono essere stati creati
-        assertTrue(Files.exists(percorsoAnnidato),
-                "salva() deve creare automaticamente le cartelle padre mancanti e il file");
+        assertTrue(Files.exists(percorsoAnnidato), "salva() deve creare automaticamente le cartelle padre mancanti e il file");
     }
     
     /**
@@ -180,13 +177,11 @@ public class GestorePersistenzaTest {
 
         // Esecuzione e verifica: carica() deve fallire con ErrorePersistenzaException
         assertThrows(ErrorePersistenzaException.class,
-                () -> gestore.carica(),
-                "Un file corrotto deve sollevare ErrorePersistenzaException");
+                () -> gestore.carica(), "Un file corrotto deve sollevare ErrorePersistenzaException");
 
         // Verifica integrita': il file danneggiato su disco non deve essere stato sovrascritto ne' eliminato
         assertTrue(Files.exists(fileArchivio), "Il file corrotto non deve essere eliminato");
-        assertArrayEquals(contenutoCorrotto, Files.readAllBytes(fileArchivio),
-                "Il contenuto del file corrotto su disco deve restare inalterato");
+        assertArrayEquals(contenutoCorrotto, Files.readAllBytes(fileArchivio), "Il contenuto del file corrotto su disco deve restare inalterato");
     }
     
     /**
@@ -200,9 +195,7 @@ public class GestorePersistenzaTest {
         }
 
         // Esecuzione e verifica: il controllo instanceof Archivio deve bloccare il caricamento
-        assertThrows(ErrorePersistenzaException.class,
-                () -> gestore.carica(),
-                "Un file contenente un oggetto diverso da Archivio deve sollevare ErrorePersistenzaException");
+        assertThrows(ErrorePersistenzaException.class, () -> gestore.carica(), "Un file contenente un oggetto diverso da Archivio deve sollevare ErrorePersistenzaException");
     }
     
     /**
@@ -215,13 +208,10 @@ public class GestorePersistenzaTest {
         byte[] byteOriginali = Files.readAllBytes(fileArchivio);
 
         // Esecuzione e verifica: carica() deve rilevare l'incoerenza e bloccare l'avvio
-        assertThrows(ErrorePersistenzaException.class,
-                () -> gestore.carica(),
-                "Un archivio con riferimenti incoerenti deve sollevare ErrorePersistenzaException");
+        assertThrows(ErrorePersistenzaException.class, () -> gestore.carica(), "Un archivio con riferimenti incoerenti deve sollevare ErrorePersistenzaException");
 
         // Verifica: il file esistente non viene sovrascritto
-        assertArrayEquals(byteOriginali, Files.readAllBytes(fileArchivio),
-                "In caso di dati incoerenti il file su disco deve restare intatto");
+        assertArrayEquals(byteOriginali, Files.readAllBytes(fileArchivio), "In caso di dati incoerenti il file su disco deve restare intatto");
     }
     
     /**
@@ -233,9 +223,7 @@ public class GestorePersistenzaTest {
         GestorePersistenza gestoreSuCartella = new GestorePersistenza(cartellaTest);
 
         // Esecuzione e verifica: deve fallire perche' il percorso non e' un file regolare
-        assertThrows(ErrorePersistenzaException.class,
-                () -> gestoreSuCartella.carica(),
-                "Passare una directory al posto del file deve sollevare ErrorePersistenzaException");
+        assertThrows(ErrorePersistenzaException.class, () -> gestoreSuCartella.carica(), "Passare una directory al posto del file deve sollevare ErrorePersistenzaException");
     }
     
     /**
@@ -250,8 +238,7 @@ public class GestorePersistenzaTest {
         gestore.salva(archivioValido);
 
         // Rendiamo il file di sola lettura per impedire l'apertura dello stream in scrittura
-        assertTrue(fileArchivio.toFile().setReadOnly(),
-                "Il file di prova deve poter essere impostato in sola lettura");
+        assertTrue(fileArchivio.toFile().setReadOnly(), "Il file di prova deve poter essere impostato in sola lettura");
 
         try {
             // Prepariamo un secondo archivio modificato
@@ -259,18 +246,14 @@ public class GestorePersistenzaTest {
             archivioModificato.aggiungiAula(new Aula("P1", "Aula P1", "Edificio E2", 2, 100));
 
             // Esecuzione e verifica: il tentativo di salvataggio deve fallire con ErrorePersistenzaException
-            assertThrows(ErrorePersistenzaException.class,
-                    () -> gestore.salva(archivioModificato),
-                    "Il salvataggio su file in sola lettura deve sollevare ErrorePersistenzaException");
+            assertThrows(ErrorePersistenzaException.class, () -> gestore.salva(archivioModificato), "Il salvataggio su file in sola lettura deve sollevare ErrorePersistenzaException");
 
             // Verifica integrita': ricaricando l'archivio dobbiamo trovare ancora i dati originali (Aula H)
             Archivio archivioRicaricato = gestore.carica();
             assertEquals(1, archivioRicaricato.getAule().size());
             Aula aulaRicaricata = archivioRicaricato.getAule().iterator().next();
-            assertEquals(aulaOriginale.getCodice(), aulaRicaricata.getCodice(),
-                    "Il file preesistente deve restare integro se la scrittura non puo' avviarsi");
-            assertEquals(aulaOriginale.getNome(), aulaRicaricata.getNome(),
-                    "I dati dell'aula preesistente non devono essere alterati");
+            assertEquals(aulaOriginale.getCodice(), aulaRicaricata.getCodice(), "Il file preesistente deve restare integro se la scrittura non puo' avviarsi");
+            assertEquals(aulaOriginale.getNome(), aulaRicaricata.getNome(), "I dati dell'aula preesistente non devono essere alterati");
         } finally {
             // Ripristiniamo i permessi di scrittura per consentire a JUnit di eliminare la cartella a fine test
             fileArchivio.toFile().setWritable(true);

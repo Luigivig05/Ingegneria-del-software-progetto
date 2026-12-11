@@ -44,10 +44,8 @@ public class ErrorePersistenzaExceptionTest {
         ErrorePersistenzaException eccezione = new ErrorePersistenzaException(messaggioAtteso);
         
         // Verifica: il messaggio deve coincidere con quello passato e non devono esserci cause tecniche interne
-        assertEquals(messaggioAtteso, eccezione.getMessage(),
-                "getMessage() deve restituire esattamente il messaggio passato al costruttore");
-        assertNull(eccezione.getCause(),
-                "L'eccezione non deve esporre cause tecniche interne");
+        assertEquals(messaggioAtteso, eccezione.getMessage(), "getMessage() deve restituire esattamente il messaggio passato al costruttore");
+        assertNull(eccezione.getCause(), "L'eccezione non deve esporre cause tecniche interne");
     }
     
     
@@ -58,10 +56,8 @@ public class ErrorePersistenzaExceptionTest {
     public void testEccezioneControllata() {
         // Verifica tramite reflection: deve estendere direttamente Exception e NON RuntimeException.
         // Questo obbliga GestoreArchivio e Main a gestirla esplicitamente con try-catch o throws.
-        assertEquals(Exception.class, ErrorePersistenzaException.class.getSuperclass(),
-                "ErrorePersistenzaException deve estendere direttamente Exception");
-        assertFalse(RuntimeException.class.isAssignableFrom(ErrorePersistenzaException.class),
-                "ErrorePersistenzaException non deve essere una RuntimeException");
+        assertEquals(Exception.class, ErrorePersistenzaException.class.getSuperclass(), "ErrorePersistenzaException deve estendere direttamente Exception");
+        assertFalse(RuntimeException.class.isAssignableFrom(ErrorePersistenzaException.class), "ErrorePersistenzaException non deve essere una RuntimeException");
     }
     
     
@@ -84,8 +80,7 @@ public class ErrorePersistenzaExceptionTest {
         );
         
         // Verifica finale: anche dopo il lancio e la cattura il messaggio resta intatto
-        assertEquals(messaggioAtteso, catturata.getMessage(),
-                "L'eccezione catturata deve conservare il messaggio originale");
+        assertEquals(messaggioAtteso, catturata.getMessage(), "L'eccezione catturata deve conservare il messaggio originale");
     }
     
     
