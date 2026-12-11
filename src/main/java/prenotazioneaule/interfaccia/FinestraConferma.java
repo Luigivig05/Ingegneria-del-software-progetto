@@ -11,6 +11,12 @@
  */
 package prenotazioneaule.interfaccia;
 
+import java.util.Optional;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Alert.AlertType;
+import javafx.scene.control.ButtonBar.ButtonData;
+import javafx.scene.control.ButtonType;
+
 /**
  * @brief Finestra modale che chiede conferma all'utente prima di
  *        un'operazione irreversibile, come un'eliminazione (IU3.1-IU3.9).
@@ -23,6 +29,7 @@ package prenotazioneaule.interfaccia;
  */
 public class FinestraConferma {
     private String messaggio;
+    //la finestra parte sempre non confermata finchè l'utente non sceglie esplicitamente 
     private boolean confermata;
 
     /**
@@ -38,6 +45,7 @@ public class FinestraConferma {
      */
     public FinestraConferma(String messaggio) {
         this.messaggio = messaggio;
+        this.confermata= false;
     }
 
     /**
@@ -52,6 +60,17 @@ public class FinestraConferma {
      *       prima della chiusura della finestra.
      */
     public boolean mostra() {
-        throw new UnsupportedOperationException("Da implementare");
+        // Pulsanti personalizzati in italiano (NF10) per sostituire OK/Cancel predefiniti
+        ButtonType pulsanteConferma = new ButtonType("Conferma", ButtonData.OK_DONE);
+        ButtonType pulsanteAnnulla = new ButtonType("Annulla", ButtonData.CANCEL_CLOSE);
+
+        Alert dialogo = new Alert(AlertType.CONFIRMATION, messaggio, pulsanteConferma, pulsanteAnnulla);
+        dialogo.setTitle("Conferma operazione");
+        dialogo.setHeaderText(null);
+
+        // Blocca la finestra sottostante e restituisce true solo se viene premuto "Conferma"
+        Optional<ButtonType> scelta = dialogo.showAndWait();
+        confermata = scelta.isPresent() && scelta.get() == pulsanteConferma;
+        return confermata;
     }
 }
