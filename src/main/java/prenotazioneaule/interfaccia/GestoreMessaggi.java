@@ -12,6 +12,10 @@
  */
 package prenotazioneaule.interfaccia;
 
+import javafx.scene.control.Alert;
+import javafx.scene.control.Alert.AlertType;
+import javafx.scene.control.ButtonType;
+
 /**
  * @brief Mostra all'utente messaggi di errore, informativi e di
  *        successo (IU3.1-IU3.9).
@@ -36,7 +40,10 @@ public class GestoreMessaggi {
      * @post Il messaggio di errore viene mostrato all'utente nell'interfaccia.
      */
     public void mostraErrore(String messaggio) {
-        throw new UnsupportedOperationException("Da implementare");
+        Alert dialogo = new Alert(AlertType.ERROR, messaggio, ButtonType.OK);
+        dialogo.setTitle("Errore");
+        dialogo.setHeaderText(null);
+        dialogo.showAndWait();
     }
 
     /**
@@ -51,7 +58,10 @@ public class GestoreMessaggi {
      * @post Il messaggio informativo viene mostrato all'utente nell'interfaccia.
      */
     public void mostraInformazione(String messaggio) {
-        throw new UnsupportedOperationException("Da implementare");
+        Alert dialogo = new Alert(AlertType.INFORMATION, messaggio, ButtonType.OK);
+        dialogo.setTitle("Informazione");
+        dialogo.setHeaderText(null);
+        dialogo.showAndWait();
     }
 
     /**
@@ -65,6 +75,9 @@ public class GestoreMessaggi {
      * @post Il pop-up di conferma «E-mail inviata» viene mostrato all'utente nell'interfaccia.
      */
     public void mostraSuccesso(String messaggio) {
-        throw new UnsupportedOperationException("Da implementare");
+        Alert dialogo = new Alert(AlertType.INFORMATION, messaggio, ButtonType.OK);
+        dialogo.setTitle("Conferma");
+        dialogo.setHeaderText(null);
+        dialogo.showAndWait();
     }
 }
