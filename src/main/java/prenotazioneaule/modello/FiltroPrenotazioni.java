@@ -25,12 +25,16 @@ import java.time.LocalTime;
  * @see ErroriValidazione
  */
 public class FiltroPrenotazioni implements Criterio<Prenotazione> {
-    private Aula aula;
-    private Docente docente;
-    private LocalDate data;
-    private LocalTime oraDa;
-    private LocalTime oraA;
-    private TipoAttivita tipo;
+    // Identificativo del campo intervallo orario per gli errori di validazione
+    public static final String CAMPO_ORARIO = "orario";
+    
+    //final perchè i parametri del filtro non cambiano dopo la creazione dell'oggetto
+    private final Aula aula;
+    private final Docente docente;
+    private final LocalDate data;
+    private final LocalTime oraDa;
+    private final LocalTime oraA;
+    private final TipoAttivita tipo;
 
     /**
      * @brief Costruisce un nuovo filtro per la consultazione delle prenotazioni.
@@ -70,7 +74,13 @@ public class FiltroPrenotazioni implements Criterio<Prenotazione> {
      * @see ErroriValidazione
      */
     public ErroriValidazione verifica() {
-        throw new UnsupportedOperationException("Da implementare");
+        ErroriValidazione errori = new ErroriValidazione();
+        
+        // Segnala errore solo se entrambi gli estremi sono presenti e l'inizio non precede la fine (FI5.2d)
+        if (oraDa != null && oraA != null && !oraDa.isBefore(oraA)) {
+            errori.aggiungi(CAMPO_ORARIO, "L'ora di inizio deve essere precedente all'ora di fine.");
+        }
+        return errori;
     }
 
     /**
@@ -92,7 +102,27 @@ public class FiltroPrenotazioni implements Criterio<Prenotazione> {
      */
     @Override
     public boolean soddisfattoDa(Prenotazione prenotazione) {
-        throw new UnsupportedOperationException("Da implementare");
+        
+        // I criteri impostati a null vengono saltati; basta che uno attivo fallisca per scartare la prenotazione
+        if (aula != null && !prenotazione.getAula().haCodice(aula.getCodice())) {
+            return false;
+        }
+        if (docente != null && !prenotazione.getDocente().haEmail(docente.getEmail())) {
+            return false;
+        }
+        if (data != null && !prenotazione.getFascia().getData().equals(data)) {
+            return false;
+        }
+        if (oraDa != null && prenotazione.getFascia().getOraInizio().isBefore(oraDa)) {
+            return false;
+        }
+        if (oraA != null && prenotazione.getFascia().getOraFine().isAfter(oraA)) {
+            return false;
+        }
+        if (tipo != null && prenotazione.getTipo() != tipo) {
+            return false;
+        }
+        return true;
     }
 
     /**
@@ -103,6 +133,6 @@ public class FiltroPrenotazioni implements Criterio<Prenotazione> {
      * @return true se tutti i criteri (aula, docente, data, oraDa, oraA, tipo) valgono null, false se almeno un filtro e' attivo.
      */
     public boolean isVuoto() {
-        throw new UnsupportedOperationException("Da implementare");
+        return aula == null && docente == null && data == null && oraDa == null && oraA == null && tipo == null;
     }
 }
