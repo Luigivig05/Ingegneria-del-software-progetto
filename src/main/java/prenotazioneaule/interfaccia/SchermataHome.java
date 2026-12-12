@@ -12,16 +12,18 @@
  */
 package prenotazioneaule.interfaccia;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.Collections;
 import java.util.List;
 import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -33,9 +35,10 @@ import prenotazioneaule.logica.ServizioDocenti;
 import prenotazioneaule.logica.ServizioPrenotazioni;
 import prenotazioneaule.modello.Aula;
 import prenotazioneaule.modello.Docente;
+import prenotazioneaule.modello.FasciaOraria;
 import prenotazioneaule.modello.FiltroPrenotazioni;
-import prenotazioneaule.modello.Prenotazione;
 import prenotazioneaule.modello.FormatiDataOra;
+import prenotazioneaule.modello.Prenotazione;
 
 /**
  * @brief Vista iniziale di riepilogo dell'applicazione (IU1.1a).
@@ -48,17 +51,18 @@ import prenotazioneaule.modello.FormatiDataOra;
  * @see ServizioDocenti
  * @see ServizioPrenotazioni
  */
-public class SchermataHome extends VBox{
+public class SchermataHome extends VBox {
     private ServizioAule servizioAule;
     private ServizioDocenti servizioDocenti;
     private ServizioPrenotazioni servizioPrenotazioni;
-    
+
     private Label lblNumeroAule;
-    private Label lblCapienzaTotale;
     private Label lblNumeroDocenti;
     private Label lblNumeroPrenotazioni;
-    private Label lblSerieAttive;
     private TableView<Prenotazione> tabellaFuture;
+    private Button btnNuovaPrenotazione;
+    private Runnable azioneNuovaPrenotazione;
+    private Runnable azioneVaiAPrenotazioni;
 
     /**
      * @brief Costruttore della schermata iniziale con i servizi di gestione.
@@ -82,43 +86,58 @@ public class SchermataHome extends VBox{
         setSpacing(20);
         setPadding(new Insets(20));
 
-        // Scheda Aule
+        // Intestazione superiore
+        Label titoloPagina = new Label("HOME");
+        titoloPagina.setStyle("-fx-font-size: 22px; -fx-font-weight: bold;");
+        titoloPagina.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(titoloPagina, Priority.ALWAYS);
+
+        btnNuovaPrenotazione = new Button("+ Nuova prenotazione");
+        btnNuovaPrenotazione.setStyle("-fx-background-color: #1d63dc; -fx-text-fill: white; "
+                + "-fx-font-weight: bold; -fx-padding: 8 16 8 16;");
+        btnNuovaPrenotazione.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent e) {
+                if (azioneNuovaPrenotazione != null) {
+                    azioneNuovaPrenotazione.run();
+                }
+            }
+        });
+
+        HBox intestazione = new HBox(12, titoloPagina, btnNuovaPrenotazione);
+        intestazione.setAlignment(Pos.CENTER_LEFT);
+
+        // Scheda Aule Censite
         Label titoloAule = new Label("AULE CENSITE");
         titoloAule.setStyle("-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: gray;");
         lblNumeroAule = new Label("0");
         lblNumeroAule.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
-        lblCapienzaTotale = new Label("Capienza totale: 0 posti");
-        lblCapienzaTotale.setStyle("-fx-font-size: 12px; -fx-text-fill: gray;");
 
-        VBox schedaAule = new VBox(6, titoloAule, lblNumeroAule, lblCapienzaTotale);
+        VBox schedaAule = new VBox(6, titoloAule, lblNumeroAule);
         schedaAule.setAlignment(Pos.CENTER_LEFT);
         schedaAule.setPadding(new Insets(16));
         schedaAule.setStyle("-fx-background-color: white; -fx-border-color: lightgray; -fx-border-width: 1;");
         HBox.setHgrow(schedaAule, Priority.ALWAYS);
 
-        // Scheda Docenti
+        // Scheda Docenti Registrati
         Label titoloDocenti = new Label("DOCENTI REGISTRATI");
         titoloDocenti.setStyle("-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: gray;");
         lblNumeroDocenti = new Label("0");
         lblNumeroDocenti.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
-        Label sottotitoloDocenti = new Label("Ordinati alfabeticamente per cognome e nome");
-        sottotitoloDocenti.setStyle("-fx-font-size: 12px; -fx-text-fill: gray;");
 
-        VBox schedaDocenti = new VBox(6, titoloDocenti, lblNumeroDocenti, sottotitoloDocenti);
+        VBox schedaDocenti = new VBox(6, titoloDocenti, lblNumeroDocenti);
         schedaDocenti.setAlignment(Pos.CENTER_LEFT);
         schedaDocenti.setPadding(new Insets(16));
         schedaDocenti.setStyle("-fx-background-color: white; -fx-border-color: lightgray; -fx-border-width: 1;");
         HBox.setHgrow(schedaDocenti, Priority.ALWAYS);
 
-        // Scheda Prenotazioni
+        // Scheda Prenotazioni in Archivio
         Label titoloPrenotazioni = new Label("PRENOTAZIONI IN ARCHIVIO");
         titoloPrenotazioni.setStyle("-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: gray;");
         lblNumeroPrenotazioni = new Label("0");
         lblNumeroPrenotazioni.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
-        lblSerieAttive = new Label("0 serie ricorrenti attive");
-        lblSerieAttive.setStyle("-fx-font-size: 12px; -fx-text-fill: gray;");
 
-        VBox schedaPrenotazioni = new VBox(6, titoloPrenotazioni, lblNumeroPrenotazioni, lblSerieAttive);
+        VBox schedaPrenotazioni = new VBox(6, titoloPrenotazioni, lblNumeroPrenotazioni);
         schedaPrenotazioni.setAlignment(Pos.CENTER_LEFT);
         schedaPrenotazioni.setPadding(new Insets(16));
         schedaPrenotazioni.setStyle("-fx-background-color: white; -fx-border-color: lightgray; -fx-border-width: 1;");
@@ -129,42 +148,73 @@ public class SchermataHome extends VBox{
         // Tabella delle prenotazioni future
         Label titoloAgenda = new Label("Agenda Prenotazioni Future");
         titoloAgenda.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
-        Label sottotitoloAgenda = new Label(
-                "Esclusivamente prenotazioni future, ordinate cronologicamente per data (GG/MM/AAAA) e ora di inizio");
-        sottotitoloAgenda.setStyle("-fx-font-size: 12px; -fx-text-fill: gray;");
+        titoloAgenda.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(titoloAgenda, Priority.ALWAYS);
 
-        DateTimeFormatter fmtData = DateTimeFormatter.ofPattern(FormatiDataOra.FORMATO_DATA);
-        DateTimeFormatter fmtOra = DateTimeFormatter.ofPattern(FormatiDataOra.FORMATO_ORA);
+        Button btnVaiAPrenotazioni = new Button("Vai a Prenotazioni ->");
+        btnVaiAPrenotazioni.setStyle("-fx-background-color: transparent; -fx-text-fill: #1d63dc; -fx-font-weight: bold;");
+        btnVaiAPrenotazioni.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent e) {
+                if (azioneVaiAPrenotazioni != null) {
+                    azioneVaiAPrenotazioni.run();
+                }
+            }
+        });
+
+        HBox intestazioneAgenda = new HBox(10, titoloAgenda, btnVaiAPrenotazioni);
+        intestazioneAgenda.setAlignment(Pos.CENTER_LEFT);
+
+        final DateTimeFormatter fmtData = DateTimeFormatter.ofPattern(FormatiDataOra.FORMATO_DATA);
+        final DateTimeFormatter fmtOra = DateTimeFormatter.ofPattern(FormatiDataOra.FORMATO_ORA);
 
         tabellaFuture = new TableView<>();
         tabellaFuture.setPlaceholder(new Label("Nessuna prenotazione futura in programma."));
+        tabellaFuture.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
         TableColumn<Prenotazione, String> colData = new TableColumn<>("DATA");
-        colData.setCellValueFactory(cella -> new SimpleStringProperty(
-                cella.getValue().getFascia().getData().format(fmtData)));
+        colData.setCellValueFactory(cella -> {
+            FasciaOraria fascia = cella.getValue().getFascia();
+            String testo = (fascia != null && fascia.getData() != null)
+                    ? fascia.getData().format(fmtData)
+                    : "";
+            return new SimpleStringProperty(testo);
+        });
 
         TableColumn<Prenotazione, String> colOrario = new TableColumn<>("ORARIO");
-        colOrario.setCellValueFactory(cella -> new SimpleStringProperty(
-                cella.getValue().getFascia().getOraInizio().format(fmtOra) + "-"
-                + cella.getValue().getFascia().getOraFine().format(fmtOra)));
+        colOrario.setCellValueFactory(cella -> {
+            FasciaOraria fascia = cella.getValue().getFascia();
+            String testo = (fascia != null && fascia.getOraInizio() != null && fascia.getOraFine() != null)
+                    ? fascia.getOraInizio().format(fmtOra) + " - " + fascia.getOraFine().format(fmtOra)
+                    : "";
+            return new SimpleStringProperty(testo);
+        });
 
         TableColumn<Prenotazione, String> colAula = new TableColumn<>("AULA");
-        colAula.setCellValueFactory(cella -> new SimpleStringProperty(
-                cella.getValue().getAula().getCodice()));
+        colAula.setCellValueFactory(cella -> {
+            Aula aula = cella.getValue().getAula();
+            return new SimpleStringProperty(aula != null ? aula.getCodice() : "Aula rimossa");
+        });
 
         TableColumn<Prenotazione, String> colDocente = new TableColumn<>("DOCENTE");
         colDocente.setCellValueFactory(cella -> {
             Docente d = cella.getValue().getDocente();
-            String inizialeNome = "";
-            if (!d.getNome().isEmpty()) {
-                inizialeNome = d.getNome().substring(0, 1) + ".";
+            if (d == null) {
+                return new SimpleStringProperty("Docente rimosso");
             }
+            String inizialeNome = (d.getNome() != null && !d.getNome().isEmpty())
+                    ? d.getNome().substring(0, 1) + "."
+                    : "";
             return new SimpleStringProperty(d.getCognome() + " " + inizialeNome);
         });
 
-        TableColumn<Prenotazione, String> colAttivita = new TableColumn<>("ATTIVITA'");
-        colAttivita.setCellValueFactory(cella -> new SimpleStringProperty(
-                cella.getValue().getTipo() + "  " + cella.getValue().getDenominazione()));
+        TableColumn<Prenotazione, String> colAttivita = new TableColumn<>("ATTIVITÀ");
+        colAttivita.setCellValueFactory(cella -> {
+            Prenotazione p = cella.getValue();
+            String tipo = (p.getTipo() != null) ? p.getTipo().toString() : "";
+            String denom = (p.getDenominazione() != null) ? p.getDenominazione() : "";
+            return new SimpleStringProperty(tipo + " - " + denom);
+        });
 
         TableColumn<Prenotazione, String> colStato = new TableColumn<>("STATO");
         colStato.setCellValueFactory(cella -> new SimpleStringProperty("Futura"));
@@ -172,13 +222,18 @@ public class SchermataHome extends VBox{
         tabellaFuture.getColumns().addAll(colData, colOrario, colAula, colDocente, colAttivita, colStato);
         VBox.setVgrow(tabellaFuture, Priority.ALWAYS);
 
-        VBox riquadroAgenda = new VBox(10, titoloAgenda, sottotitoloAgenda, tabellaFuture);
+        VBox riquadroAgenda = new VBox(10, intestazioneAgenda, tabellaFuture);
         riquadroAgenda.setPadding(new Insets(16));
         riquadroAgenda.setStyle("-fx-background-color: white; -fx-border-color: lightgray; -fx-border-width: 1;");
         VBox.setVgrow(riquadroAgenda, Priority.ALWAYS);
 
-        getChildren().addAll(rigaSchede, riquadroAgenda);
+        getChildren().addAll(intestazione, rigaSchede, riquadroAgenda);
+
+        if (servizioAule != null && servizioDocenti != null && servizioPrenotazioni != null) {
+            visualizza();
+        }
     }
+
     /**
      * @brief Visualizza il riepilogo iniziale dell'applicazione (IU1.1a).
      *
@@ -191,35 +246,29 @@ public class SchermataHome extends VBox{
     public void visualizza() {
         List<Aula> aule = servizioAule.elenco();
         List<Docente> docenti = servizioDocenti.elenco();
-        List<Prenotazione> tuttePrenotazioni = servizioPrenotazioni.elenca(new FiltroPrenotazioni());
-
-        int capienzaTotale = 0;
-        for (Aula a : aule) {
-            capienzaTotale += a.getCapienza();
-        }
+        List<Prenotazione> tuttePrenotazioni = servizioPrenotazioni.elenca(
+                new FiltroPrenotazioni(null, null, null, null, null, null));
 
         LocalDateTime adesso = LocalDateTime.now();
-        FiltroPrenotazioni filtroDaOggi = new FiltroPrenotazioni();
-        filtroDaOggi.setDataInizio(LocalDate.now());
-        List<Prenotazione> candidateFuture = servizioPrenotazioni.elenca(filtroDaOggi);
-
         List<Prenotazione> soloFuture = new ArrayList<>();
-        Set<String> codiciSerieAttive = new HashSet<>();
-        for (Prenotazione p : candidateFuture) {
+        for (Prenotazione p : tuttePrenotazioni) {
             if (p.isFutura(adesso)) {
                 soloFuture.add(p);
-                if (p.getSerie() != null) {
-                    codiciSerieAttive.add(p.getSerie().getCodice());
-                }
             }
         }
 
+        Collections.sort(soloFuture, Prenotazione.ORDINE_CRONOLOGICO);
+
         lblNumeroAule.setText(String.valueOf(aule.size()));
-        lblCapienzaTotale.setText("Capienza totale: " + capienzaTotale + " posti");
         lblNumeroDocenti.setText(String.valueOf(docenti.size()));
         lblNumeroPrenotazioni.setText(String.valueOf(tuttePrenotazioni.size()));
-        lblSerieAttive.setText(codiciSerieAttive.size() + " serie ricorrenti attive");
 
-        tabellaFuture.getItems().setAll(soloFuture);
+        tabellaFuture.setItems(FXCollections.observableArrayList(soloFuture));
+    }
+
+    // Collega i pulsanti rapidi della Home alle azioni di FinestraPrincipale
+    void impostaNavigazione(Runnable azioneVaiAPrenotazioni, Runnable azioneNuovaPrenotazione) {
+        this.azioneVaiAPrenotazioni = azioneVaiAPrenotazioni;
+        this.azioneNuovaPrenotazione = azioneNuovaPrenotazione;
     }
 }
