@@ -12,6 +12,15 @@
  */
 package prenotazioneaule;
 
+import java.nio.file.Paths;                // Costruisce i percorsi relativi multi-piattaforma (Windows, macOS, Linux)
+import prenotazioneaule.interfaccia.*;     // FinestraPrincipale, BarraStato, GestoreMessaggi e le quattro schermate
+import prenotazioneaule.logica.*;          // Gestori (Archivio, Notifiche), GeneratoreNotifiche e i tre servizi applicativi
+import prenotazioneaule.modello.*;         // Entita' del dominio e CalendarioAccademico
+import prenotazioneaule.notifiche.*;       // RegistroEmail per il recapito simulato delle notifiche su file di log
+import prenotazioneaule.persistenza.*;     // GestorePersistenza ed ErrorePersistenzaException per il file binario
+import java.util.Collections;         // Fornisce emptySet() per inizializzare CalendarioAccademico senza giorni festivi
+import javafx.application.Platform;   // Esegue l'avvio sul thread grafico JavaFX (runLater) e chiude il toolkit in caso di errore (exit)
+import javafx.embed.swing.JFXPanel;   // Accende il motore grafico JavaFX in Java 8 senza far estendere Application a Main
 /**
  * @brief Classe di avvio che assembla i moduli del sistema e apre la finestra principale (UC1).
  *
@@ -29,6 +38,7 @@ package prenotazioneaule;
  */
 public class Main {
 
+    
     /**
      * @brief Punto di ingresso dell'applicazione (UC1).
      *
@@ -52,6 +62,48 @@ public class Main {
      * @see FinestraPrincipale
      */
     public static void main(String[] args) {
-        // Da implementare nella fase di implementazione.
+      new JFXPanel();
+        Platform.runLater(() -> {
+            // 1. Persistenza, notifiche e calendario accademico
+            GestorePersistenza gestorePersistenza = new GestorePersistenza(Paths.get("archivio.dat"));
+            RegistroEmail registroEmail = new RegistroEmail(Paths.get("notifiche.log"));
+            CalendarioAccademico calendario = new CalendarioAccademico(Collections.emptySet());
+
+            // 2. Gestori e componenti di supporto
+            GestoreArchivio gestoreArchivio = new GestoreArchivio(gestorePersistenza);
+            GestoreNotifiche gestoreNotifiche = new GestoreNotifiche(new GeneratoreNotifiche(), registroEmail);
+            VerificatoreConflitti verificatore = new VerificatoreConflitti();
+            PianificatoreSerie pianificatore = new PianificatoreSerie(calendario, verificatore);
+
+            // 3. Servizi del package logica
+            ServizioAule servizioAule = new ServizioAule(gestoreArchivio, gestoreNotifiche);
+            ServizioDocenti servizioDocenti = new ServizioDocenti(gestoreArchivio, gestoreNotifiche);
+            ServizioPrenotazioni servizioPrenotazioni = new ServizioPrenotazioni(
+                    gestoreArchivio, gestoreNotifiche, verificatore, pianificatore, calendario);
+            ServizioDisponibilita servizioDisponibilita = new ServizioDisponibilita(gestoreArchivio, calendario);
+
+            // 4. Caricamento iniziale dell'archivio (UC1)
+            try {
+                gestoreArchivio.caricaArchivio();
+            } catch (ErrorePersistenzaException e) {
+                new GestoreMessaggi().mostraErrore(e.getMessage());
+                Platform.exit();
+                System.exit(0);
+                return;
+            }
+
+            // 5. Componenti dell'interfaccia grafica
+            BarraStato barraStato = new BarraStato();
+            SchermataHome home = new SchermataHome(servizioAule, servizioDocenti, servizioPrenotazioni);
+            SchermataAule aule = new SchermataAule(servizioAule, barraStato);
+            SchermataDocenti docenti = new SchermataDocenti(servizioDocenti, barraStato);
+            SchermataPrenotazioni prenotazioni = new SchermataPrenotazioni(
+                    servizioPrenotazioni, servizioDisponibilita, servizioAule, servizioDocenti, barraStato);
+
+            // 6. Apertura finestra principale
+            FinestraPrincipale finestraPrincipale = new FinestraPrincipale(
+                    barraStato, home, aule, docenti, prenotazioni);
+            finestraPrincipale.mostra();
+        });
     }
 }
