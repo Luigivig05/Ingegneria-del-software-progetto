@@ -5,7 +5,7 @@
  *
  * Modella un singolo messaggio di posta elettronica destinato a un docente,
  * incapsulando destinatario, oggetto e corpo della comunicazione da registrare
- * (destinatario, oggetto e testo) destinato a essere registrato nel file di 
+ * (destinatario, oggetto e testo) nel file di 
  * log locale delle notifiche.
  *
  * @author Gruppo 21 (Piro, Salerno, Rizzi, Viggiano)
@@ -90,7 +90,7 @@ public class Email {
      *
      * @return Stringa non nulla contenente il corpo della comunicazione.
      *
-     * @see #(String, String, String)
+     * @see #Email(String, String, String)
      */
     public String getCorpo() {
         return corpo;
