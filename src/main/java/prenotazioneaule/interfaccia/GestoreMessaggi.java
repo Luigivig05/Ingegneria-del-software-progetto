@@ -40,9 +40,11 @@ public class GestoreMessaggi {
      * @post Il messaggio di errore viene mostrato all'utente nell'interfaccia.
      */
     public void mostraErrore(String messaggio) {
+        // Finestra di dialogo modale per errori bloccanti (NF10)
         Alert dialogo = new Alert(AlertType.ERROR, messaggio, ButtonType.OK);
         dialogo.setTitle("Errore");
         dialogo.setHeaderText(null);
+        //Attende che l'utente chiuda l'avviso prima di proseguire
         dialogo.showAndWait();
     }
 

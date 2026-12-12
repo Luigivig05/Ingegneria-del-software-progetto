@@ -14,6 +14,14 @@ package prenotazioneaule.interfaccia;
 
 import java.time.LocalDateTime;
 import prenotazioneaule.logica.EsitoSalvataggio;
+import java.time.format.DateTimeFormatter;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Circle;
+import prenotazioneaule.modello.FormatiDataOra;
 
 /**
  * @brief Componente grafico permanente che mostra l'esito dell'ultimo salvataggio
@@ -27,10 +35,29 @@ import prenotazioneaule.logica.EsitoSalvataggio;
  * @see FinestraPrincipale
  * @see EsitoSalvataggio
  */
-public class BarraStato {
+public class BarraStato extends HBox{
     private String messaggio;
     private LocalDateTime dataOraUltimoSalvataggio;
 
+    // Inizializza la barra di stato con l'etichetta vuota prima del primo salvataggio
+    public BarraStato() {
+        this.messaggio = "Esito salvataggio:";
+        this.dataOraUltimoSalvataggio = null;
+
+        // Aspetto grafico della barra inferiore
+        setAlignment(Pos.CENTER_LEFT);
+        setSpacing(8);
+        setPadding(new Insets(8, 16, 8, 16));
+        setStyle("-fx-background-color: lightgray; -fx-border-color: gray; -fx-border-width: 1 0 0 0;");
+
+        // Pallino di stato iniziale neutro ed etichetta testuale dell'esito salvataggio
+        Circle indicatore = new Circle(4.5, Color.GRAY);
+        Label etichettaMessaggio = new Label(this.messaggio);
+
+        getChildren().addAll(indicatore, etichettaMessaggio);
+    }
+    
+    
     /**
      * @brief Aggiorna la barra di stato in base all'esito di un salvataggio (IU1.1b, UC19).
      *
@@ -49,8 +76,34 @@ public class BarraStato {
      * @see EsitoSalvataggio
      * @see #getDataOraUltimoSalvataggio()
      */
+    
     public void aggiorna(EsitoSalvataggio esito) {
-        throw new UnsupportedOperationException("Da implementare");
+        DateTimeFormatter formato = DateTimeFormatter.ofPattern(
+                FormatiDataOra.FORMATO_DATA + " " + FormatiDataOra.FORMATO_ORA);
+
+        Circle indicatore = (Circle) getChildren().get(0);
+        Label etichettaMessaggio = (Label) getChildren().get(1);
+
+        if (esito.isRiuscito()) {
+            this.dataOraUltimoSalvataggio = esito.getDataOra();
+            String dataFormattata = "";
+            if (dataOraUltimoSalvataggio != null) { 
+                dataFormattata = dataOraUltimoSalvataggio.format(formato);
+            }
+            this.messaggio = "Esito salvataggio: OK (" + dataFormattata + ")";
+            indicatore.setFill(Color.GREEN); 
+            etichettaMessaggio.setTextFill(Color.BLACK); 
+        } else {
+            // In caso di errore non sovrascrivo dataOraUltimoSalvataggio
+            String dettaglio = "Mancato salvataggio dell'archivio";
+            if (esito.getMessaggio() != null && !esito.getMessaggio().trim().isEmpty()) { 
+                dettaglio = esito.getMessaggio();
+            }
+            this.messaggio = "Esito salvataggio: ERRORE - " + dettaglio;
+            indicatore.setFill(Color.RED); 
+            etichettaMessaggio.setTextFill(Color.RED); 
+        }
+        etichettaMessaggio.setText(this.messaggio);
     }
 
     /**
@@ -65,7 +118,13 @@ public class BarraStato {
      * @post `getDataOraUltimoSalvataggio()` resta invariato.
      */
     public void mostraMessaggio(String messaggio) {
-        throw new UnsupportedOperationException("Da implementare");
+        this.messaggio = messaggio;
+
+        Circle indicatore = (Circle) getChildren().get(0);
+        Label etichettaMessaggio = (Label) getChildren().get(1);
+        indicatore.setFill(Color.GREEN);
+        etichettaMessaggio.setTextFill(Color.BLACK);
+        etichettaMessaggio.setText(this.messaggio);
     }
 
     /**

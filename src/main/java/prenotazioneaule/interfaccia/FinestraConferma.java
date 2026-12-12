@@ -60,7 +60,7 @@ public class FinestraConferma {
      *       prima della chiusura della finestra.
      */
     public boolean mostra() {
-        // Pulsanti personalizzati in italiano (NF10) per sostituire OK/Cancel predefiniti
+        // Pulsanti personalizzati per sostituire OK/Cancel predefiniti
         ButtonType pulsanteConferma = new ButtonType("Conferma", ButtonData.OK_DONE);
         ButtonType pulsanteAnnulla = new ButtonType("Annulla", ButtonData.CANCEL_CLOSE);
 
