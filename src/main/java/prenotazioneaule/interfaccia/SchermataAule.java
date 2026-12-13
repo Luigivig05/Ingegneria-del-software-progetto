@@ -21,19 +21,26 @@ import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.geometry.Side;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar.ButtonData;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.RadioButton;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableColumn.CellDataFeatures;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import javafx.util.Callback;
 import prenotazioneaule.logica.EsitoOperazione;
 import prenotazioneaule.logica.OperazioneRifiutataException;
 import prenotazioneaule.logica.ServizioAule;
@@ -87,25 +94,25 @@ public class SchermataAule extends VBox {
         this.aulaSelezionata = null;
 
         setSpacing(16);
-        setPadding(new Insets(20));
+        setPadding(new Insets(24));
 
         // 1. Intestazione superiore con titolo e pulsanti azione
         Label titoloPagina = new Label("Gestione Aule");
-        titoloPagina.setStyle("-fx-font-size: 22px; -fx-font-weight: bold;");
+        titoloPagina.setStyle("-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #0f172a;");
         titoloPagina.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(titoloPagina, Priority.ALWAYS);
 
         Button btnNuovaAula = new Button("+ Nuova aula");
         btnNuovaAula.setStyle(
                 "-fx-background-color: #1d63dc; -fx-text-fill: white; " +
-                "-fx-font-weight: bold; -fx-padding: 8 16 8 16;");
+                "-fx-font-weight: bold; -fx-padding: 8 16 8 16; -fx-background-radius: 8;");
 
         btnModifica = new Button("Modifica");
-        btnModifica.setStyle("-fx-padding: 8 16 8 16;");
+        btnModifica.setStyle("-fx-padding: 8 16 8 16; -fx-background-radius: 8;");
         btnModifica.setDisable(true);
 
         btnElimina = new Button("Elimina");
-        btnElimina.setStyle("-fx-text-fill: red; -fx-padding: 8 16 8 16;");
+        btnElimina.setStyle("-fx-text-fill: red; -fx-padding: 8 16 8 16; -fx-background-radius: 8;");
         btnElimina.setDisable(true);
 
         HBox intestazione = new HBox(10, titoloPagina, btnNuovaAula, btnModifica, btnElimina);
@@ -113,38 +120,108 @@ public class SchermataAule extends VBox {
 
         // 2. Barra dei filtri di ricerca (UC6)
         Label lblCodice = new Label("Codice Identificativo");
-        lblCodice.setStyle("-fx-font-size: 12px; -fx-font-weight: bold;");
+        lblCodice.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #334155;");
         txtFiltroCodice = new TextField();
         txtFiltroCodice.setPromptText("Es. F1, LAB...");
         VBox boxFiltroCodice = new VBox(4, lblCodice, txtFiltroCodice);
         HBox.setHgrow(boxFiltroCodice, Priority.ALWAYS);
 
         Label lblNome = new Label("Nome Aula");
-        lblNome.setStyle("-fx-font-size: 12px; -fx-font-weight: bold;");
+        lblNome.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #334155;");
         txtFiltroNome = new TextField();
         txtFiltroNome.setPromptText("Es. Ventre, Seminari...");
         VBox boxFiltroNome = new VBox(4, lblNome, txtFiltroNome);
         HBox.setHgrow(boxFiltroNome, Priority.ALWAYS);
 
         Label lblCapienza = new Label("Capienza Minima (posti)");
-        lblCapienza.setStyle("-fx-font-size: 12px; -fx-font-weight: bold;");
+        lblCapienza.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #334155;");
         txtFiltroCapienza = new TextField();
         txtFiltroCapienza.setPromptText("Es. 100");
         VBox boxFiltroCapienza = new VBox(4, lblCapienza, txtFiltroCapienza);
         HBox.setHgrow(boxFiltroCapienza, Priority.ALWAYS);
 
+        // Suggerimenti autocompletamento per Codice Identificativo e Nome Aula
+        final ContextMenu suggerimentiCodice = new ContextMenu();
+        txtFiltroCodice.textProperty().addListener(new ChangeListener<String>() {
+            @Override
+            public void changed(ObservableValue<? extends String> obs, String vecchio, String nuovo) {
+                suggerimentiCodice.getItems().clear();
+                String testo = (nuovo == null) ? "" : nuovo.trim().toLowerCase();
+                if (testo.isEmpty()) {
+                    suggerimentiCodice.hide();
+                    return;
+                }
+                List<Aula> tutte = servizioAule.elenco();
+                for (int i = 0; i < tutte.size() && suggerimentiCodice.getItems().size() < 6; i++) {
+                    final String codice = tutte.get(i).getCodice();
+                    if (codice.toLowerCase().contains(testo)) {
+                        MenuItem voce = new MenuItem(codice + " — " + tutte.get(i).getNome());
+                        voce.setOnAction(new EventHandler<ActionEvent>() {
+                            @Override
+                            public void handle(ActionEvent e) {
+                                txtFiltroCodice.setText(codice);
+                                suggerimentiCodice.hide();
+                            }
+                        });
+                        suggerimentiCodice.getItems().add(voce);
+                    }
+                }
+                if (!suggerimentiCodice.getItems().isEmpty()) {
+                    suggerimentiCodice.show(txtFiltroCodice, Side.BOTTOM, 0, 0);
+                } else {
+                    suggerimentiCodice.hide();
+                }
+            }
+        });
+
+        final ContextMenu suggerimentiNome = new ContextMenu();
+        txtFiltroNome.textProperty().addListener(new ChangeListener<String>() {
+            @Override
+            public void changed(ObservableValue<? extends String> obs, String vecchio, String nuovo) {
+                suggerimentiNome.getItems().clear();
+                String testo = (nuovo == null) ? "" : nuovo.trim().toLowerCase();
+                if (testo.isEmpty()) {
+                    suggerimentiNome.hide();
+                    return;
+                }
+                List<Aula> tutte = servizioAule.elenco();
+                for (int i = 0; i < tutte.size() && suggerimentiNome.getItems().size() < 6; i++) {
+                    final String nome = tutte.get(i).getNome();
+                    if (nome.toLowerCase().contains(testo)) {
+                        MenuItem voce = new MenuItem(nome + " (" + tutte.get(i).getCodice() + ")");
+                        voce.setOnAction(new EventHandler<ActionEvent>() {
+                            @Override
+                            public void handle(ActionEvent e) {
+                                txtFiltroNome.setText(nome);
+                                suggerimentiNome.hide();
+                            }
+                        });
+                        suggerimentiNome.getItems().add(voce);
+                    }
+                }
+                if (!suggerimentiNome.getItems().isEmpty()) {
+                    suggerimentiNome.show(txtFiltroNome, Side.BOTTOM, 0, 0);
+                } else {
+                    suggerimentiNome.hide();
+                }
+            }
+        });
+
         Button btnCerca = new Button("Cerca");
+        btnCerca.setPrefWidth(150);
         btnCerca.setStyle(
-                "-fx-background-color: #1e293b; -fx-text-fill: white; " +
-                "-fx-font-weight: bold; -fx-padding: 8 18 8 18;");
+                "-fx-background-color: #0f172a; -fx-text-fill: white; " +
+                "-fx-font-weight: bold; -fx-padding: 8 18 8 18; -fx-background-radius: 6;");
 
         Button btnAzzeraFiltri = new Button("Azzera Filtri");
-        btnAzzeraFiltri.setStyle("-fx-padding: 8 14 8 14;");
+        btnAzzeraFiltri.setStyle("-fx-padding: 8 14 8 14; -fx-background-radius: 6;");
 
         HBox barraFiltri = new HBox(12, boxFiltroCodice, boxFiltroNome, boxFiltroCapienza, btnCerca, btnAzzeraFiltri);
         barraFiltri.setAlignment(Pos.BOTTOM_LEFT);
         barraFiltri.setPadding(new Insets(14));
-        barraFiltri.setStyle("-fx-background-color: white; -fx-border-color: lightgray; -fx-border-width: 1;");
+        barraFiltri.setStyle(
+                "-fx-background-color: white; -fx-border-color: #e2e8f0; " +
+                "-fx-border-width: 1; -fx-background-radius: 10; -fx-border-radius: 10;");
 
         // 3. Tabella delle aule (UC5)
         tabellaAule = new TableView<>();
@@ -152,27 +229,83 @@ public class SchermataAule extends VBox {
         tabellaAule.setPlaceholder(lblTabellaVuota);
         tabellaAule.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
+        TableColumn<Aula, Void> colSel = new TableColumn<>("SEL.");
+        colSel.setMinWidth(55);
+        colSel.setMaxWidth(55);
+        colSel.setSortable(false);
+        colSel.setCellFactory(new Callback<TableColumn<Aula, Void>, TableCell<Aula, Void>>() {
+            @Override
+            public TableCell<Aula, Void> call(TableColumn<Aula, Void> param) {
+                return new TableCell<Aula, Void>() {
+                    private final RadioButton radio = new RadioButton();
+
+                    {
+                        radio.setOnAction(new EventHandler<ActionEvent>() {
+                            @Override
+                            public void handle(ActionEvent event) {
+                                tabellaAule.getSelectionModel().select(getIndex());
+                            }
+                        });
+                    }
+
+                    @Override
+                    protected void updateItem(Void item, boolean empty) {
+                        super.updateItem(item, empty);
+                        if (empty) {
+                            setGraphic(null);
+                        } else {
+                            radio.setSelected(getIndex() == tabellaAule.getSelectionModel().getSelectedIndex());
+                            setGraphic(radio);
+                            setAlignment(Pos.CENTER);
+                        }
+                    }
+                };
+            }
+        });
+
         TableColumn<Aula, String> colCodice = new TableColumn<>("CODICE ID");
-        colCodice.setCellValueFactory(cella -> new SimpleStringProperty(cella.getValue().getCodice()));
+        colCodice.setCellValueFactory(new Callback<CellDataFeatures<Aula, String>, ObservableValue<String>>() {
+            @Override
+            public ObservableValue<String> call(CellDataFeatures<Aula, String> cella) {
+                return new SimpleStringProperty(cella.getValue().getCodice());
+            }
+        });
 
         TableColumn<Aula, String> colNome = new TableColumn<>("NOME AULA");
-        colNome.setCellValueFactory(cella -> new SimpleStringProperty(cella.getValue().getNome()));
+        colNome.setCellValueFactory(new Callback<CellDataFeatures<Aula, String>, ObservableValue<String>>() {
+            @Override
+            public ObservableValue<String> call(CellDataFeatures<Aula, String> cella) {
+                return new SimpleStringProperty(cella.getValue().getNome());
+            }
+        });
 
         TableColumn<Aula, String> colEdificio = new TableColumn<>("EDIFICIO");
-        colEdificio.setCellValueFactory(cella -> new SimpleStringProperty(cella.getValue().getEdificio()));
+        colEdificio.setCellValueFactory(new Callback<CellDataFeatures<Aula, String>, ObservableValue<String>>() {
+            @Override
+            public ObservableValue<String> call(CellDataFeatures<Aula, String> cella) {
+                return new SimpleStringProperty(cella.getValue().getEdificio());
+            }
+        });
 
         TableColumn<Aula, String> colPiano = new TableColumn<>("PIANO");
-        colPiano.setCellValueFactory(cella -> {
-            int piano = cella.getValue().getPiano();
-            String testoPiano = (piano == 0) ? "Terra (0)" : String.valueOf(piano);
-            return new SimpleStringProperty(testoPiano);
+        colPiano.setCellValueFactory(new Callback<CellDataFeatures<Aula, String>, ObservableValue<String>>() {
+            @Override
+            public ObservableValue<String> call(CellDataFeatures<Aula, String> cella) {
+                int piano = cella.getValue().getPiano();
+                String testoPiano = (piano == 0) ? "Terra (0)" : String.valueOf(piano);
+                return new SimpleStringProperty(testoPiano);
+            }
         });
 
         TableColumn<Aula, String> colCapienza = new TableColumn<>("CAPIENZA");
-        colCapienza.setCellValueFactory(cella -> new SimpleStringProperty(
-                cella.getValue().getCapienza() + " posti"));
+        colCapienza.setCellValueFactory(new Callback<CellDataFeatures<Aula, String>, ObservableValue<String>>() {
+            @Override
+            public ObservableValue<String> call(CellDataFeatures<Aula, String> cella) {
+                return new SimpleStringProperty(cella.getValue().getCapienza() + " posti");
+            }
+        });
 
-        tabellaAule.getColumns().addAll(colCodice, colNome, colEdificio, colPiano, colCapienza);
+        tabellaAule.getColumns().addAll(colSel, colCodice, colNome, colEdificio, colPiano, colCapienza);
         VBox.setVgrow(tabellaAule, Priority.ALWAYS);
 
         // Gestione selezione riga nella tabella (IU4.1)
@@ -183,6 +316,7 @@ public class SchermataAule extends VBox {
                 boolean nessunaSelezione = (nuova == null);
                 btnModifica.setDisable(nessunaSelezione);
                 btnElimina.setDisable(nessunaSelezione);
+                tabellaAule.refresh();
             }
         });
 
@@ -190,6 +324,9 @@ public class SchermataAule extends VBox {
         btnCerca.setOnAction(new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent e) {
+                suggerimentiCodice.hide();
+                suggerimentiNome.hide();
+
                 String codice = txtFiltroCodice.getText().trim();
                 String nome = txtFiltroNome.getText().trim();
                 String testoCapienza = txtFiltroCapienza.getText().trim();
@@ -227,6 +364,8 @@ public class SchermataAule extends VBox {
                 txtFiltroCodice.clear();
                 txtFiltroNome.clear();
                 txtFiltroCapienza.clear();
+                suggerimentiCodice.hide();
+                suggerimentiNome.hide();
                 visualizzaElenco();
             }
         });
