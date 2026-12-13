@@ -1,12 +1,7 @@
 var searchData=
 [
-  ['registratutte_0',['registraTutte',['../classprenotazioneaule_1_1notifiche_1_1_registro_email.html#a0df93407d58e45b6c150511c3ef9fc7c',1,'prenotazioneaule::notifiche::RegistroEmail']]],
-  ['registrazionedocente_1',['registrazioneDocente',['../classprenotazioneaule_1_1logica_1_1_generatore_notifiche.html#aa434505a7d4c56afa144094b75b52d40',1,'prenotazioneaule::logica::GeneratoreNotifiche']]],
-  ['registroemail_2',['RegistroEmail',['../classprenotazioneaule_1_1notifiche_1_1_registro_email.html#ab44eddd917ed86076cbedc2bc0afe1c9',1,'prenotazioneaule::notifiche::RegistroEmail']]],
-  ['richiedeconfermariduzionecapienza_3',['richiedeConfermaRiduzioneCapienza',['../classprenotazioneaule_1_1logica_1_1_servizio_aule.html#ae7a1a1ff0f17a214f79db4b722f308d1',1,'prenotazioneaule::logica::ServizioAule']]],
-  ['riduzionecapienza_4',['riduzioneCapienza',['../classprenotazioneaule_1_1logica_1_1_generatore_notifiche.html#ad333bf7796bb427551de47fe07d1dd78',1,'prenotazioneaule::logica::GeneratoreNotifiche']]],
-  ['rimuoviaula_5',['rimuoviAula',['../classprenotazioneaule_1_1modello_1_1_archivio.html#a62edcfcc7691caccea1e4250424e0fe8',1,'prenotazioneaule::modello::Archivio']]],
-  ['rimuovidocente_6',['rimuoviDocente',['../classprenotazioneaule_1_1modello_1_1_archivio.html#a969aae07cd901e14217033fe7f69f731',1,'prenotazioneaule::modello::Archivio']]],
-  ['rimuoviprenotazione_7',['rimuoviPrenotazione',['../classprenotazioneaule_1_1modello_1_1_archivio.html#af41b45c84e6e3d31125f8382f70648b3',1,'prenotazioneaule::modello::Archivio']]],
-  ['rimuoviprenotazionifuture_8',['rimuoviPrenotazioniFuture',['../classprenotazioneaule_1_1modello_1_1_archivio.html#a9c2e144a1be951878a937c6690e285f1',1,'prenotazioneaule::modello::Archivio']]]
+  ['pianificatoreserie_0',['PianificatoreSerie',['../classprenotazioneaule_1_1logica_1_1_pianificatore_serie.html#a8acc61be04780729ee3350bcc5fea034',1,'prenotazioneaule::logica::PianificatoreSerie']]],
+  ['pianoserie_1',['PianoSerie',['../classprenotazioneaule_1_1logica_1_1_piano_serie.html#a0a60be95517e58144d02af425a45a303',1,'prenotazioneaule::logica::PianoSerie']]],
+  ['prenotazione_2',['Prenotazione',['../classprenotazioneaule_1_1modello_1_1_prenotazione.html#a1d4cb8bbb0f506a11fbdfa5f56a7a434',1,'prenotazioneaule::modello::Prenotazione']]],
+  ['prenotazione_3',['prenotazione',['../classprenotazioneaule_1_1logica_1_1_generatore_notifiche.html#a55e07ec4ccce7c26c76d25e648b2c72e',1,'prenotazioneaule::logica::GeneratoreNotifiche']]]
 ];

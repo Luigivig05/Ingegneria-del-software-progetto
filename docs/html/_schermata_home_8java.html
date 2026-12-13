@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.0</span>
+   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.1</span>
    </div>
    <div id="projectbrief">Sistema di Prenotazione Aule Universitarie - Gruppo 21</div>
   </td>
@@ -115,9 +115,33 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_schermata_hom
 
 <p>Definizione della classe SchermataHome.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>import prenotazioneaule.logica.ServizioAule;</code><br />
+<div class="textblock"><code>import java.time.LocalDateTime;</code><br />
+<code>import java.time.format.DateTimeFormatter;</code><br />
+<code>import java.util.ArrayList;</code><br />
+<code>import java.util.Collections;</code><br />
+<code>import java.util.List;</code><br />
+<code>import javafx.beans.property.SimpleStringProperty;</code><br />
+<code>import javafx.collections.FXCollections;</code><br />
+<code>import javafx.event.ActionEvent;</code><br />
+<code>import javafx.event.EventHandler;</code><br />
+<code>import javafx.geometry.Insets;</code><br />
+<code>import javafx.geometry.Pos;</code><br />
+<code>import javafx.scene.control.Button;</code><br />
+<code>import javafx.scene.control.Label;</code><br />
+<code>import javafx.scene.control.TableColumn;</code><br />
+<code>import javafx.scene.control.TableView;</code><br />
+<code>import javafx.scene.layout.HBox;</code><br />
+<code>import javafx.scene.layout.Priority;</code><br />
+<code>import javafx.scene.layout.VBox;</code><br />
+<code>import prenotazioneaule.logica.ServizioAule;</code><br />
 <code>import prenotazioneaule.logica.ServizioDocenti;</code><br />
 <code>import prenotazioneaule.logica.ServizioPrenotazioni;</code><br />
+<code>import prenotazioneaule.modello.Aula;</code><br />
+<code>import prenotazioneaule.modello.Docente;</code><br />
+<code>import prenotazioneaule.modello.FasciaOraria;</code><br />
+<code>import prenotazioneaule.modello.FiltroPrenotazioni;</code><br />
+<code>import prenotazioneaule.modello.FormatiDataOra;</code><br />
+<code>import prenotazioneaule.modello.Prenotazione;</code><br />
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>

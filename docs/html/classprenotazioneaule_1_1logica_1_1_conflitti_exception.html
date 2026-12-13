@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.0</span>
+   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.1</span>
    </div>
    <div id="projectbrief">Sistema di Prenotazione Aule Universitarie - Gruppo 21</div>
   </td>
@@ -143,7 +143,7 @@ Public Member Functions</h2></td></tr>
 </ul>
 <p>Nel normale utilizzo dell'interfaccia questa eccezione non si verifica: il Diario Settimanale non consente di selezionare slot gia' occupati dall'aula o in cui il docente e' impegnato (IU2.2a, IU2.2b). Il servizio ripete comunque il controllo prima della registrazione, cosi' che i vincoli FI3.4a e FI3.4b siano garantiti dalla logica applicativa indipendentemente dall'interfaccia che la utilizza.</p>
 <p>Non viene sollevata per le serie ricorrenti: le date in conflitto vengono saltate e riportate in <a class="el" href="classprenotazioneaule_1_1logica_1_1_esito_operazione.html#a26e6a1c9591d516411196063eb19fcc2" title="Restituisce le date saltate per conflitto in una serie ricorrente.">EsitoOperazione.getConflitti</a> (FI3.4e); se i conflitti superano il 20% delle occorrenze generate, la serie e' rifiutata con una <a class="el" href="classprenotazioneaule_1_1logica_1_1_operazione_rifiutata_exception.html" title="Segnala che un&#39;operazione richiesta dall&#39;utente viola un vincolo applicativo e quindi non viene esegu...">OperazioneRifiutataException</a> (FI3.4d).</p>
-<p>Quando viene sollevata, l'archivio in memoria non viene modificato (vedi GestoreArchivio#esegui) e non viene inviata alcuna e-mail. Due fasce consecutive non costituiscono un conflitto (vedi FasciaOraria#siSovrapponeA).</p>
+<p>Quando viene sollevata, l'archivio in memoria non viene modificato (vedi GestoreArchivio#esegui) e non viene inviata alcuna e-mail. Due fasce consecutive non costituiscono un conflitto (vedi <a class="el" href="classprenotazioneaule_1_1modello_1_1_fascia_oraria.html#adaa74b77e1da8d8748dd09c0bb4c85f9" title="Verifica se questa fascia oraria si sovrappone temporalmente a un&#39;altra fascia.">FasciaOraria.siSovrapponeA</a>).</p>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="classprenotazioneaule_1_1logica_1_1_operazione_rifiutata_exception.html" title="Segnala che un&#39;operazione richiesta dall&#39;utente viola un vincolo applicativo e quindi non viene esegu...">OperazioneRifiutataException</a> </dd>
 <dd>
 <a class="el" href="classprenotazioneaule_1_1logica_1_1_verificatore_conflitti.html#abc543c906c39588c88c8249d1c83ad97" title="Cerca i conflitti temporali di una prenotazione con quelle presenti in archivio.">VerificatoreConflitti.trovaConflitti</a> </dd>

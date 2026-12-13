@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.0</span>
+   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.1</span>
    </div>
    <div id="projectbrief">Sistema di Prenotazione Aule Universitarie - Gruppo 21</div>
   </td>
@@ -113,7 +113,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classprenotazi
 </div><!--header-->
 <div class="contents">
 
-<p>Insieme delle date non prenotabili (festivita' e periodi di sospensione didattica), usato per escluderle dalle prenotazioni (FI3.2d, FI3.3c).  
+<p>Insieme delle date non prenotabili (domeniche, festivita' e periodi di sospensione didattica), usato per escluderle dalle prenotazioni (FI3.2d, FI3.3c).  
  <a href="#details">More...</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
@@ -122,14 +122,20 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a401f78891bf4bcaeff0fd97e5d22ed52"><td class="mdescLeft">&#160;</td><td class="mdescRight">Costruisce un nuovo calendario accademico a partire dall'insieme delle date non didattiche.  <br /></td></tr>
 <tr class="memitem:ae24717d49d15bc82f4922b78830e7839" id="r_ae24717d49d15bc82f4922b78830e7839"><td class="memItemLeft">boolean&#160;</td><td class="memItemRight"><a class="el" href="#ae24717d49d15bc82f4922b78830e7839">isNonDidattico</a> (LocalDate data)</td></tr>
 <tr class="memdesc:ae24717d49d15bc82f4922b78830e7839"><td class="mdescLeft">&#160;</td><td class="mdescRight">Verifica se una specifica data ricade in un giorno non didattico.  <br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
+Static Public Attributes</h2></td></tr>
+<tr class="memitem:ae9594bfd6119ed06e19d79b2660d512a" id="r_ae9594bfd6119ed06e19d79b2660d512a"><td class="memItemLeft"><a id="ae9594bfd6119ed06e19d79b2660d512a" name="ae9594bfd6119ed06e19d79b2660d512a"></a>
+static final DayOfWeek&#160;</td><td class="memItemRight"><b>GIORNO_FESTIVO_SETTIMANALE</b> = DayOfWeek.SUNDAY</td></tr>
+<tr class="memdesc:ae9594bfd6119ed06e19d79b2660d512a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Giorno della settimana sempre non didattico, indipendentemente dalle date dell'insieme (domenica). <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Insieme delle date non prenotabili (festivita' e periodi di sospensione didattica), usato per escluderle dalle prenotazioni (FI3.2d, FI3.3c). </p>
-<p>Incapsula le date in cui non e' consentito effettuare prenotazioni singole o generare occorrenze di serie ricorrenti, supportando la costruzione del diario settimanale e la pianificazione delle ricorrenze.</p>
+<div class="textblock"><p>Insieme delle date non prenotabili (domeniche, festivita' e periodi di sospensione didattica), usato per escluderle dalle prenotazioni (FI3.2d, FI3.3c). </p>
+<p>Incapsula le date in cui non e' consentito effettuare prenotazioni singole o generare occorrenze di serie ricorrenti, supportando la costruzione del diario settimanale e la pianificazione delle ricorrenze. Oltre alle date esplicitamente indicate, ogni domenica e' sempre considerata non didattica (<a class="el" href="#ae9594bfd6119ed06e19d79b2660d512a" title="Giorno della settimana sempre non didattico, indipendentemente dalle date dell&#39;insieme (domenica).">GIORNO_FESTIVO_SETTIMANALE</a>).</p>
 <dl class="section invariant"><dt>Invariant</dt><dd>L'insieme delle date non didattiche gestite dal calendario non e' mai null.</dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="classprenotazioneaule_1_1modello_1_1_diario_settimanale.html" title="Griglia settimanale delle occupazioni di un&#39;aula e degli impegni di un docente (FI3....">DiarioSettimanale</a> </dd>
 <dd>
-<a class="el" href="enumprenotazioneaule_1_1modello_1_1_stato_slot.html" title="Stato di uno slot orario nel Diario Settimanale (FI4.2a-FI4.2d, IU4.3).">StatoSlot</a> </dd>
+<a class="el" href="enumprenotazioneaule_1_1modello_1_1_stato_slot.html" title="Stato di uno slot orario nel Diario Settimanale (IU2.2a, IU4.3, FI3.1e, FI3.2c, FI3....">StatoSlot</a> </dd>
 <dd>
 <a class="el" href="classprenotazioneaule_1_1modello_1_1_serie_ricorrente.html" title="Metadati comuni a un insieme di prenotazioni generate con cadenza settimanale (ED3....">SerieRicorrente</a> </dd></dl>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
@@ -185,7 +191,8 @@ Public Member Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>true se la data e' festiva o di sospensione didattica, false se e' un giorno didattico prenotabile. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>true se la data e' una domenica, una festivita' o un giorno di sospensione didattica, false se e' un giorno didattico prenotabile.</dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#ae9594bfd6119ed06e19d79b2660d512a" title="Giorno della settimana sempre non didattico, indipendentemente dalle date dell&#39;insieme (domenica).">GIORNO_FESTIVO_SETTIMANALE</a> </dd></dl>
 
 </div>
 </div>

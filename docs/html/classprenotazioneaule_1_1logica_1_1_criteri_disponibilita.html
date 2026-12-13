@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.0</span>
+   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.1</span>
    </div>
    <div id="projectbrief">Sistema di Prenotazione Aule Universitarie - Gruppo 21</div>
   </td>
@@ -132,6 +132,19 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a549ce011f1bbfd06585cd858f28fa2c0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Restituisce l'ora di fine della fascia.  <br /></td></tr>
 <tr class="memitem:a60acfa6df0c44bc5cb5e5c14b53d37b5" id="r_a60acfa6df0c44bc5cb5e5c14b53d37b5"><td class="memItemLeft">Integer&#160;</td><td class="memItemRight"><a class="el" href="#a60acfa6df0c44bc5cb5e5c14b53d37b5">getCapienzaMinima</a> ()</td></tr>
 <tr class="memdesc:a60acfa6df0c44bc5cb5e5c14b53d37b5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Restituisce la capienza minima richiesta.  <br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
+Static Public Attributes</h2></td></tr>
+<tr class="memitem:adf9191075140801a922f34ca5e30d483" id="r_adf9191075140801a922f34ca5e30d483"><td class="memItemLeft">static final String&#160;</td><td class="memItemRight"><a class="el" href="#adf9191075140801a922f34ca5e30d483">CAMPO_DOCENTE</a> = &quot;docente&quot;</td></tr>
+<tr class="memdesc:adf9191075140801a922f34ca5e30d483"><td class="mdescLeft">&#160;</td><td class="mdescRight">Identificativo del campo docente utilizzato nella validazione dei criteri.  <br /></td></tr>
+<tr class="memitem:af0642a9835e7005845e7a37d8e4ad44f" id="r_af0642a9835e7005845e7a37d8e4ad44f"><td class="memItemLeft">static final String&#160;</td><td class="memItemRight"><a class="el" href="#af0642a9835e7005845e7a37d8e4ad44f">CAMPO_DATA</a> = &quot;data&quot;</td></tr>
+<tr class="memdesc:af0642a9835e7005845e7a37d8e4ad44f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Identificativo del campo data utilizzato nella validazione dei criteri.  <br /></td></tr>
+<tr class="memitem:ad7a1d23c986339c4a2d8181ff51c5a59" id="r_ad7a1d23c986339c4a2d8181ff51c5a59"><td class="memItemLeft">static final String&#160;</td><td class="memItemRight"><a class="el" href="#ad7a1d23c986339c4a2d8181ff51c5a59">CAMPO_ORA_INIZIO</a> = &quot;oraInizio&quot;</td></tr>
+<tr class="memdesc:ad7a1d23c986339c4a2d8181ff51c5a59"><td class="mdescLeft">&#160;</td><td class="mdescRight">Identificativo del campo ora di inizio utilizzato nella validazione dei criteri.  <br /></td></tr>
+<tr class="memitem:abd4ec43ad13207bdd7e93de64bb59c33" id="r_abd4ec43ad13207bdd7e93de64bb59c33"><td class="memItemLeft">static final String&#160;</td><td class="memItemRight"><a class="el" href="#abd4ec43ad13207bdd7e93de64bb59c33">CAMPO_ORA_FINE</a> = &quot;oraFine&quot;</td></tr>
+<tr class="memdesc:abd4ec43ad13207bdd7e93de64bb59c33"><td class="mdescLeft">&#160;</td><td class="mdescRight">Identificativo del campo ora di fine utilizzato nella validazione dei criteri.  <br /></td></tr>
+<tr class="memitem:ad5b73454d96dc9533dd7581907cfbd9b" id="r_ad5b73454d96dc9533dd7581907cfbd9b"><td class="memItemLeft">static final String&#160;</td><td class="memItemRight"><a class="el" href="#ad5b73454d96dc9533dd7581907cfbd9b">CAMPO_CAPIENZA_MINIMA</a> = &quot;capienzaMinima&quot;</td></tr>
+<tr class="memdesc:ad5b73454d96dc9533dd7581907cfbd9b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Identificativo del campo capienza minima utilizzato nella validazione dei criteri.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Oggetto immutabile con il docente responsabile e i filtri di ricerca delle aule libere (FI3.1a, FI3.1b). </p>
@@ -317,11 +330,145 @@ Public Member Functions</h2></td></tr>
 <li>se gli orari sono specificati, sono ore intere e formano un intervallo valido tra le 08:00 e le 18:00, con ora di fine successiva all'ora di inizio (IU4.3);</li>
 <li>la capienza minima, se specificata, e' <span class="tt">&gt; 0</span>.</li>
 </ul>
+<p>Ogni errore e' associato al campo a cui si riferisce:</p><ul>
+<li><a class="el" href="#adf9191075140801a922f34ca5e30d483" title="Identificativo del campo docente utilizzato nella validazione dei criteri.">CAMPO_DOCENTE</a>: docente non specificato;</li>
+<li><a class="el" href="#af0642a9835e7005845e7a37d8e4ad44f" title="Identificativo del campo data utilizzato nella validazione dei criteri.">CAMPO_DATA</a>: data precedente alla data corrente, oppure orari specificati senza data;</li>
+<li><a class="el" href="#ad7a1d23c986339c4a2d8181ff51c5a59" title="Identificativo del campo ora di inizio utilizzato nella validazione dei criteri.">CAMPO_ORA_INIZIO</a>: ora di inizio mancante (con ora di fine presente), non intera, precedente alle 08:00 o non precedente alle 18:00;</li>
+<li><a class="el" href="#abd4ec43ad13207bdd7e93de64bb59c33" title="Identificativo del campo ora di fine utilizzato nella validazione dei criteri.">CAMPO_ORA_FINE</a>: ora di fine mancante (con ora di inizio presente), non intera, successiva alle 18:00 o non successiva alle 08:00, oppure non successiva all'ora di inizio (segnalato solo se i due orari sono singolarmente validi);</li>
+<li><a class="el" href="#ad5b73454d96dc9533dd7581907cfbd9b" title="Identificativo del campo capienza minima utilizzato nella validazione dei criteri.">CAMPO_CAPIENZA_MINIMA</a>: capienza minima <span class="tt">&lt;= 0</span>.</li>
+</ul>
+<p>Per ciascun campo e' riportato al massimo un errore. Gli orari risultano privi di errori se e solo se FasciaOraria#isOrarioValido(oraInizio, oraFine) restituisce true.</p>
 <dl class="section post"><dt>Postcondition</dt><dd>I criteri non vengono modificati.</dd></dl>
 <dl class="section return"><dt>Returns</dt><dd>Gli errori rilevati, uno per ogni campo non valido, da mostrare accanto al campo corrispondente (IU3.1); un oggetto vuoto se i criteri sono validi.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd>FasciaOraria#isOrarioValido </dd>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="classprenotazioneaule_1_1modello_1_1_fascia_oraria.html#aace50634393786ef0d41bb2456bbd5a7" title="Verifica se l&#39;intervallo orario definito da oraInizio e oraFine e&#39; valido e ammesso.">FasciaOraria.isOrarioValido</a> </dd>
 <dd>
 <a class="el" href="classprenotazioneaule_1_1modello_1_1_errori_validazione.html#a69073896ea5ef85f2ff2819fa0ebd29d" title="Indica se non e&#39; stato registrato alcun errore di validazione.">ErroriValidazione.isVuoto</a> </dd></dl>
+
+</div>
+</div>
+<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="ad5b73454d96dc9533dd7581907cfbd9b" name="ad5b73454d96dc9533dd7581907cfbd9b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad5b73454d96dc9533dd7581907cfbd9b">&#9670;&#160;</a></span>CAMPO_CAPIENZA_MINIMA</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">final String prenotazioneaule.logica.CriteriDisponibilita.CAMPO_CAPIENZA_MINIMA = &quot;capienzaMinima&quot;</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Identificativo del campo capienza minima utilizzato nella validazione dei criteri. </p>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="classprenotazioneaule_1_1modello_1_1_errori_validazione.html" title="Raccoglie i messaggi di errore associati ai singoli campi di un modulo (IU2.5, IU3....">ErroriValidazione</a> </dd></dl>
+
+</div>
+</div>
+<a id="af0642a9835e7005845e7a37d8e4ad44f" name="af0642a9835e7005845e7a37d8e4ad44f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af0642a9835e7005845e7a37d8e4ad44f">&#9670;&#160;</a></span>CAMPO_DATA</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">final String prenotazioneaule.logica.CriteriDisponibilita.CAMPO_DATA = &quot;data&quot;</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Identificativo del campo data utilizzato nella validazione dei criteri. </p>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="classprenotazioneaule_1_1modello_1_1_errori_validazione.html" title="Raccoglie i messaggi di errore associati ai singoli campi di un modulo (IU2.5, IU3....">ErroriValidazione</a> </dd></dl>
+
+</div>
+</div>
+<a id="adf9191075140801a922f34ca5e30d483" name="adf9191075140801a922f34ca5e30d483"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adf9191075140801a922f34ca5e30d483">&#9670;&#160;</a></span>CAMPO_DOCENTE</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">final String prenotazioneaule.logica.CriteriDisponibilita.CAMPO_DOCENTE = &quot;docente&quot;</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Identificativo del campo docente utilizzato nella validazione dei criteri. </p>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="classprenotazioneaule_1_1modello_1_1_errori_validazione.html" title="Raccoglie i messaggi di errore associati ai singoli campi di un modulo (IU2.5, IU3....">ErroriValidazione</a> </dd></dl>
+
+</div>
+</div>
+<a id="abd4ec43ad13207bdd7e93de64bb59c33" name="abd4ec43ad13207bdd7e93de64bb59c33"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abd4ec43ad13207bdd7e93de64bb59c33">&#9670;&#160;</a></span>CAMPO_ORA_FINE</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">final String prenotazioneaule.logica.CriteriDisponibilita.CAMPO_ORA_FINE = &quot;oraFine&quot;</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Identificativo del campo ora di fine utilizzato nella validazione dei criteri. </p>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="classprenotazioneaule_1_1modello_1_1_errori_validazione.html" title="Raccoglie i messaggi di errore associati ai singoli campi di un modulo (IU2.5, IU3....">ErroriValidazione</a> </dd></dl>
+
+</div>
+</div>
+<a id="ad7a1d23c986339c4a2d8181ff51c5a59" name="ad7a1d23c986339c4a2d8181ff51c5a59"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad7a1d23c986339c4a2d8181ff51c5a59">&#9670;&#160;</a></span>CAMPO_ORA_INIZIO</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">final String prenotazioneaule.logica.CriteriDisponibilita.CAMPO_ORA_INIZIO = &quot;oraInizio&quot;</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Identificativo del campo ora di inizio utilizzato nella validazione dei criteri. </p>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="classprenotazioneaule_1_1modello_1_1_errori_validazione.html" title="Raccoglie i messaggi di errore associati ai singoli campi di un modulo (IU2.5, IU3....">ErroriValidazione</a> </dd></dl>
 
 </div>
 </div>

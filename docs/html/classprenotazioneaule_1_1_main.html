@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.0</span>
+   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.1</span>
    </div>
    <div id="projectbrief">Sistema di Prenotazione Aule Universitarie - Gruppo 21</div>
   </td>
@@ -124,17 +124,17 @@ Static Public Member Functions</h2></td></tr>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Classe di avvio che assembla i moduli del sistema e apre la finestra principale (UC1). </p>
 <p>Collocata nel package radice al di fuori dei moduli applicativi, funge da punto unico di composizione delle dipendenze: istanzia i componenti di persistenza, notifiche, modello e logica, avvia il caricamento dell'archivio e inizializza l'interfaccia grafica.</p>
-<dl class="section see"><dt>See also</dt><dd>GestorePersistenza </dd>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="classprenotazioneaule_1_1persistenza_1_1_gestore_persistenza.html" title="Gestore della persistenza dell&#39;archivio su file binario locale (FI6.1a, FI6.1b, FI6....">GestorePersistenza</a> </dd>
 <dd>
-RegistroEmail </dd>
+<a class="el" href="classprenotazioneaule_1_1notifiche_1_1_registro_email.html" title="Gestore del recapito simulato delle e-mail su file di log locale (IS2.1, NF2, NF13,...">RegistroEmail</a> </dd>
 <dd>
-CalendarioAccademico </dd>
+<a class="el" href="classprenotazioneaule_1_1modello_1_1_calendario_accademico.html" title="Insieme delle date non prenotabili (domeniche, festivita&#39; e periodi di sospensione didattica),...">CalendarioAccademico</a> </dd>
 <dd>
-GestoreArchivio </dd>
+<a class="el" href="classprenotazioneaule_1_1logica_1_1_gestore_archivio.html" title="Coordina l&#39;accesso all&#39;archivio in memoria e la sua persistenza su file (UC1, UC19,...">GestoreArchivio</a> </dd>
 <dd>
-GestoreNotifiche </dd>
+<a class="el" href="classprenotazioneaule_1_1logica_1_1_gestore_notifiche.html" title="Coordina la composizione delle e-mail (GeneratoreNotifiche) e il loro recapito (RegistroEmail),...">GestoreNotifiche</a> </dd>
 <dd>
-FinestraPrincipale </dd></dl>
+<a class="el" href="classprenotazioneaule_1_1interfaccia_1_1_finestra_principale.html" title="Contenitore grafico principale con le sezioni Home, Aule, Docenti e Prenotazioni e la barra di stato ...">FinestraPrincipale</a> </dd></dl>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="a28546d9e045ede91765146a218ba0d40" name="a28546d9e045ede91765146a218ba0d40"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a28546d9e045ede91765146a218ba0d40">&#9670;&#160;</a></span>main()</h2>
@@ -160,25 +160,25 @@ FinestraPrincipale </dd></dl>
 </div><div class="memdoc">
 
 <p>Punto di ingresso dell'applicazione (UC1). </p>
-<p>Istanzia GestorePersistenza e RegistroEmail, inizializza CalendarioAccademico e li collega ai gestori e ai servizi di logica. Avvia il caricamento iniziale dell'archivio, crea la BarraStato e le quattro schermate passando a ciascuna i servizi necessari e la BarraStato condivisa, e infine apre FinestraPrincipale.</p>
-<dl class="section post"><dt>Postcondition</dt><dd>Se il caricamento riesce, o al primo avvio con archivio vuoto, FinestraPrincipale e' visibile; se il file e' corrotto, non leggibile o incoerente, viene mostrato un messaggio di errore, l'avvio viene interrotto e il file non viene modificato.</dd></dl>
+<p>Istanzia <a class="el" href="classprenotazioneaule_1_1persistenza_1_1_gestore_persistenza.html" title="Gestore della persistenza dell&#39;archivio su file binario locale (FI6.1a, FI6.1b, FI6....">GestorePersistenza</a> e <a class="el" href="classprenotazioneaule_1_1notifiche_1_1_registro_email.html" title="Gestore del recapito simulato delle e-mail su file di log locale (IS2.1, NF2, NF13,...">RegistroEmail</a>, inizializza <a class="el" href="classprenotazioneaule_1_1modello_1_1_calendario_accademico.html" title="Insieme delle date non prenotabili (domeniche, festivita&#39; e periodi di sospensione didattica),...">CalendarioAccademico</a> e li collega ai gestori e ai servizi di logica. Avvia il caricamento iniziale dell'archivio, crea la <a class="el" href="classprenotazioneaule_1_1interfaccia_1_1_barra_stato.html" title="Componente grafico permanente che mostra l&#39;esito dell&#39;ultimo salvataggio (FI6.1d, IU1....">BarraStato</a> e le quattro schermate passando a ciascuna i servizi necessari e la <a class="el" href="classprenotazioneaule_1_1interfaccia_1_1_barra_stato.html" title="Componente grafico permanente che mostra l&#39;esito dell&#39;ultimo salvataggio (FI6.1d, IU1....">BarraStato</a> condivisa, e infine apre <a class="el" href="classprenotazioneaule_1_1interfaccia_1_1_finestra_principale.html" title="Contenitore grafico principale con le sezioni Home, Aule, Docenti e Prenotazioni e la barra di stato ...">FinestraPrincipale</a>.</p>
+<dl class="section post"><dt>Postcondition</dt><dd>Se il caricamento riesce, o al primo avvio con archivio vuoto, <a class="el" href="classprenotazioneaule_1_1interfaccia_1_1_finestra_principale.html" title="Contenitore grafico principale con le sezioni Home, Aule, Docenti e Prenotazioni e la barra di stato ...">FinestraPrincipale</a> e' visibile; se il file e' corrotto, non leggibile o incoerente, viene mostrato un messaggio di errore, l'avvio viene interrotto e il file non viene modificato.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">args</td><td>Argomenti da riga di comando (non utilizzati).</td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section see"><dt>See also</dt><dd>GestorePersistenza </dd>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="classprenotazioneaule_1_1persistenza_1_1_gestore_persistenza.html" title="Gestore della persistenza dell&#39;archivio su file binario locale (FI6.1a, FI6.1b, FI6....">GestorePersistenza</a> </dd>
 <dd>
-RegistroEmail </dd>
+<a class="el" href="classprenotazioneaule_1_1notifiche_1_1_registro_email.html" title="Gestore del recapito simulato delle e-mail su file di log locale (IS2.1, NF2, NF13,...">RegistroEmail</a> </dd>
 <dd>
-CalendarioAccademico </dd>
+<a class="el" href="classprenotazioneaule_1_1modello_1_1_calendario_accademico.html" title="Insieme delle date non prenotabili (domeniche, festivita&#39; e periodi di sospensione didattica),...">CalendarioAccademico</a> </dd>
 <dd>
-GestoreArchivio </dd>
+<a class="el" href="classprenotazioneaule_1_1logica_1_1_gestore_archivio.html" title="Coordina l&#39;accesso all&#39;archivio in memoria e la sua persistenza su file (UC1, UC19,...">GestoreArchivio</a> </dd>
 <dd>
-BarraStato </dd>
+<a class="el" href="classprenotazioneaule_1_1interfaccia_1_1_barra_stato.html" title="Componente grafico permanente che mostra l&#39;esito dell&#39;ultimo salvataggio (FI6.1d, IU1....">BarraStato</a> </dd>
 <dd>
-FinestraPrincipale </dd></dl>
+<a class="el" href="classprenotazioneaule_1_1interfaccia_1_1_finestra_principale.html" title="Contenitore grafico principale con le sezioni Home, Aule, Docenti e Prenotazioni e la barra di stato ...">FinestraPrincipale</a> </dd></dl>
 
 </div>
 </div>

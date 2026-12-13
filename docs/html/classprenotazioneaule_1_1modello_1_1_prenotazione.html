@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.0</span>
+   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.1</span>
    </div>
    <div id="projectbrief">Sistema di Prenotazione Aule Universitarie - Gruppo 21</div>
   </td>
@@ -157,7 +157,7 @@ Static Public Attributes</h2></td></tr>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Una singola occupazione di un'aula da parte di un docente (ED3.1, FI3.2a). </p>
 <p>Raccoglie tutti i dati identificativi e temporali di una prenotazione (codice univoco, aula, docente responsabile, tipologia e denominazione dell'attivita', fascia oraria ed eventuale riferimento alla serie ricorrente) e mette a disposizione il comparatore per l'ordinamento cronologico.</p>
-<dl class="section invariant"><dt>Invariant</dt><dd>codice != null &amp;&amp; !codice.isBlank() &amp;&amp; aula != null &amp;&amp; docente != null &amp;&amp; tipo != null &amp;&amp; denominazione != null &amp;&amp; !denominazione.isBlank() &amp;&amp; fascia != null </dd>
+<dl class="section invariant"><dt>Invariant</dt><dd>codice != null &amp;&amp; !codice.trim().isEmpty() &amp;&amp; aula != null &amp;&amp; docente != null &amp;&amp; tipo != null &amp;&amp; denominazione != null &amp;&amp; !denominazione.trim().isEmpty() &amp;&amp; fascia != null </dd>
 <dd>
 Il codice identificativo, l'aula, il docente e l'eventuale serie di appartenenza non cambiano dopo la creazione.</dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="classprenotazioneaule_1_1modello_1_1_aula.html" title="Un&#39;aula universitaria del dipartimento (ED1.1).">Aula</a> </dd>
@@ -215,7 +215,7 @@ Il codice identificativo, l'aula, il docente e l'eventuale serie di appartenenza
 </div><div class="memdoc">
 
 <p>Costruisce una nuova istanza di <a class="el" href="classprenotazioneaule_1_1modello_1_1_prenotazione.html" title="Una singola occupazione di un&#39;aula da parte di un docente (ED3.1, FI3.2a).">Prenotazione</a> con i dati specificati. </p>
-<dl class="section pre"><dt>Precondition</dt><dd>codice != null &amp;&amp; !codice.isBlank() &amp;&amp; aula != null &amp;&amp; docente != null &amp;&amp; tipo != null &amp;&amp; denominazione != null &amp;&amp; !denominazione.isBlank() &amp;&amp; fascia != null</dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>codice != null &amp;&amp; !codice.trim().isEmpty() &amp;&amp; aula != null &amp;&amp; docente != null &amp;&amp; tipo != null &amp;&amp; denominazione != null &amp;&amp; !denominazione.trim().isEmpty() &amp;&amp; fascia != null</dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>La prenotazione e' inizializzata con i valori specificati e soddisfa gli invarianti della classe.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -267,7 +267,7 @@ Il codice identificativo, l'aula, il docente e l'eventuale serie di appartenenza
 </div><div class="memdoc">
 
 <p>Aggiorna i dati modificabili della prenotazione. </p>
-<dl class="section pre"><dt>Precondition</dt><dd>tipo != null &amp;&amp; denominazione != null &amp;&amp; !denominazione.isBlank() &amp;&amp; fascia != null</dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>tipo != null &amp;&amp; denominazione != null &amp;&amp; !denominazione.trim().isEmpty() &amp;&amp; fascia != null</dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>Il codice identificativo (<a class="el" href="#a9fca1b703153317556bacf214eda0d4c" title="Restituisce il codice identificativo univoco della prenotazione.">getCodice</a>), l'aula (<a class="el" href="#a874dc76819e2fd7d1a7a8d34c7c0de28" title="Restituisce l&#39;aula oggetto della prenotazione.">getAula</a>), il docente (<a class="el" href="#a621e5d432953501e280c65d2842f5d07" title="Restituisce il docente responsabile della prenotazione.">getDocente</a>) e la serie (<a class="el" href="#a4bb935f69ea0c65e3136e1447972a4cb" title="Restituisce la serie ricorrente di appartenenza della prenotazione.">getSerie</a>) restano invariati, mentre tipologia, denominazione e fascia oraria sono aggiornati ai nuovi valori e soddisfano gli invarianti della classe.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">

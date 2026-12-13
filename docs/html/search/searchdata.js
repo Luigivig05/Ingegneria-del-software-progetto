@@ -3,8 +3,8 @@ var indexSectionsWithContent =
   0: "abcdefghilmnoprstv",
   1: "abcdefgmoprstv",
   2: "abcdefgmoprstv",
-  3: "acdefghimoprstv",
-  4: "acdeflnos"
+  3: "abcdefghimoprstv",
+  4: "acdefglmnors"
 };
 
 var indexSectionNames =

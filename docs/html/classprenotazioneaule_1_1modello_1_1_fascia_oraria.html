@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.0</span>
+   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.1</span>
    </div>
    <div id="projectbrief">Sistema di Prenotazione Aule Universitarie - Gruppo 21</div>
   </td>
@@ -223,7 +223,7 @@ ORA_APERTURA &lt;= oraInizio &lt; oraFine &lt;= ORA_CHIUSURA e nessuno dei tre a
 </div><div class="memdoc">
 
 <p>Restituisce una nuova fascia oraria con lo stesso intervallo orario traslato alla data specificata. </p>
-<p>Consente di generare in modo immutabile le singole occorrenze settimanali a partire dalla fascia oraria iniziale di una serie ricorrente (FI3.3a).</p>
+<p>Consente di generare in modo immutabile le singole occorrenze settimanali a partire dalla fascia oraria iniziale di una serie ricorrente (FI3.3c).</p>
 <dl class="section pre"><dt>Precondition</dt><dd>nuovaData != null</dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>Lo stato della fascia oraria corrente rimane invariato; l'oggetto restituito ha data pari a nuovaData e gli stessi oraInizio e oraFine della fascia originale.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
@@ -426,7 +426,7 @@ ORA_APERTURA &lt;= oraInizio &lt; oraFine &lt;= ORA_CHIUSURA e nessuno dei tre a
 </div><div class="memdoc">
 
 <p>Verifica se l'intervallo orario definito da oraInizio e oraFine e' valido e ammesso. </p>
-<p>Controlla che entrambi gli orari non siano nulli, che oraInizio sia strettamente precedente a oraFine e che l'intero intervallo ricada entro la fascia di apertura [ORA_APERTURA, ORA_CHIUSURA] (FI3.2b).</p>
+<p>Controlla che entrambi gli orari non siano nulli, che oraInizio sia strettamente precedente a oraFine, che entrambi siano orari interi (minuti e secondi a zero) e che l'intero intervallo ricada entro la fascia di apertura [ORA_APERTURA, ORA_CHIUSURA] (FI3.2b, ED3.1).</p>
 <dl class="section post"><dt>Postcondition</dt><dd>Lo stato del sistema rimane invariato (metodo statico privo di effetti collaterali).</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -435,7 +435,7 @@ ORA_APERTURA &lt;= oraInizio &lt; oraFine &lt;= ORA_CHIUSURA e nessuno dei tre a
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>true se oraInizio != null, oraFine != null, oraInizio &lt; oraFine ed entrambi sono compresi tra <a class="el" href="#a48e7132257421e3ae5205393da9a9c54" title="Ora minima di apertura delle aule prenotabili (08:00).">ORA_APERTURA</a> e <a class="el" href="#a6bbb87579d09080ac1a16cc1fea5ed88" title="Ora massima di chiusura delle aule prenotabili (18:00).">ORA_CHIUSURA</a>, false altrimenti.</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>true se oraInizio != null, oraFine != null, entrambi sono orari interi, oraInizio &lt; oraFine ed entrambi sono compresi tra <a class="el" href="#a48e7132257421e3ae5205393da9a9c54" title="Ora minima di apertura delle aule prenotabili (08:00).">ORA_APERTURA</a> e <a class="el" href="#a6bbb87579d09080ac1a16cc1fea5ed88" title="Ora massima di chiusura delle aule prenotabili (18:00).">ORA_CHIUSURA</a>, false altrimenti.</dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="#a48e7132257421e3ae5205393da9a9c54" title="Ora minima di apertura delle aule prenotabili (08:00).">ORA_APERTURA</a> </dd>
 <dd>
 <a class="el" href="#a6bbb87579d09080ac1a16cc1fea5ed88" title="Ora massima di chiusura delle aule prenotabili (18:00).">ORA_CHIUSURA</a> </dd></dl>

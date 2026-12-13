@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.0</span>
+   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.1</span>
    </div>
    <div id="projectbrief">Sistema di Prenotazione Aule Universitarie - Gruppo 21</div>
   </td>
@@ -157,7 +157,7 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Registra un messaggio di errore associato al campo specificato. </p>
-<dl class="section pre"><dt>Precondition</dt><dd>campo != null &amp;&amp; !campo.isBlank() &amp;&amp; messaggio != null &amp;&amp; !messaggio.isBlank()</dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>campo != null &amp;&amp; !campo.trim().isEmpty() &amp;&amp; messaggio != null &amp;&amp; !messaggio.trim().isEmpty()</dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>L'errore e' registrato per il campo indicato e <a class="el" href="#a69073896ea5ef85f2ff2819fa0ebd29d" title="Indica se non e&#39; stato registrato alcun errore di validazione.">isVuoto</a> restituisce false.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">

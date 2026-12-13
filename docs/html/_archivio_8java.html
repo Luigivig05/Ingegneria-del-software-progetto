@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.0</span>
+   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.1</span>
    </div>
    <div id="projectbrief">Sistema di Prenotazione Aule Universitarie - Gruppo 21</div>
   </td>
@@ -115,9 +115,16 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_archivio_8jav
 
 <p>Archivio in memoria dei dati del sistema.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>import java.io.Serializable;</code><br />
+<div class="textblock"><code>import java.io.ByteArrayInputStream;</code><br />
+<code>import java.io.ByteArrayOutputStream;</code><br />
+<code>import java.io.IOException;</code><br />
+<code>import java.io.ObjectInputStream;</code><br />
+<code>import java.io.ObjectOutputStream;</code><br />
+<code>import java.io.Serializable;</code><br />
 <code>import java.time.LocalDateTime;</code><br />
 <code>import java.util.ArrayList;</code><br />
+<code>import java.util.Collections;</code><br />
+<code>import java.util.Iterator;</code><br />
 <code>import java.util.List;</code><br />
 <code>import java.util.Optional;</code><br />
 </div><table class="memberdecls">

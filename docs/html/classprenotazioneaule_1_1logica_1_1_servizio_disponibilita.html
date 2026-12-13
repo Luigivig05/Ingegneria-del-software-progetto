@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.0</span>
+   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.1</span>
    </div>
    <div id="projectbrief">Sistema di Prenotazione Aule Universitarie - Gruppo 21</div>
   </td>
@@ -129,10 +129,10 @@ Public Member Functions</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Calcola le aule disponibili e prepara i dati del Diario Settimanale (FI3.1a-FI3.1e). </p>
-<p>Verifica se una data è selezionabile tramite <a class="el" href="classprenotazioneaule_1_1modello_1_1_calendario_accademico.html" title="Insieme delle date non prenotabili (festivita&#39; e periodi di sospensione didattica),...">CalendarioAccademico</a>, ricerca le aule libere e compatibili in <a class="el" href="classprenotazioneaule_1_1logica_1_1_gestore_archivio.html" title="Coordina l&#39;accesso all&#39;archivio in memoria e la sua persistenza su file (UC1, UC19,...">GestoreArchivio</a> e costruisce la griglia del <a class="el" href="classprenotazioneaule_1_1modello_1_1_diario_settimanale.html" title="Griglia settimanale delle occupazioni di un&#39;aula e degli impegni di un docente (FI3....">DiarioSettimanale</a> evidenziando slot liberi, occupati, impegni del docente e giorni non didattici.</p>
+<p>Verifica se una data è selezionabile tramite <a class="el" href="classprenotazioneaule_1_1modello_1_1_calendario_accademico.html" title="Insieme delle date non prenotabili (domeniche, festivita&#39; e periodi di sospensione didattica),...">CalendarioAccademico</a>, ricerca le aule libere e compatibili in <a class="el" href="classprenotazioneaule_1_1logica_1_1_gestore_archivio.html" title="Coordina l&#39;accesso all&#39;archivio in memoria e la sua persistenza su file (UC1, UC19,...">GestoreArchivio</a> e costruisce la griglia del <a class="el" href="classprenotazioneaule_1_1modello_1_1_diario_settimanale.html" title="Griglia settimanale delle occupazioni di un&#39;aula e degli impegni di un docente (FI3....">DiarioSettimanale</a> evidenziando slot liberi, occupati, impegni del docente e giorni non didattici.</p>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="classprenotazioneaule_1_1logica_1_1_gestore_archivio.html" title="Coordina l&#39;accesso all&#39;archivio in memoria e la sua persistenza su file (UC1, UC19,...">GestoreArchivio</a> </dd>
 <dd>
-<a class="el" href="classprenotazioneaule_1_1modello_1_1_calendario_accademico.html" title="Insieme delle date non prenotabili (festivita&#39; e periodi di sospensione didattica),...">CalendarioAccademico</a> </dd>
+<a class="el" href="classprenotazioneaule_1_1modello_1_1_calendario_accademico.html" title="Insieme delle date non prenotabili (domeniche, festivita&#39; e periodi di sospensione didattica),...">CalendarioAccademico</a> </dd>
 <dd>
 <a class="el" href="classprenotazioneaule_1_1logica_1_1_criteri_disponibilita.html" title="Oggetto immutabile con il docente responsabile e i filtri di ricerca delle aule libere (FI3....">CriteriDisponibilita</a> </dd>
 <dd>
@@ -203,7 +203,15 @@ Public Member Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Lista delle aule libere compatibili, in cui il docente non risulta impegnato nella stessa fascia oraria. </dd></dl>
 <dl class="section pre"><dt>Precondition</dt><dd><span class="tt">criteri != null</span> e i criteri sono validi (vedi <a class="el" href="classprenotazioneaule_1_1logica_1_1_criteri_disponibilita.html#a022b576306bd8524c5b4238a826f6156" title="Verifica la validita&#39; dei criteri prima della ricerca.">CriteriDisponibilita.verifica</a>). </dd></dl>
-<dl class="section post"><dt>Postcondition</dt><dd>Lo stato dell'archivio resta invariato. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>Lo stato dell'archivio resta invariato. </dd>
+<dd>
+La lista e' nuova (modificabile dal chiamante) e ordinata alfabeticamente per nome (<a class="el" href="classprenotazioneaule_1_1modello_1_1_aula.html#a0ebadb7eb5c44628cf537eef487dd23e" title="Comparatore per l&#39;ordinamento alfabetico crescente delle aule in base al nome (senza distinzione tra ...">Aula.ORDINE_PER_NOME</a>), come gli altri elenchi di aule (FI1.4).</dd></dl>
+<p>Regole applicate (FI3.1b):</p><ul>
+<li>sono considerate solo le aule attive (<a class="el" href="classprenotazioneaule_1_1modello_1_1_archivio.html#a5f2b608e1d227bfc07d7cecfe6f15a69" title="Restituisce le aule attualmente attive in archivio.">Archivio.getAule</a>);</li>
+<li>se la capienza minima e' specificata, sono escluse le aule con capienza inferiore (il valore uguale e' ammesso);</li>
+<li>il controllo di disponibilita' si applica solo se sono specificati data e orari: un'aula e' esclusa se in quella fascia ha una prenotazione che si sovrappone; se nella fascia il docente e' gia' impegnato (in qualunque aula) la lista e' vuota, perche' nessuna aula e' utilizzabile. Le fasce consecutive sono ammesse (<a class="el" href="classprenotazioneaule_1_1modello_1_1_fascia_oraria.html#adaa74b77e1da8d8748dd09c0bb4c85f9" title="Verifica se questa fascia oraria si sovrappone temporalmente a un&#39;altra fascia.">FasciaOraria.siSovrapponeA</a>);</li>
+<li>se e' specificata solo la data, senza orari, non si applica alcun filtro di disponibilita': la data serve a scegliere la settimana del Diario Settimanale (FI3.1d). Le "dotazioni" citate sopra non sono un attributo di <a class="el" href="classprenotazioneaule_1_1modello_1_1_aula.html" title="Un&#39;aula universitaria del dipartimento (ED1.1).">Aula</a> (ED1.1), quindi non vengono filtrate. </li>
+</ul>
 
 </div>
 </div>
@@ -237,7 +245,7 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Costruisce il Diario Settimanale di un'aula. </p>
-<p>Elabora la settimana contenente <span class="tt">data</span> incrociando le prenotazioni registrate in <a class="el" href="classprenotazioneaule_1_1logica_1_1_gestore_archivio.html" title="Coordina l&#39;accesso all&#39;archivio in memoria e la sua persistenza su file (UC1, UC19,...">GestoreArchivio</a> e i giorni non didattici di <a class="el" href="classprenotazioneaule_1_1modello_1_1_calendario_accademico.html" title="Insieme delle date non prenotabili (festivita&#39; e periodi di sospensione didattica),...">CalendarioAccademico</a>, ignorando le eventuali prenotazioni passate in <span class="tt">escluse</span>.</p>
+<p>Elabora la settimana contenente <span class="tt">data</span> incrociando le prenotazioni registrate in <a class="el" href="classprenotazioneaule_1_1logica_1_1_gestore_archivio.html" title="Coordina l&#39;accesso all&#39;archivio in memoria e la sua persistenza su file (UC1, UC19,...">GestoreArchivio</a> e i giorni non didattici di <a class="el" href="classprenotazioneaule_1_1modello_1_1_calendario_accademico.html" title="Insieme delle date non prenotabili (domeniche, festivita&#39; e periodi di sospensione didattica),...">CalendarioAccademico</a>, ignorando le eventuali prenotazioni passate in <span class="tt">escluse</span>.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">aula</td><td><a class="el" href="classprenotazioneaule_1_1modello_1_1_aula.html" title="Un&#39;aula universitaria del dipartimento (ED1.1).">Aula</a> di cui generare il diario settimanale. </td></tr>
@@ -249,7 +257,16 @@ Public Member Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Diario settimanale popolato per l'aula e la settimana richieste. </dd></dl>
 <dl class="section pre"><dt>Precondition</dt><dd><span class="tt">aula != null &amp;&amp; data != null</span>. </dd></dl>
-<dl class="section post"><dt>Postcondition</dt><dd>Lo stato dell'archivio e del calendario resta invariato. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>Lo stato dell'archivio e del calendario resta invariato. </dd>
+<dd>
+Nel diario restituito, per la settimana (lunedi'-domenica) che contiene <span class="tt">data</span>:<ul>
+<li>gli slot coperti da una prenotazione non esclusa dell'aula sono <a class="el" href="enumprenotazioneaule_1_1modello_1_1_stato_slot.html#aa8d63845cbd99ae970c86834f9df778d" title="L&#39;aula risulta gia&#39; occupata da un&#39;altra prenotazione nello slot orario considerato.">StatoSlot.AULA_OCCUPATA</a>;</li>
+<li>se <span class="tt">docente</span> non e' null, gli slot coperti da una sua prenotazione non esclusa in un'altra aula sono <a class="el" href="enumprenotazioneaule_1_1modello_1_1_stato_slot.html#ad47b55e3cdb31f10ecb7a9914fd7fb2e" title="Il docente selezionato risulta gia&#39; impegnato in un&#39;altra prenotazione nello stesso slot orario (ment...">StatoSlot.DOCENTE_IMPEGNATO</a> (l'aula occupata ha la precedenza, vedi <a class="el" href="classprenotazioneaule_1_1modello_1_1_diario_settimanale.html#a525c9b86e7f356d045d0c0b8a67def07" title="Imposta lo stato degli slot compresi nell&#39;intervallo orario specificato come occupati dalla prenotazi...">DiarioSettimanale.impostaSlot</a>);</li>
+<li>gli slot rimasti liberi che cadono in un giorno non didattico (<a class="el" href="classprenotazioneaule_1_1modello_1_1_calendario_accademico.html#ae24717d49d15bc82f4922b78830e7839" title="Verifica se una specifica data ricade in un giorno non didattico.">CalendarioAccademico.isNonDidattico</a>) o il cui inizio non e' successivo al momento corrente sono <a class="el" href="enumprenotazioneaule_1_1modello_1_1_stato_slot.html#aeb06d9d163f1a86cc1974bde59e826b1" title="Lo slot non e&#39; prenotabile perche&#39; ricade in un giorno non didattico (domenica o chiusura accademica)...">StatoSlot.NON_PRENOTABILE</a> (FI3.2c, FI3.2d, UC12 passo 3);</li>
+<li>tutti gli altri slot sono <a class="el" href="enumprenotazioneaule_1_1modello_1_1_stato_slot.html#a0116bb8c124374e3563a9cfa0eb452d8" title="Lo slot e&#39; disponibile e prenotabile (sia l&#39;aula sia l&#39;eventuale docente selezionato sono liberi in u...">StatoSlot.LIBERO</a>.</li>
+</ul>
+</dd></dl>
+<p>Le prenotazioni escluse sono riconosciute dal codice identificativo, come in <a class="el" href="classprenotazioneaule_1_1logica_1_1_verificatore_conflitti.html" title="Rileva le sovrapposizioni temporali per aula e per docente (UC12, UC13, UC18).">VerificatoreConflitti</a>; <span class="tt">escluse</span> null equivale a nessuna esclusione. </p>
 
 </div>
 </div>
@@ -269,7 +286,8 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Indica se una data può essere selezionata per una prenotazione. </p>
-<p>Controlla che la data indicata non sia antecedente al giorno corrente e che non ricada in una festività o chiusura prevista da <a class="el" href="classprenotazioneaule_1_1modello_1_1_calendario_accademico.html" title="Insieme delle date non prenotabili (festivita&#39; e periodi di sospensione didattica),...">CalendarioAccademico</a>.</p>
+<p>Controlla che la data indicata non sia antecedente al giorno corrente e che non ricada in una festività o chiusura prevista da <a class="el" href="classprenotazioneaule_1_1modello_1_1_calendario_accademico.html" title="Insieme delle date non prenotabili (domeniche, festivita&#39; e periodi di sospensione didattica),...">CalendarioAccademico</a>.</p>
+<p>La data odierna e' selezionabile se e' un giorno didattico: gli slot gia' trascorsi della giornata sono gestiti dal Diario Settimanale.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">data</td><td>Data da verificare. </td></tr>

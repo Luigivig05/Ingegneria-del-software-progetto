@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.0</span>
+   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.1</span>
    </div>
    <div id="projectbrief">Sistema di Prenotazione Aule Universitarie - Gruppo 21</div>
   </td>
@@ -203,7 +203,9 @@ valide" dei requisiti) sono almeno una e non piu' di 30 (UC13 flusso 9a, FI3.4c,
 <span class="tt">dati.isRicorrente()</span> e <span class="tt">dati.verifica()</span> non rileva errori (vedi <a class="el" href="classprenotazioneaule_1_1logica_1_1_dati_prenotazione.html#af553b8872f9049a5b31903fa852e1d4d" title="Verifica la validita&#39; dei dati prima della registrazione.">DatiPrenotazione.verifica</a>). </dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>Nessuna prenotazione viene aggiunta o rimossa dall'archivio. </dd>
 <dd>
-I contatori dei codici dell'archivio sono avanzati: anche se il piano non e' ammissibile, alcuni codici restano inutilizzati, ma l'univocita' dei codici e' garantita.</dd></dl>
+I contatori dei codici dell'archivio sono avanzati: anche se il piano non e' ammissibile, alcuni codici restano inutilizzati, ma l'univocita' dei codici e' garantita. </dd>
+<dd>
+La percentuale dei conflitti e' calcolata sulle date in conflitto, non sul numero di <a class="el" href="classprenotazioneaule_1_1modello_1_1_conflitto.html" title="Sovrapposizione rilevata in una data rispetto a una prenotazione esistente.">Conflitto</a>: una data con l'aula occupata e il docente impegnato conta una sola volta, ma compare nel piano con entrambi i conflitti.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">dati</td><td>I dati della serie: fascia della prima occorrenza, data di termine, aula, docente, tipo e denominazione. </td></tr>

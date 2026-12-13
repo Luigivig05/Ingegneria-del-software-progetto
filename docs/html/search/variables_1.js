@@ -1,11 +1,22 @@
 var searchData=
 [
   ['cadenza_5fgiorni_0',['CADENZA_GIORNI',['../classprenotazioneaule_1_1modello_1_1_serie_ricorrente.html#ac6ef83f7107137d24bb3bc8ae101637c',1,'prenotazioneaule::modello::SerieRicorrente']]],
-  ['campo_5fcapienza_1',['CAMPO_CAPIENZA',['../classprenotazioneaule_1_1modello_1_1_aula.html#a26ae21259363b84b609f8e41d57a9479',1,'prenotazioneaule::modello::Aula']]],
-  ['campo_5fcodice_2',['CAMPO_CODICE',['../classprenotazioneaule_1_1modello_1_1_aula.html#aabe1a518ec96c90b7e83fc4e59b999fb',1,'prenotazioneaule::modello::Aula']]],
-  ['campo_5fcognome_3',['CAMPO_COGNOME',['../classprenotazioneaule_1_1modello_1_1_docente.html#a935f0ed82db7a01283343d25a2a3bca2',1,'prenotazioneaule::modello::Docente']]],
-  ['campo_5fedificio_4',['CAMPO_EDIFICIO',['../classprenotazioneaule_1_1modello_1_1_aula.html#abbd7d4aa63938ce31f65a82e9a1b0720',1,'prenotazioneaule::modello::Aula']]],
-  ['campo_5femail_5',['CAMPO_EMAIL',['../classprenotazioneaule_1_1modello_1_1_docente.html#a032d88c85cf129846c1c44d671687795',1,'prenotazioneaule::modello::Docente']]],
-  ['campo_5fnome_6',['CAMPO_NOME',['../classprenotazioneaule_1_1modello_1_1_aula.html#aaa1016889e7dc9e8ac81329232df3f62',1,'prenotazioneaule.modello.Aula.CAMPO_NOME'],['../classprenotazioneaule_1_1modello_1_1_docente.html#af6e39debee07d65f78e28581ca6c2ebd',1,'prenotazioneaule.modello.Docente.CAMPO_NOME']]],
-  ['campo_5fpiano_7',['CAMPO_PIANO',['../classprenotazioneaule_1_1modello_1_1_aula.html#a15154260ac5a2003f63d413df861d57b',1,'prenotazioneaule::modello::Aula']]]
+  ['campo_5faula_1',['CAMPO_AULA',['../classprenotazioneaule_1_1logica_1_1_dati_prenotazione.html#ab17d52e987da8a39e8ef4577ae984d70',1,'prenotazioneaule::logica::DatiPrenotazione']]],
+  ['campo_5fcapienza_2',['CAMPO_CAPIENZA',['../classprenotazioneaule_1_1modello_1_1_aula.html#a26ae21259363b84b609f8e41d57a9479',1,'prenotazioneaule::modello::Aula']]],
+  ['campo_5fcapienza_5fminima_3',['CAMPO_CAPIENZA_MINIMA',['../classprenotazioneaule_1_1logica_1_1_criteri_disponibilita.html#ad5b73454d96dc9533dd7581907cfbd9b',1,'prenotazioneaule::logica::CriteriDisponibilita']]],
+  ['campo_5fcodice_4',['CAMPO_CODICE',['../classprenotazioneaule_1_1modello_1_1_aula.html#aabe1a518ec96c90b7e83fc4e59b999fb',1,'prenotazioneaule::modello::Aula']]],
+  ['campo_5fcognome_5',['CAMPO_COGNOME',['../classprenotazioneaule_1_1modello_1_1_docente.html#a935f0ed82db7a01283343d25a2a3bca2',1,'prenotazioneaule::modello::Docente']]],
+  ['campo_5fdata_6',['CAMPO_DATA',['../classprenotazioneaule_1_1logica_1_1_criteri_disponibilita.html#af0642a9835e7005845e7a37d8e4ad44f',1,'prenotazioneaule.logica.CriteriDisponibilita.CAMPO_DATA'],['../classprenotazioneaule_1_1logica_1_1_dati_prenotazione.html#a19f71bb80e56ca5d2ce122488be82712',1,'prenotazioneaule.logica.DatiPrenotazione.CAMPO_DATA']]],
+  ['campo_5fdata_5ffine_5fricorrenza_7',['CAMPO_DATA_FINE_RICORRENZA',['../classprenotazioneaule_1_1logica_1_1_dati_prenotazione.html#a050c393e6b13ecc5c3069c8b52e2089d',1,'prenotazioneaule::logica::DatiPrenotazione']]],
+  ['campo_5fdenominazione_8',['CAMPO_DENOMINAZIONE',['../classprenotazioneaule_1_1logica_1_1_dati_prenotazione.html#a21905cb4a0c6b40f0a36dd3d61b86169',1,'prenotazioneaule::logica::DatiPrenotazione']]],
+  ['campo_5fdocente_9',['CAMPO_DOCENTE',['../classprenotazioneaule_1_1logica_1_1_criteri_disponibilita.html#adf9191075140801a922f34ca5e30d483',1,'prenotazioneaule.logica.CriteriDisponibilita.CAMPO_DOCENTE'],['../classprenotazioneaule_1_1logica_1_1_dati_prenotazione.html#a61994cc35c99285132d14121e7fc0914',1,'prenotazioneaule.logica.DatiPrenotazione.CAMPO_DOCENTE']]],
+  ['campo_5fedificio_10',['CAMPO_EDIFICIO',['../classprenotazioneaule_1_1modello_1_1_aula.html#abbd7d4aa63938ce31f65a82e9a1b0720',1,'prenotazioneaule::modello::Aula']]],
+  ['campo_5femail_11',['CAMPO_EMAIL',['../classprenotazioneaule_1_1modello_1_1_docente.html#a032d88c85cf129846c1c44d671687795',1,'prenotazioneaule::modello::Docente']]],
+  ['campo_5fnome_12',['CAMPO_NOME',['../classprenotazioneaule_1_1modello_1_1_aula.html#aaa1016889e7dc9e8ac81329232df3f62',1,'prenotazioneaule.modello.Aula.CAMPO_NOME'],['../classprenotazioneaule_1_1modello_1_1_docente.html#af6e39debee07d65f78e28581ca6c2ebd',1,'prenotazioneaule.modello.Docente.CAMPO_NOME']]],
+  ['campo_5fora_5ffine_13',['CAMPO_ORA_FINE',['../classprenotazioneaule_1_1logica_1_1_criteri_disponibilita.html#abd4ec43ad13207bdd7e93de64bb59c33',1,'prenotazioneaule.logica.CriteriDisponibilita.CAMPO_ORA_FINE'],['../classprenotazioneaule_1_1logica_1_1_dati_prenotazione.html#a9cf1b8b0b637e458640d6933ab71e969',1,'prenotazioneaule.logica.DatiPrenotazione.CAMPO_ORA_FINE']]],
+  ['campo_5fora_5finizio_14',['CAMPO_ORA_INIZIO',['../classprenotazioneaule_1_1logica_1_1_criteri_disponibilita.html#ad7a1d23c986339c4a2d8181ff51c5a59',1,'prenotazioneaule.logica.CriteriDisponibilita.CAMPO_ORA_INIZIO'],['../classprenotazioneaule_1_1logica_1_1_dati_prenotazione.html#a2fef967cc1227dfb193a2593e93891ca',1,'prenotazioneaule.logica.DatiPrenotazione.CAMPO_ORA_INIZIO']]],
+  ['campo_5fpiano_15',['CAMPO_PIANO',['../classprenotazioneaule_1_1modello_1_1_aula.html#a15154260ac5a2003f63d413df861d57b',1,'prenotazioneaule::modello::Aula']]],
+  ['campo_5ftipo_16',['CAMPO_TIPO',['../classprenotazioneaule_1_1logica_1_1_dati_prenotazione.html#aace8def730fa8601332e06389bbaa7f3',1,'prenotazioneaule::logica::DatiPrenotazione']]],
+  ['cancellazione_5faula_17',['CANCELLAZIONE_AULA',['../enumprenotazioneaule_1_1logica_1_1_tipo_evento_notifica.html#a0c0fa2b460f801c6212747ed1973dcb1',1,'prenotazioneaule::logica::TipoEventoNotifica']]],
+  ['cancellazione_5fprenotazione_18',['CANCELLAZIONE_PRENOTAZIONE',['../enumprenotazioneaule_1_1logica_1_1_tipo_evento_notifica.html#a9425c3e5562c533716af4a1c99257855',1,'prenotazioneaule::logica::TipoEventoNotifica']]]
 ];

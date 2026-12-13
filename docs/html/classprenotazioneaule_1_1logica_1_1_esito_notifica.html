@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.0</span>
+   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.1</span>
    </div>
    <div id="projectbrief">Sistema di Prenotazione Aule Universitarie - Gruppo 21</div>
   </td>
@@ -127,7 +127,7 @@ Public Member Functions</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Esito immutabile della registrazione delle notifiche e-mail destinate ai docenti (UC17). </p>
-<p>Un esito negativo indica che la registrazione sul file di log non e' andata a buon fine (<a class="el" href="classprenotazioneaule_1_1notifiche_1_1_registro_email.html" title="Gestore del recapito simulato delle e-mail su file di log locale (IS2.1, NF2, NF13,...">RegistroEmail</a> ha sollevato ErroreRegistrazioneEmailException). Non annulla l'operazione, che e' gia' stata salvata su file prima della notifica, e non comporta un nuovo tentativo di invio: l'interfaccia mostra al Segretario, tramite GestoreMessaggi, un avviso che comunica il completamento dell'operazione e il mancato invio dell'e-mail (UC17 flusso 4c; FI3.6b, FI4.4b, FI7.4b; IU3.9).</p>
+<p>Un esito negativo indica che la registrazione sul file di log non e' andata a buon fine (<a class="el" href="classprenotazioneaule_1_1notifiche_1_1_registro_email.html" title="Gestore del recapito simulato delle e-mail su file di log locale (IS2.1, NF2, NF13,...">RegistroEmail</a> ha sollevato <a class="el" href="classprenotazioneaule_1_1notifiche_1_1_errore_registrazione_email_exception.html" title="Eccezione controllata per errori di scrittura sul file di log delle notifiche (UC17,...">ErroreRegistrazioneEmailException</a>). Non annulla l'operazione, che e' gia' stata salvata su file prima della notifica, e non comporta un nuovo tentativo di invio: l'interfaccia mostra al Segretario, tramite GestoreMessaggi, un avviso che comunica il completamento dell'operazione e il mancato invio dell'e-mail (UC17 flusso 4c; FI3.6b, FI4.4b, FI7.4b; IU3.9).</p>
 <p>Viene creato solo per le operazioni che prevedono l'invio di e-mail; per le altre <a class="el" href="classprenotazioneaule_1_1logica_1_1_esito_operazione.html#ad3f1705a266bc0147af8fb6d2f8be5d6" title="Restituisce l&#39;esito delle notifiche e-mail.">EsitoOperazione.getEsitoNotifica</a> restituisce null.</p>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="classprenotazioneaule_1_1logica_1_1_gestore_notifiche.html#a628cbfd31ae5ed1708c036d98803b777" title="Compone e registra le e-mail relative a un evento (UC17).">GestoreNotifiche.generaERegistra</a> </dd>
 <dd>

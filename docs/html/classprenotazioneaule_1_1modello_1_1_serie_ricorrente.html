@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.0</span>
+   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.1</span>
    </div>
    <div id="projectbrief">Sistema di Prenotazione Aule Universitarie - Gruppo 21</div>
   </td>
@@ -113,7 +113,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classprenotazi
 </div><!--header-->
 <div class="contents">
 
-<p>Metadati comuni a un insieme di prenotazioni generate con cadenza settimanale (ED3.2, FI3.3a).  
+<p>Metadati comuni a un insieme di prenotazioni generate con cadenza settimanale (ED3.2, FI3.3a, FI3.5b).  
  <a href="#details">More...</a></p>
 <div class="dynheader">
 Inheritance diagram for prenotazioneaule.modello.SerieRicorrente:</div>
@@ -140,9 +140,9 @@ static final int&#160;</td><td class="memItemRight"><b>CADENZA_GIORNI</b> = 7</t
 <tr class="memdesc:ac6ef83f7107137d24bb3bc8ae101637c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Distanza fissa in giorni tra due occorrenze settimanali consecutive (7 giorni). <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Metadati comuni a un insieme di prenotazioni generate con cadenza settimanale (ED3.2, FI3.3a). </p>
+<div class="textblock"><p>Metadati comuni a un insieme di prenotazioni generate con cadenza settimanale (ED3.2, FI3.3a, FI3.5b). </p>
 <p>Oggetto immutabile che identifica una serie ricorrente mediante un codice univoco e l'intervallo di date entro cui vengono generate le singole occorrenze settimanali.</p>
-<dl class="section invariant"><dt>Invariant</dt><dd>codice != null &amp;&amp; !codice.isBlank() &amp;&amp; dataInizio != null &amp;&amp; dataTermine != null </dd>
+<dl class="section invariant"><dt>Invariant</dt><dd>codice != null &amp;&amp; !codice.trim().isEmpty() &amp;&amp; dataInizio != null &amp;&amp; dataTermine != null </dd>
 <dd>
 dataInizio &lt;= dataTermine e tutti gli attributi sono immutabili dopo la creazione.</dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="classprenotazioneaule_1_1modello_1_1_prenotazione.html" title="Una singola occupazione di un&#39;aula da parte di un docente (ED3.1, FI3.2a).">Prenotazione</a> </dd></dl>
@@ -172,7 +172,7 @@ dataInizio &lt;= dataTermine e tutti gli attributi sono immutabili dopo la creaz
 </div><div class="memdoc">
 
 <p>Costruisce una nuova istanza di <a class="el" href="classprenotazioneaule_1_1modello_1_1_serie_ricorrente.html" title="Metadati comuni a un insieme di prenotazioni generate con cadenza settimanale (ED3....">SerieRicorrente</a> con i metadati specificati. </p>
-<dl class="section pre"><dt>Precondition</dt><dd>codice != null &amp;&amp; !codice.isBlank() &amp;&amp; dataInizio != null &amp;&amp; dataTermine != null &amp;&amp; !dataInizio.isAfter(dataTermine)</dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>codice != null &amp;&amp; !codice.trim().isEmpty() &amp;&amp; dataInizio != null &amp;&amp; dataTermine != null &amp;&amp; !dataInizio.isAfter(dataTermine)</dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>La serie ricorrente e' inizializzata con i valori specificati, e' immutabile e soddisfa gli invarianti della classe.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">

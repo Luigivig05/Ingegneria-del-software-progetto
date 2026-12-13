@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.0</span>
+   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.1</span>
    </div>
    <div id="projectbrief">Sistema di Prenotazione Aule Universitarie - Gruppo 21</div>
   </td>
@@ -115,13 +115,15 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_calendario_ac
 
 <p>Definizione della classe CalendarioAccademico.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>import java.time.LocalDate;</code><br />
+<div class="textblock"><code>import java.time.DayOfWeek;</code><br />
+<code>import java.time.LocalDate;</code><br />
+<code>import java.util.HashSet;</code><br />
 <code>import java.util.Set;</code><br />
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:prenotazioneaule_2Emodello_2ECalendarioAccademico" id="r_prenotazioneaule_2Emodello_2ECalendarioAccademico"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classprenotazioneaule_1_1modello_1_1_calendario_accademico.html">prenotazioneaule.modello.CalendarioAccademico</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Insieme delle date non prenotabili (festivita' e periodi di sospensione didattica), usato per escluderle dalle prenotazioni (FI3.2d, FI3.3c).  <a href="classprenotazioneaule_1_1modello_1_1_calendario_accademico.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Insieme delle date non prenotabili (domeniche, festivita' e periodi di sospensione didattica), usato per escluderle dalle prenotazioni (FI3.2d, FI3.3c).  <a href="classprenotazioneaule_1_1modello_1_1_calendario_accademico.html#details">More...</a><br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Definizione della classe CalendarioAccademico. </p>

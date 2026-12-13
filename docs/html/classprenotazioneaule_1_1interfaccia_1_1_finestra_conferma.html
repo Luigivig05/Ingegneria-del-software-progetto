@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.0</span>
+   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.1</span>
    </div>
    <div id="projectbrief">Sistema di Prenotazione Aule Universitarie - Gruppo 21</div>
   </td>
@@ -113,7 +113,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classprenotazi
 </div><!--header-->
 <div class="contents">
 
-<p>Finestra modale che chiede conferma all'utente prima di un'operazione irreversibile, come un'eliminazione (IU3.1-IU3.9).  
+<p>Finestra modale che chiede conferma all'utente prima di un'operazione irreversibile (IU3.4, IU3.5, FI1.2b, FI1.3b, FI2.3b, FI4.3, NF10).  
  <a href="#details">More...</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
@@ -121,11 +121,11 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a91465e5d41eee3bbaeb68c594b9efaea" id="r_a91465e5d41eee3bbaeb68c594b9efaea"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a91465e5d41eee3bbaeb68c594b9efaea">FinestraConferma</a> (String messaggio)</td></tr>
 <tr class="memdesc:a91465e5d41eee3bbaeb68c594b9efaea"><td class="mdescLeft">&#160;</td><td class="mdescRight">Costruttore della finestra di conferma con il messaggio specificato.  <br /></td></tr>
 <tr class="memitem:a388de56abc327cc1570b7adfac2815f1" id="r_a388de56abc327cc1570b7adfac2815f1"><td class="memItemLeft">boolean&#160;</td><td class="memItemRight"><a class="el" href="#a388de56abc327cc1570b7adfac2815f1">mostra</a> ()</td></tr>
-<tr class="memdesc:a388de56abc327cc1570b7adfac2815f1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mostra la finestra di dialogo e attende la scelta dell'utente (IU3.1-IU3.9).  <br /></td></tr>
+<tr class="memdesc:a388de56abc327cc1570b7adfac2815f1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mostra la finestra di dialogo e attende la scelta dell'utente (IU3.4, IU3.5, NF10).  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Finestra modale che chiede conferma all'utente prima di un'operazione irreversibile, come un'eliminazione (IU3.1-IU3.9). </p>
-<p>Mostra all'utente un messaggio descrittivo dell'azione richiesta (ad esempio l'eliminazione di un elemento dall'archivio o l'uscita con modifiche non salvate) e consente di confermare o annullare esplicitamente l'operazione.</p>
+<div class="textblock"><p>Finestra modale che chiede conferma all'utente prima di un'operazione irreversibile (IU3.4, IU3.5, FI1.2b, FI1.3b, FI2.3b, FI4.3, NF10). </p>
+<p>Mostra all'utente un messaggio descrittivo dell'azione richiesta (ad esempio l'eliminazione di un'aula, di un docente, di una prenotazione o delle occorrenze future di una serie ricorrente, oppure la riduzione della capienza di un'aula) e consente di confermare o annullare esplicitamente l'operazione.</p>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="classprenotazioneaule_1_1interfaccia_1_1_gestore_messaggi.html" title="Mostra all&#39;utente messaggi di errore, informativi e di successo (IU3.1-IU3.9).">GestoreMessaggi</a> </dd></dl>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a91465e5d41eee3bbaeb68c594b9efaea" name="a91465e5d41eee3bbaeb68c594b9efaea"></a>
@@ -172,7 +172,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Mostra la finestra di dialogo e attende la scelta dell'utente (IU3.1-IU3.9). </p>
+<p>Mostra la finestra di dialogo e attende la scelta dell'utente (IU3.4, IU3.5, NF10). </p>
 <p>Blocca l'interazione con la finestra sottostante finché l'utente non conferma o annulla l'operazione richiesta, oppure chiude la finestra.</p>
 <dl class="section return"><dt>Returns</dt><dd><span class="tt">true</span> se l'utente conferma esplicitamente l'operazione, <span class="tt">false</span> se l'utente annulla o chiude la finestra. </dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>Il valore restituito riflette la scelta effettuata dall'utente prima della chiusura della finestra. </dd></dl>

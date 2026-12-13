@@ -58,9 +58,10 @@ var NAVTREEINDEX0 =
 "classes.html":[0,1],
 "classprenotazioneaule_1_1_main.html":[0,0,0,5],
 "classprenotazioneaule_1_1interfaccia_1_1_barra_stato.html":[0,0,0,0,0],
-"classprenotazioneaule_1_1interfaccia_1_1_barra_stato.html#a46ba019446983b47552ee1d27863da34":[0,0,0,0,0,2],
-"classprenotazioneaule_1_1interfaccia_1_1_barra_stato.html#a9e9ecef50772e713e6f899d85dba297b":[0,0,0,0,0,1],
-"classprenotazioneaule_1_1interfaccia_1_1_barra_stato.html#ac97df2945b1751cc4872cb2678b0e569":[0,0,0,0,0,0],
+"classprenotazioneaule_1_1interfaccia_1_1_barra_stato.html#a46ba019446983b47552ee1d27863da34":[0,0,0,0,0,3],
+"classprenotazioneaule_1_1interfaccia_1_1_barra_stato.html#a9e9ecef50772e713e6f899d85dba297b":[0,0,0,0,0,2],
+"classprenotazioneaule_1_1interfaccia_1_1_barra_stato.html#ac97df2945b1751cc4872cb2678b0e569":[0,0,0,0,0,1],
+"classprenotazioneaule_1_1interfaccia_1_1_barra_stato.html#ae07b299cf89c5d560ea6a24bb23e2499":[0,0,0,0,0,0],
 "classprenotazioneaule_1_1interfaccia_1_1_finestra_conferma.html":[0,0,0,0,1],
 "classprenotazioneaule_1_1interfaccia_1_1_finestra_conferma.html#a388de56abc327cc1570b7adfac2815f1":[0,0,0,0,1,1],
 "classprenotazioneaule_1_1interfaccia_1_1_finestra_conferma.html#a91465e5d41eee3bbaeb68c594b9efaea":[0,0,0,0,1,0],
@@ -75,7 +76,7 @@ var NAVTREEINDEX0 =
 "classprenotazioneaule_1_1interfaccia_1_1_schermata_aule.html#a0dc643a97af78f60c195629d9f21159c":[0,0,0,0,4,0],
 "classprenotazioneaule_1_1interfaccia_1_1_schermata_aule.html#a5e5e393c57074c3b12f4d049d01dafeb":[0,0,0,0,4,3],
 "classprenotazioneaule_1_1interfaccia_1_1_schermata_aule.html#a78a8fdcb1c3405bf7e5a52683c617d9b":[0,0,0,0,4,5],
-"classprenotazioneaule_1_1interfaccia_1_1_schermata_aule.html#abec5dc5b57b4c9a16bc5f37c49e24b48":[0,0,0,0,4,4],
+"classprenotazioneaule_1_1interfaccia_1_1_schermata_aule.html#aab0f6f1b6d769cb219d9b000abb04ed4":[0,0,0,0,4,4],
 "classprenotazioneaule_1_1interfaccia_1_1_schermata_aule.html#ad109899e7d1dbb3936a53a41c5012336":[0,0,0,0,4,2],
 "classprenotazioneaule_1_1interfaccia_1_1_schermata_aule.html#ad4dcd27645dd8d440cc1a00ea1f64848":[0,0,0,0,4,1],
 "classprenotazioneaule_1_1interfaccia_1_1_schermata_diario_settimanale.html":[0,0,0,0,5],
@@ -248,6 +249,5 @@ var NAVTREEINDEX0 =
 "classprenotazioneaule_1_1modello_1_1_conflitto.html#a8d68ac0d5c086e41bc4f8702b0d14d90":[0,0,0,2,3,3],
 "classprenotazioneaule_1_1modello_1_1_conflitto.html#ae5dd9f9567485d12ec005a9d9a51013b":[0,0,0,2,3,0],
 "classprenotazioneaule_1_1modello_1_1_conflitto.html#af4026daa5f35769772a09847d077811d":[0,0,0,2,3,2],
-"classprenotazioneaule_1_1modello_1_1_criteri_ricerca_aula.html":[0,0,0,2,5],
-"classprenotazioneaule_1_1modello_1_1_criteri_ricerca_aula.html#a34866b82ed0b1616df22f2f006b4ea2e":[0,0,0,2,5,0]
+"classprenotazioneaule_1_1modello_1_1_criteri_ricerca_aula.html":[0,0,0,2,5]
 };

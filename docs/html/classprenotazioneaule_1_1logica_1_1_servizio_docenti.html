@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.0</span>
+   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.1</span>
    </div>
    <div id="projectbrief">Sistema di Prenotazione Aule Universitarie - Gruppo 21</div>
   </td>
@@ -205,7 +205,9 @@ Public Member Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Lista dei docenti trovati. </dd></dl>
 <dl class="section pre"><dt>Precondition</dt><dd><span class="tt">criteri != null</span>. </dd></dl>
-<dl class="section post"><dt>Postcondition</dt><dd>L'archivio dei docenti resta invariato. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>L'archivio dei docenti resta invariato. </dd>
+<dd>
+La lista contiene i soli docenti attivi per cui <a class="el" href="classprenotazioneaule_1_1modello_1_1_criteri_ricerca_docente.html#aae442a69122a804ca223e5b6afba38d4" title="Verifica se il docente specificato soddisfa tutti i criteri di ricerca impostati.">CriteriRicercaDocente.soddisfattoDa</a> restituisce true; e' nuova e ordinata per cognome e nome (<a class="el" href="classprenotazioneaule_1_1modello_1_1_docente.html#a34d0bbb141d3ac2d78f34c90d4e120a8" title="Comparatore per l&#39;ordinamento alfabetico crescente dei docenti per cognome e, a parita&#39; di cognome,...">Docente.ORDINE_COGNOME_NOME</a>). </dd></dl>
 
 </div>
 </div>
@@ -234,7 +236,8 @@ Public Member Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Numero di prenotazioni future del docente. </dd></dl>
 <dl class="section pre"><dt>Precondition</dt><dd><span class="tt">docente != null</span>. </dd></dl>
-<dl class="section post"><dt>Postcondition</dt><dd>Lo stato dell'archivio resta invariato. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>Lo stato dell'archivio resta invariato.</dd></dl>
+<p>Una prenotazione e' futura se non e' ancora iniziata (<a class="el" href="classprenotazioneaule_1_1modello_1_1_prenotazione.html#a9d0ed79fad318cb5d71f49bf1c4747d8" title="Indica se la prenotazione non e&#39; ancora iniziata rispetto all&#39;istante di riferimento indicato.">Prenotazione.isFutura</a> rispetto al momento corrente); il docente e' confrontato tramite l'e-mail. </p>
 
 </div>
 </div>
@@ -256,7 +259,9 @@ Public Member Functions</h2></td></tr>
 <p>Restituisce l'elenco dei docenti attivi, ordinato per cognome e nome. </p>
 <p>Recupera da <a class="el" href="classprenotazioneaule_1_1logica_1_1_gestore_archivio.html" title="Coordina l&#39;accesso all&#39;archivio in memoria e la sua persistenza su file (UC1, UC19,...">GestoreArchivio</a> tutti i docenti attualmente attivi nel sistema e li ordina alfabeticamente per cognome e nome.</p>
 <dl class="section return"><dt>Returns</dt><dd>Lista dei docenti attivi ordinati per cognome e nome. </dd></dl>
-<dl class="section post"><dt>Postcondition</dt><dd>L'archivio dei docenti resta invariato. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>L'archivio dei docenti resta invariato. </dd>
+<dd>
+La lista restituita e' nuova: il chiamante puo' modificarla senza alterare l'archivio. L'ordine e' <a class="el" href="classprenotazioneaule_1_1modello_1_1_docente.html#a34d0bbb141d3ac2d78f34c90d4e120a8" title="Comparatore per l&#39;ordinamento alfabetico crescente dei docenti per cognome e, a parita&#39; di cognome,...">Docente.ORDINE_COGNOME_NOME</a>. </dd></dl>
 
 </div>
 </div>
@@ -292,7 +297,10 @@ Public Member Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section pre"><dt>Precondition</dt><dd><span class="tt">docente != null</span>. </dd></dl>
-<dl class="section post"><dt>Postcondition</dt><dd>Il docente non è più attivo in archivio e le sue prenotazioni future sono rimosse; le prenotazioni passate restano nello storico. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>Il docente non è più attivo in archivio e le sue prenotazioni future sono rimosse; le prenotazioni passate restano nello storico. </dd>
+<dd>
+L'eliminazione di un docente non prevede notifiche (UC9): <a class="el" href="classprenotazioneaule_1_1logica_1_1_esito_operazione.html#ad3f1705a266bc0147af8fb6d2f8be5d6" title="Restituisce l&#39;esito delle notifiche e-mail.">EsitoOperazione.getEsitoNotifica</a> restituisce null.</dd></dl>
+<p>Se nessun docente ha l'e-mail di <span class="tt">docente</span> l'operazione e' rifiutata con <a class="el" href="classprenotazioneaule_1_1logica_1_1_operazione_rifiutata_exception.html" title="Segnala che un&#39;operazione richiesta dall&#39;utente viola un vincolo applicativo e quindi non viene esegu...">OperazioneRifiutataException</a>. Rimozione del docente e delle sue prenotazioni future avvengono nella stessa <a class="el" href="interfaceprenotazioneaule_1_1logica_1_1_modifica_archivio.html" title="Operazione di modifica dell&#39;archivio, eseguita da GestoreArchivio.esegui con salvataggio automatico e...">ModificaArchivio</a>. </p>
 
 </div>
 </div>
@@ -329,7 +337,10 @@ Public Member Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section pre"><dt>Precondition</dt><dd><span class="tt">docente != null</span>. </dd></dl>
-<dl class="section post"><dt>Postcondition</dt><dd>Il docente è presente nell'archivio ed è salvato su file. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>Il docente è presente nell'archivio ed è salvato su file. </dd>
+<dd>
+Dopo il salvataggio viene generato l'evento REGISTRAZIONE_DOCENTE (docente registrato, nessuna prenotazione, aula null) e il suo esito e' riportato in <a class="el" href="classprenotazioneaule_1_1logica_1_1_esito_operazione.html#ad3f1705a266bc0147af8fb6d2f8be5d6" title="Restituisce l&#39;esito delle notifiche e-mail.">EsitoOperazione.getEsitoNotifica</a> (UC17 2e).</dd></dl>
+<p>La validazione (<a class="el" href="classprenotazioneaule_1_1modello_1_1_docente.html#aa992d9b34e6db8713fc6d5af6ac3132d" title="Verifica la validita&#39; formale dei dati anagrafici di un docente.">Docente.verificaDati</a>) precede qualsiasi modifica; il controllo di univocita' dell'e-mail (senza distinzione tra maiuscole e minuscole) e la registrazione avvengono nella stessa <a class="el" href="interfaceprenotazioneaule_1_1logica_1_1_modifica_archivio.html" title="Operazione di modifica dell&#39;archivio, eseguita da GestoreArchivio.esegui con salvataggio automatico e...">ModificaArchivio</a>. </p>
 
 </div>
 </div>
@@ -365,7 +376,10 @@ Public Member Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section pre"><dt>Precondition</dt><dd><span class="tt">docente != null</span>. </dd></dl>
-<dl class="section post"><dt>Postcondition</dt><dd>Nome e cognome del docente sono aggiornati in archivio e salvati su file; l'e-mail del docente resta invariata. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>Nome e cognome del docente sono aggiornati in archivio e salvati su file; l'e-mail del docente resta invariata. </dd>
+<dd>
+La modifica non prevede notifiche: <a class="el" href="classprenotazioneaule_1_1logica_1_1_esito_operazione.html#ad3f1705a266bc0147af8fb6d2f8be5d6" title="Restituisce l&#39;esito delle notifiche e-mail.">EsitoOperazione.getEsitoNotifica</a> restituisce null.</dd></dl>
+<p>Il docente da modificare e' individuato in archivio tramite l'e-mail di <span class="tt">docente</span> e aggiornato con <a class="el" href="classprenotazioneaule_1_1modello_1_1_docente.html#aaa3e18861ccd604e12a4b2a3f6f74f6f" title="Aggiorna i dati anagrafici modificabili del docente.">Docente.aggiornaDati</a>. I dati sono validati con <a class="el" href="classprenotazioneaule_1_1modello_1_1_docente.html#aa992d9b34e6db8713fc6d5af6ac3132d" title="Verifica la validita&#39; formale dei dati anagrafici di un docente.">Docente.verificaDati</a> prima di qualsiasi modifica (<a class="el" href="classprenotazioneaule_1_1logica_1_1_validazione_exception.html" title="Eccezione sollevata quando i dati inseriti non superano la validazione (IU3.1).">ValidazioneException</a>); se nessun docente ha quell'e-mail l'operazione e' rifiutata con <a class="el" href="classprenotazioneaule_1_1logica_1_1_operazione_rifiutata_exception.html" title="Segnala che un&#39;operazione richiesta dall&#39;utente viola un vincolo applicativo e quindi non viene esegu...">OperazioneRifiutataException</a>. </p>
 
 </div>
 </div>

@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.0</span>
+   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.1</span>
    </div>
    <div id="projectbrief">Sistema di Prenotazione Aule Universitarie - Gruppo 21</div>
   </td>
@@ -160,7 +160,9 @@ Public Member Functions</h2></td></tr>
 
 <p>Costruttore. Crea una nuova eccezione con gli errori di validazione rilevati. </p>
 <dl class="section pre"><dt>Precondition</dt><dd><span class="tt">errori != null &amp;&amp; !errori.isVuoto()</span> </dd></dl>
-<dl class="section post"><dt>Postcondition</dt><dd>L'istanza e' inizializzata e <span class="tt"><a class="el" href="#aecd001b033c30f5c86acbf24e6ee2c1a" title="Restituisce gli errori di validazione rilevati sui singoli campi.">getErrori()</a></span> restituisce gli errori forniti.</dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>L'istanza e' inizializzata e <span class="tt"><a class="el" href="#aecd001b033c30f5c86acbf24e6ee2c1a" title="Restituisce gli errori di validazione rilevati sui singoli campi.">getErrori()</a></span> restituisce gli errori forniti. </dd>
+<dd>
+<span class="tt">getMessage()</span> restituisce il messaggio generico "Dati non validi" (in italiano e privo di dettagli tecnici, NF10 e NF14); i messaggi dei singoli campi sono accessibili tramite <a class="el" href="#aecd001b033c30f5c86acbf24e6ee2c1a" title="Restituisce gli errori di validazione rilevati sui singoli campi.">getErrori</a>.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">errori</td><td>Raccolta non vuota degli errori rilevati sui singoli campi.</td></tr>

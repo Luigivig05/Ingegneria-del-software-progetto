@@ -61,5 +61,6 @@ var searchData=
   ['getstato_58',['getStato',['../classprenotazioneaule_1_1modello_1_1_diario_settimanale.html#add5717dd0b3d451e2e96591621398040',1,'prenotazioneaule::modello::DiarioSettimanale']]],
   ['gettipo_59',['getTipo',['../classprenotazioneaule_1_1logica_1_1_evento_notifiche.html#a3d5ecaa54166533f94bd53fe35a2119a',1,'prenotazioneaule.logica.EventoNotifiche.getTipo()'],['../classprenotazioneaule_1_1modello_1_1_conflitto.html#a8d68ac0d5c086e41bc4f8702b0d14d90',1,'prenotazioneaule.modello.Conflitto.getTipo()'],['../classprenotazioneaule_1_1modello_1_1_prenotazione.html#a923a8e70441b532f42a98d72fbd64926',1,'prenotazioneaule.modello.Prenotazione.getTipo()']]],
   ['gettipoattivita_60',['getTipoAttivita',['../classprenotazioneaule_1_1logica_1_1_dati_prenotazione.html#a3fe94a9b82b07ec44a1814bcf1000718',1,'prenotazioneaule::logica::DatiPrenotazione']]],
-  ['getultimosalvataggio_61',['getUltimoSalvataggio',['../classprenotazioneaule_1_1logica_1_1_gestore_archivio.html#ab0dcc623e29931287912cc57ecaa9ca2',1,'prenotazioneaule::logica::GestoreArchivio']]]
+  ['getultimosalvataggio_61',['getUltimoSalvataggio',['../classprenotazioneaule_1_1logica_1_1_gestore_archivio.html#ab0dcc623e29931287912cc57ecaa9ca2',1,'prenotazioneaule::logica::GestoreArchivio']]],
+  ['giorno_5ffestivo_5fsettimanale_62',['GIORNO_FESTIVO_SETTIMANALE',['../classprenotazioneaule_1_1modello_1_1_calendario_accademico.html#ae9594bfd6119ed06e19d79b2660d512a',1,'prenotazioneaule::modello::CalendarioAccademico']]]
 ];

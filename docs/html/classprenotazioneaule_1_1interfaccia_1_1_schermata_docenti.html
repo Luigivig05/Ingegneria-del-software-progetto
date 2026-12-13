@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.0</span>
+   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.1</span>
    </div>
    <div id="projectbrief">Sistema di Prenotazione Aule Universitarie - Gruppo 21</div>
   </td>
@@ -115,6 +115,12 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classprenotazi
 
 <p>Pannello di consultazione e gestione dell'anagrafica docenti.  
  <a href="#details">More...</a></p>
+<div class="dynheader">
+Inheritance diagram for prenotazioneaule.interfaccia.SchermataDocenti:</div>
+<div class="dyncontent">
+ <div class="center">
+  <img src="classprenotazioneaule_1_1interfaccia_1_1_schermata_docenti.png" alt=""/>
+ </div></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
@@ -133,12 +139,12 @@ Public Member Functions</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Pannello di consultazione e gestione dell'anagrafica docenti. </p>
-<p>Non contiene regole applicative: delega ogni operazione a <a class="el" href="classprenotazioneaule_1_1logica_1_1_servizio_docenti.html" title="Realizza i casi d&#39;uso relativi all&#39;anagrafica dei docenti (UC7-UC11, FI2.1a-FI2.5c).">ServizioDocenti</a>, richiede conferma all'utente per l'eliminazione tramite <a class="el" href="classprenotazioneaule_1_1interfaccia_1_1_finestra_conferma.html" title="Finestra modale che chiede conferma all&#39;utente prima di un&#39;operazione irreversibile,...">FinestraConferma</a>, mostra i messaggi tramite <a class="el" href="classprenotazioneaule_1_1interfaccia_1_1_gestore_messaggi.html" title="Mostra all&#39;utente messaggi di errore, informativi e di successo (IU3.1-IU3.9).">GestoreMessaggi</a> e aggiorna <a class="el" href="classprenotazioneaule_1_1interfaccia_1_1_barra_stato.html" title="Componente grafico permanente che mostra l&#39;esito dell&#39;ultimo salvataggio (FI6.1d, IU1....">BarraStato</a>. In fase di modifica il campo e-mail è mantenuto in sola lettura.</p>
+<p>Non contiene regole applicative: delega ogni operazione a <a class="el" href="classprenotazioneaule_1_1logica_1_1_servizio_docenti.html" title="Realizza i casi d&#39;uso relativi all&#39;anagrafica dei docenti (UC7-UC11, FI2.1a-FI2.5c).">ServizioDocenti</a>, richiede conferma all'utente per l'eliminazione tramite <a class="el" href="classprenotazioneaule_1_1interfaccia_1_1_finestra_conferma.html" title="Finestra modale che chiede conferma all&#39;utente prima di un&#39;operazione irreversibile (IU3....">FinestraConferma</a>, mostra i messaggi tramite <a class="el" href="classprenotazioneaule_1_1interfaccia_1_1_gestore_messaggi.html" title="Mostra all&#39;utente messaggi di errore, informativi e di successo (IU3.1-IU3.9).">GestoreMessaggi</a> e aggiorna <a class="el" href="classprenotazioneaule_1_1interfaccia_1_1_barra_stato.html" title="Componente grafico permanente che mostra l&#39;esito dell&#39;ultimo salvataggio (FI6.1d, IU1....">BarraStato</a>. In fase di modifica il campo e-mail è mantenuto in sola lettura.</p>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="classprenotazioneaule_1_1logica_1_1_servizio_docenti.html" title="Realizza i casi d&#39;uso relativi all&#39;anagrafica dei docenti (UC7-UC11, FI2.1a-FI2.5c).">ServizioDocenti</a> </dd>
 <dd>
 <a class="el" href="classprenotazioneaule_1_1interfaccia_1_1_barra_stato.html" title="Componente grafico permanente che mostra l&#39;esito dell&#39;ultimo salvataggio (FI6.1d, IU1....">BarraStato</a> </dd>
 <dd>
-<a class="el" href="classprenotazioneaule_1_1interfaccia_1_1_finestra_conferma.html" title="Finestra modale che chiede conferma all&#39;utente prima di un&#39;operazione irreversibile,...">FinestraConferma</a> </dd>
+<a class="el" href="classprenotazioneaule_1_1interfaccia_1_1_finestra_conferma.html" title="Finestra modale che chiede conferma all&#39;utente prima di un&#39;operazione irreversibile (IU3....">FinestraConferma</a> </dd>
 <dd>
 <a class="el" href="classprenotazioneaule_1_1interfaccia_1_1_gestore_messaggi.html" title="Mostra all&#39;utente messaggi di errore, informativi e di successo (IU3.1-IU3.9).">GestoreMessaggi</a> </dd></dl>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
@@ -221,7 +227,7 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Elimina un docente dopo aver ottenuto conferma dall'utente. </p>
-<p>Chiede conferma tramite <a class="el" href="classprenotazioneaule_1_1interfaccia_1_1_finestra_conferma.html" title="Finestra modale che chiede conferma all&#39;utente prima di un&#39;operazione irreversibile,...">FinestraConferma</a> prima di procedere; se l'utente conferma, delega l'eliminazione a <a class="el" href="classprenotazioneaule_1_1logica_1_1_servizio_docenti.html" title="Realizza i casi d&#39;uso relativi all&#39;anagrafica dei docenti (UC7-UC11, FI2.1a-FI2.5c).">ServizioDocenti</a> e aggiorna la vista e la barra di stato.</p>
+<p>Chiede conferma tramite <a class="el" href="classprenotazioneaule_1_1interfaccia_1_1_finestra_conferma.html" title="Finestra modale che chiede conferma all&#39;utente prima di un&#39;operazione irreversibile (IU3....">FinestraConferma</a> prima di procedere; se l'utente conferma, delega l'eliminazione a <a class="el" href="classprenotazioneaule_1_1logica_1_1_servizio_docenti.html" title="Realizza i casi d&#39;uso relativi all&#39;anagrafica dei docenti (UC7-UC11, FI2.1a-FI2.5c).">ServizioDocenti</a> e aggiorna la vista e la barra di stato.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">docente</td><td><a class="el" href="classprenotazioneaule_1_1modello_1_1_docente.html" title="Un docente titolare di attivita&#39; didattiche (ED2.1).">Docente</a> da eliminare dall'anagrafica. </td></tr>

@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.0</span>
+   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.1</span>
    </div>
    <div id="projectbrief">Sistema di Prenotazione Aule Universitarie - Gruppo 21</div>
   </td>
@@ -132,7 +132,7 @@ Public Member Functions</h2></td></tr>
 <dd>
 <a class="el" href="classprenotazioneaule_1_1modello_1_1_prenotazione.html" title="Una singola occupazione di un&#39;aula da parte di un docente (ED3.1, FI3.2a).">Prenotazione</a> </dd>
 <dd>
-FasciaOraria#siSovrapponeA(FasciaOraria) </dd></dl>
+<a class="el" href="classprenotazioneaule_1_1modello_1_1_fascia_oraria.html#adaa74b77e1da8d8748dd09c0bb4c85f9" title="Verifica se questa fascia oraria si sovrappone temporalmente a un&#39;altra fascia.">FasciaOraria.siSovrapponeA(FasciaOraria)</a> </dd></dl>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="abc543c906c39588c88c8249d1c83ad97" name="abc543c906c39588c88c8249d1c83ad97"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#abc543c906c39588c88c8249d1c83ad97">&#9670;&#160;</a></span>trovaConflitti()</h2>
@@ -162,8 +162,13 @@ FasciaOraria#siSovrapponeA(FasciaOraria) </dd></dl>
 <p>Verifica se la fascia oraria indicata in <span class="tt">dati</span> si sovrappone ad altre prenotazioni dell'archivio riguardanti la stessa aula oppure lo stesso docente responsabile, ignorando le eventuali prenotazioni contenute in <span class="tt">escluse</span>. Le prenotazioni contigue (fine di una coincidente con l'inizio dell'altra) non generano conflitto.</p>
 <dl class="section pre"><dt>Precondition</dt><dd><span class="tt">dati != null</span> </dd>
 <dd>
-<span class="tt">archivio != null</span> </dd></dl>
-<dl class="section post"><dt>Postcondition</dt><dd>Restituisce una lista non nulla dei conflitti rilevati, senza alterare lo stato dell'archivio.</dd></dl>
+<span class="tt">archivio != null</span> </dd>
+<dd>
+<span class="tt">dati.verifica()</span> non ha rilevato errori su aula, docente e fascia oraria (in particolare aula, docente e fascia non sono null). </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>Restituisce una lista non nulla dei conflitti rilevati, senza alterare lo stato dell'archivio. </dd>
+<dd>
+Per ogni prenotazione non esclusa la cui fascia si sovrappone a quella di <span class="tt">dati</span>, la lista contiene un <a class="el" href="classprenotazioneaule_1_1modello_1_1_conflitto.html" title="Sovrapposizione rilevata in una data rispetto a una prenotazione esistente.">Conflitto</a> di tipo AULA_OCCUPATA se l'aula coincide e uno di tipo DOCENTE_IMPEGNATO se il docente coincide (entrambi, se coincidono tutti e due); ogni conflitto riporta la data della fascia di <span class="tt">dati</span> e la prenotazione esistente. I conflitti seguono l'ordine delle prenotazioni in <a class="el" href="classprenotazioneaule_1_1modello_1_1_archivio.html#a8257852cf1c150812525f3788fb503f0" title="Restituisce tutte le prenotazioni registrate in archivio.">Archivio.getPrenotazioni</a>.</dd></dl>
+<p><a class="el" href="classprenotazioneaule_1_1modello_1_1_aula.html" title="Un&#39;aula universitaria del dipartimento (ED1.1).">Aula</a>, docente e prenotazioni escluse sono confrontati tramite i rispettivi identificativi (codice dell'aula, e-mail del docente, codice della prenotazione), cosi' il confronto resta corretto anche se gli oggetti provengono da una copia dell'archivio (<a class="el" href="classprenotazioneaule_1_1modello_1_1_archivio.html#a3fd486f97e4bd1204eca1a968aa0dbca" title="Crea una copia indipendente dell&#39;archivio, utilizzata per il ripristino (rollback) in caso di errore ...">Archivio.copia</a>).</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">dati</td><td>Dati della prenotazione da verificare (aula, docente, data e fascia oraria). </td></tr>
@@ -181,7 +186,7 @@ FasciaOraria#siSovrapponeA(FasciaOraria) </dd></dl>
 <dd>
 <a class="el" href="classprenotazioneaule_1_1modello_1_1_prenotazione.html" title="Una singola occupazione di un&#39;aula da parte di un docente (ED3.1, FI3.2a).">Prenotazione</a> </dd>
 <dd>
-FasciaOraria#siSovrapponeA(FasciaOraria) </dd></dl>
+<a class="el" href="classprenotazioneaule_1_1modello_1_1_fascia_oraria.html#adaa74b77e1da8d8748dd09c0bb4c85f9" title="Verifica se questa fascia oraria si sovrappone temporalmente a un&#39;altra fascia.">FasciaOraria.siSovrapponeA(FasciaOraria)</a> </dd></dl>
 
 </div>
 </div>

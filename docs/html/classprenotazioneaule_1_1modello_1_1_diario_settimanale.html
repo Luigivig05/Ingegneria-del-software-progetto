@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.0</span>
+   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.1</span>
    </div>
    <div id="projectbrief">Sistema di Prenotazione Aule Universitarie - Gruppo 21</div>
   </td>
@@ -113,7 +113,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classprenotazi
 </div><!--header-->
 <div class="contents">
 
-<p>Griglia settimanale delle occupazioni di un'aula e degli impegni di un docente (FI3.1a-FI3.1e, IU1.5).  
+<p>Griglia settimanale delle occupazioni di un'aula e degli impegni di un docente (FI3.1d, FI3.1e, IU2.2a, IU2.2b).  
  <a href="#details">More...</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
@@ -130,16 +130,18 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a525c9b86e7f356d045d0c0b8a67def07"><td class="mdescLeft">&#160;</td><td class="mdescRight">Imposta lo stato degli slot compresi nell'intervallo orario specificato come occupati dalla prenotazione.  <br /></td></tr>
 <tr class="memitem:ada88483e7f774fa65cdeadcf1d808322" id="r_ada88483e7f774fa65cdeadcf1d808322"><td class="memItemLeft">List&lt; LocalTime &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ada88483e7f774fa65cdeadcf1d808322">getOreFineSelezionabili</a> (LocalDate data, LocalTime oraInizio)</td></tr>
 <tr class="memdesc:ada88483e7f774fa65cdeadcf1d808322"><td class="mdescLeft">&#160;</td><td class="mdescRight">Restituisce le ore di fine selezionabili a partire dallo slot libero indicato.  <br /></td></tr>
+<tr class="memitem:ae5c93d3a66909ba1e0440f9634ede1bc" id="r_ae5c93d3a66909ba1e0440f9634ede1bc"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ae5c93d3a66909ba1e0440f9634ede1bc">impostaNonPrenotabile</a> (LocalDate data, LocalTime oraInizio)</td></tr>
+<tr class="memdesc:ae5c93d3a66909ba1e0440f9634ede1bc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Segna come non prenotabile uno slot libero (giorno non didattico o orario gia' trascorso).  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Griglia settimanale delle occupazioni di un'aula e degli impegni di un docente (FI3.1a-FI3.1e, IU1.5). </p>
+<div class="textblock"><p>Griglia settimanale delle occupazioni di un'aula e degli impegni di un docente (FI3.1d, FI3.1e, IU2.2a, IU2.2b). </p>
 <p>Rappresenta la vista settimanale (nella fascia oraria 08:00-18:00) relativa alla settimana che contiene la data di riferimento, distinguendo per ciascuno slot tra disponibilita' libera, occupazione dell'aula, impegno del docente o giorno non prenotabile.</p>
-<dl class="section invariant"><dt>Invariant</dt><dd>aula != null &amp;&amp; docente != null &amp;&amp; dataRiferimento != null; ogni slot della griglia possiede uno stato coerente definito da <a class="el" href="enumprenotazioneaule_1_1modello_1_1_stato_slot.html" title="Stato di uno slot orario nel Diario Settimanale (FI4.2a-FI4.2d, IU4.3).">StatoSlot</a>.</dd></dl>
+<dl class="section invariant"><dt>Invariant</dt><dd>aula != null &amp;&amp; dataRiferimento != null; ogni slot della griglia possiede uno stato coerente definito da <a class="el" href="enumprenotazioneaule_1_1modello_1_1_stato_slot.html" title="Stato di uno slot orario nel Diario Settimanale (IU2.2a, IU4.3, FI3.1e, FI3.2c, FI3....">StatoSlot</a>.</dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="classprenotazioneaule_1_1modello_1_1_aula.html" title="Un&#39;aula universitaria del dipartimento (ED1.1).">Aula</a> </dd>
 <dd>
 <a class="el" href="classprenotazioneaule_1_1modello_1_1_docente.html" title="Un docente titolare di attivita&#39; didattiche (ED2.1).">Docente</a> </dd>
 <dd>
-<a class="el" href="enumprenotazioneaule_1_1modello_1_1_stato_slot.html" title="Stato di uno slot orario nel Diario Settimanale (FI4.2a-FI4.2d, IU4.3).">StatoSlot</a> </dd>
+<a class="el" href="enumprenotazioneaule_1_1modello_1_1_stato_slot.html" title="Stato di uno slot orario nel Diario Settimanale (IU2.2a, IU4.3, FI3.1e, FI3.2c, FI3....">StatoSlot</a> </dd>
 <dd>
 <a class="el" href="enumprenotazioneaule_1_1modello_1_1_tipo_conflitto.html" title="Causa di un conflitto rilevato su una fascia oraria durante la validazione di una prenotazione (FI3....">TipoConflitto</a> </dd>
 <dd>
@@ -171,17 +173,17 @@ Public Member Functions</h2></td></tr>
 
 <p>Costruisce una nuova griglia settimanale per l'aula, il docente e la settimana indicati. </p>
 <p>Inizializza la struttura della settimana contenente la data di riferimento prima dell'applicazione delle prenotazioni e dei giorni non didattici.</p>
-<dl class="section pre"><dt>Precondition</dt><dd>aula != null &amp;&amp; docente != null &amp;&amp; dataRiferimento != null</dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>aula != null &amp;&amp; dataRiferimento != null</dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>Tutti gli slot della settimana sono inizializzati nello stato <a class="el" href="enumprenotazioneaule_1_1modello_1_1_stato_slot.html#a0116bb8c124374e3563a9cfa0eb452d8" title="Lo slot e&#39; disponibile e prenotabile (sia l&#39;aula sia l&#39;eventuale docente selezionato sono liberi in u...">StatoSlot.LIBERO</a> e l'oggetto soddisfa l'invariante della classe.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">aula</td><td>L'aula di cui rappresentare le occupazioni nella griglia settimanale. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">docente</td><td>Il docente di cui evidenziare eventuali impegni concomitanti in altre aule. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">docente</td><td>Il docente di cui evidenziare eventuali impegni concomitanti in altre aule, oppure null in sola consultazione. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">dataRiferimento</td><td>Una data qualsiasi appartenente alla settimana da visualizzare.</td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="enumprenotazioneaule_1_1modello_1_1_stato_slot.html" title="Stato di uno slot orario nel Diario Settimanale (FI4.2a-FI4.2d, IU4.3).">StatoSlot</a> </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="enumprenotazioneaule_1_1modello_1_1_stato_slot.html" title="Stato di uno slot orario nel Diario Settimanale (IU2.2a, IU4.3, FI3.1e, FI3.2c, FI3....">StatoSlot</a> </dd></dl>
 
 </div>
 </div>
@@ -207,7 +209,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Restituisce la causa del conflitto o dell'occupazione dello slot specificato. </p>
 <p>Indica se l'indisponibilita' dello slot e' dovuta a una prenotazione esistente sull'aula selezionata oppure a un impegno concomitante del docente in un'altra aula.</p>
-<dl class="section pre"><dt>Precondition</dt><dd>data != null &amp;&amp; oraInizio != null &amp;&amp; getStato(data, oraInizio) != <a class="el" href="enumprenotazioneaule_1_1modello_1_1_stato_slot.html#a0116bb8c124374e3563a9cfa0eb452d8" title="Lo slot e&#39; disponibile e prenotabile (sia l&#39;aula sia l&#39;eventuale docente selezionato sono liberi in u...">StatoSlot.LIBERO</a> &amp;&amp; getStato(data, oraInizio) != <a class="el" href="enumprenotazioneaule_1_1modello_1_1_stato_slot.html#aeb06d9d163f1a86cc1974bde59e826b1" title="Lo slot non e&#39; prenotabile perche&#39; ricade in un giorno non didattico (domenica o chiusura accademica)...">StatoSlot.NON_PRENOTABILE</a></dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>data != null &amp;&amp; oraInizio != null &amp;&amp; getStato(data, oraInizio) != <a class="el" href="enumprenotazioneaule_1_1modello_1_1_stato_slot.html#a0116bb8c124374e3563a9cfa0eb452d8" title="Lo slot e&#39; disponibile e prenotabile (sia l&#39;aula sia l&#39;eventuale docente selezionato sono liberi in u...">StatoSlot.LIBERO</a> &amp;&amp; getStato(data, oraInizio) != <a class="el" href="enumprenotazioneaule_1_1modello_1_1_stato_slot.html#aeb06d9d163f1a86cc1974bde59e826b1" title="Lo slot non e&#39; prenotabile perche&#39; ricade in un giorno non didattico (domenica o chiusura accademica)...">StatoSlot.NON_PRENOTABILE</a> &amp;&amp; lo slot appartiene alla settimana di riferimento e alla fascia 08:00-18:00</dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>Lo stato del diario settimanale rimane invariato.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -244,7 +246,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Restituisce le ore di fine selezionabili a partire dallo slot libero indicato. </p>
 <p>Determina gli orari di fine validi successivi a oraInizio fino all'orario di chiusura (<a class="el" href="classprenotazioneaule_1_1modello_1_1_fascia_oraria.html#a6bbb87579d09080ac1a16cc1fea5ed88" title="Ora massima di chiusura delle aule prenotabili (18:00).">FasciaOraria.ORA_CHIUSURA</a>) interrompendo la selezione prima di eventuali slot successivi gia' occupati dall'aula (FI3.1e, FI3.4a).</p>
-<dl class="section pre"><dt>Precondition</dt><dd>data != null &amp;&amp; oraInizio != null &amp;&amp; getStato(data, oraInizio) == <a class="el" href="enumprenotazioneaule_1_1modello_1_1_stato_slot.html#a0116bb8c124374e3563a9cfa0eb452d8" title="Lo slot e&#39; disponibile e prenotabile (sia l&#39;aula sia l&#39;eventuale docente selezionato sono liberi in u...">StatoSlot.LIBERO</a></dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>data != null &amp;&amp; oraInizio != null &amp;&amp; getStato(data, oraInizio) == <a class="el" href="enumprenotazioneaule_1_1modello_1_1_stato_slot.html#a0116bb8c124374e3563a9cfa0eb452d8" title="Lo slot e&#39; disponibile e prenotabile (sia l&#39;aula sia l&#39;eventuale docente selezionato sono liberi in u...">StatoSlot.LIBERO</a> &amp;&amp; lo slot appartiene alla settimana di riferimento e alla fascia 08:00-18:00</dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>Lo stato del diario settimanale rimane invariato.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -256,7 +258,7 @@ Public Member Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>Lista ordinata delle ore di fine selezionabili che non generano sovrapposizioni per l'aula.</dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="#add5717dd0b3d451e2e96591621398040" title="Restituisce lo stato di disponibilita&#39; dello slot identificato da data e ora di inizio.">getStato</a> </dd>
 <dd>
-<a class="el" href="enumprenotazioneaule_1_1modello_1_1_stato_slot.html" title="Stato di uno slot orario nel Diario Settimanale (FI4.2a-FI4.2d, IU4.3).">StatoSlot</a> </dd>
+<a class="el" href="enumprenotazioneaule_1_1modello_1_1_stato_slot.html" title="Stato di uno slot orario nel Diario Settimanale (IU2.2a, IU4.3, FI3.1e, FI3.2c, FI3....">StatoSlot</a> </dd>
 <dd>
 <a class="el" href="classprenotazioneaule_1_1modello_1_1_fascia_oraria.html#a6bbb87579d09080ac1a16cc1fea5ed88" title="Ora massima di chiusura delle aule prenotabili (18:00).">FasciaOraria.ORA_CHIUSURA</a> </dd></dl>
 
@@ -283,7 +285,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Restituisce la prenotazione associata allo slot specificato. </p>
 <p>Consente di recuperare i dettagli della prenotazione che occupa lo slot nella settimana di riferimento (sia in caso di aula occupata sia in caso di docente impegnato altrove, FI3.4b).</p>
-<dl class="section pre"><dt>Precondition</dt><dd>data != null &amp;&amp; oraInizio != null</dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>data != null &amp;&amp; oraInizio != null &amp;&amp; lo slot appartiene alla settimana di riferimento e alla fascia 08:00-18:00</dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>Lo stato del diario settimanale rimane invariato.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -320,7 +322,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Restituisce lo stato di disponibilita' dello slot identificato da data e ora di inizio. </p>
 <p>Consente di determinare se lo slot nella settimana di riferimento e' libero, occupato dall'aula, impegnato dal docente oppure non prenotabile (ad esempio per giorno festivo o non didattico).</p>
-<dl class="section pre"><dt>Precondition</dt><dd>data != null &amp;&amp; oraInizio != null</dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>data != null &amp;&amp; oraInizio != null &amp;&amp; lo slot appartiene alla settimana di riferimento e alla fascia 08:00-18:00</dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>Lo stato del diario settimanale rimane invariato.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -329,8 +331,41 @@ Public Member Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Lo stato dello slot come valore dell'enumerazione <a class="el" href="enumprenotazioneaule_1_1modello_1_1_stato_slot.html" title="Stato di uno slot orario nel Diario Settimanale (FI4.2a-FI4.2d, IU4.3).">StatoSlot</a>.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="enumprenotazioneaule_1_1modello_1_1_stato_slot.html" title="Stato di uno slot orario nel Diario Settimanale (FI4.2a-FI4.2d, IU4.3).">StatoSlot</a> </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Lo stato dello slot come valore dell'enumerazione <a class="el" href="enumprenotazioneaule_1_1modello_1_1_stato_slot.html" title="Stato di uno slot orario nel Diario Settimanale (IU2.2a, IU4.3, FI3.1e, FI3.2c, FI3....">StatoSlot</a>.</dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="enumprenotazioneaule_1_1modello_1_1_stato_slot.html" title="Stato di uno slot orario nel Diario Settimanale (IU2.2a, IU4.3, FI3.1e, FI3.2c, FI3....">StatoSlot</a> </dd></dl>
+
+</div>
+</div>
+<a id="ae5c93d3a66909ba1e0440f9634ede1bc" name="ae5c93d3a66909ba1e0440f9634ede1bc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae5c93d3a66909ba1e0440f9634ede1bc">&#9670;&#160;</a></span>impostaNonPrenotabile()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void prenotazioneaule.modello.DiarioSettimanale.impostaNonPrenotabile </td>
+          <td>(</td>
+          <td class="paramtype">LocalDate</td>          <td class="paramname"><span class="paramname"><em>data</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">LocalTime</td>          <td class="paramname"><span class="paramname"><em>oraInizio</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Segna come non prenotabile uno slot libero (giorno non didattico o orario gia' trascorso). </p>
+<dl class="section pre"><dt>Precondition</dt><dd>data != null &amp;&amp; oraInizio != null &amp;&amp; getStato(data, oraInizio) == <a class="el" href="enumprenotazioneaule_1_1modello_1_1_stato_slot.html#a0116bb8c124374e3563a9cfa0eb452d8" title="Lo slot e&#39; disponibile e prenotabile (sia l&#39;aula sia l&#39;eventuale docente selezionato sono liberi in u...">StatoSlot.LIBERO</a> &amp;&amp; lo slot appartiene alla settimana di riferimento e alla fascia 08:00-18:00</dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>getStato(data, oraInizio) restituisce <a class="el" href="enumprenotazioneaule_1_1modello_1_1_stato_slot.html#aeb06d9d163f1a86cc1974bde59e826b1" title="Lo slot non e&#39; prenotabile perche&#39; ricade in un giorno non didattico (domenica o chiusura accademica)...">StatoSlot.NON_PRENOTABILE</a> e getPrenotazione(data, oraInizio) e' vuoto.</dd></dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">data</td><td>Giorno dello slot, all'interno della settimana di riferimento. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">oraInizio</td><td>Ora di inizio dello slot.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="enumprenotazioneaule_1_1modello_1_1_stato_slot.html#aeb06d9d163f1a86cc1974bde59e826b1" title="Lo slot non e&#39; prenotabile perche&#39; ricade in un giorno non didattico (domenica o chiusura accademica)...">StatoSlot.NON_PRENOTABILE</a> </dd></dl>
 
 </div>
 </div>
@@ -364,8 +399,8 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Imposta lo stato degli slot compresi nell'intervallo orario specificato come occupati dalla prenotazione. </p>
-<p>Aggiorna gli slot orari tra oraInizio (inclusa) e oraFine (esclusa) nel giorno indicato, registrando la prenotazione e distinguendo tra occupazione dell'aula e impegno concomitante del docente.</p>
-<dl class="section pre"><dt>Precondition</dt><dd>data != null &amp;&amp; oraInizio != null &amp;&amp; oraFine != null &amp;&amp; FasciaOraria.isOrarioValido(oraInizio, oraFine) &amp;&amp; prenotazione != null</dd></dl>
+<p>Aggiorna gli slot orari tra oraInizio (inclusa) e oraFine (esclusa) nel giorno indicato, registrando la prenotazione e distinguendo tra occupazione dell'aula e impegno concomitante del docente. Le prenotazioni che non riguardano ne' l'aula ne' il docente del diario vengono ignorate.</p>
+<dl class="section pre"><dt>Precondition</dt><dd>data != null &amp;&amp; oraInizio != null &amp;&amp; oraFine != null &amp;&amp; FasciaOraria.isOrarioValido(oraInizio, oraFine) &amp;&amp; prenotazione != null &amp;&amp; lo slot appartiene alla settimana di riferimento e alla fascia 08:00-18:00</dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>Gli slot dell'intervallo [oraInizio, oraFine) nel giorno data risultano associati a prenotazione nello stato <a class="el" href="enumprenotazioneaule_1_1modello_1_1_stato_slot.html#aa8d63845cbd99ae970c86834f9df778d" title="L&#39;aula risulta gia&#39; occupata da un&#39;altra prenotazione nello slot orario considerato.">StatoSlot.AULA_OCCUPATA</a> oppure <a class="el" href="enumprenotazioneaule_1_1modello_1_1_stato_slot.html#ad47b55e3cdb31f10ecb7a9914fd7fb2e" title="Il docente selezionato risulta gia&#39; impegnato in un&#39;altra prenotazione nello stesso slot orario (ment...">StatoSlot.DOCENTE_IMPEGNATO</a>.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -378,7 +413,7 @@ Public Member Functions</h2></td></tr>
 </dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="classprenotazioneaule_1_1modello_1_1_prenotazione.html" title="Una singola occupazione di un&#39;aula da parte di un docente (ED3.1, FI3.2a).">Prenotazione</a> </dd>
 <dd>
-<a class="el" href="enumprenotazioneaule_1_1modello_1_1_stato_slot.html" title="Stato di uno slot orario nel Diario Settimanale (FI4.2a-FI4.2d, IU4.3).">StatoSlot</a> </dd>
+<a class="el" href="enumprenotazioneaule_1_1modello_1_1_stato_slot.html" title="Stato di uno slot orario nel Diario Settimanale (IU2.2a, IU4.3, FI3.1e, FI3.2c, FI3....">StatoSlot</a> </dd>
 <dd>
 <a class="el" href="classprenotazioneaule_1_1modello_1_1_fascia_oraria.html#aace50634393786ef0d41bb2456bbd5a7" title="Verifica se l&#39;intervallo orario definito da oraInizio e oraFine e&#39; valido e ammesso.">FasciaOraria.isOrarioValido</a> </dd></dl>
 

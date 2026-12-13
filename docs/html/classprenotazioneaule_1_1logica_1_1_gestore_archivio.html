@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.0</span>
+   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.1</span>
    </div>
    <div id="projectbrief">Sistema di Prenotazione Aule Universitarie - Gruppo 21</div>
   </td>
@@ -129,8 +129,8 @@ Public Member Functions</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Coordina l'accesso all'archivio in memoria e la sua persistenza su file (UC1, UC19, FI6.1b, FI6.1d, FI6.3a). </p>
-<p>Ogni modifica alle aule, ai docenti e alle prenotazioni deve avvenire tramite #esegui, che la applica, salva l'archivio su file e, in caso di errore, ripristina lo stato precedente: in questo modo l'archivio in memoria e quello su file restano allineati (FI6.1b, NF3) e una modifica non salvata non resta in memoria (FI6.3a). L'archivio restituito da <a class="el" href="#ad98a8ac7b5de041a91fc300c7236e442" title="Restituisce l&#39;archivio in memoria.">getArchivio</a> va usato per le consultazioni e, durante la pianificazione di una serie, per la sola generazione dei codici (vedi <a class="el" href="#ad98a8ac7b5de041a91fc300c7236e442" title="Restituisce l&#39;archivio in memoria.">getArchivio</a>).</p>
-<p>Il servizio che ha richiesto la modifica registra le notifiche e-mail solo dopo che #esegui e' terminato con successo (UC17, precondizioni).</p>
+<p>Ogni modifica alle aule, ai docenti e alle prenotazioni deve avvenire tramite GestoreArchivio#esegui, che la applica, salva l'archivio su file e, in caso di errore, ripristina lo stato precedente: in questo modo l'archivio in memoria e quello su file restano allineati (FI6.1b, NF3) e una modifica non salvata non resta in memoria (FI6.3a). L'archivio restituito da <a class="el" href="#ad98a8ac7b5de041a91fc300c7236e442" title="Restituisce l&#39;archivio in memoria.">getArchivio</a> va usato per le consultazioni e, durante la pianificazione di una serie, per la sola generazione dei codici (vedi <a class="el" href="#ad98a8ac7b5de041a91fc300c7236e442" title="Restituisce l&#39;archivio in memoria.">getArchivio</a>).</p>
+<p>Il servizio che ha richiesto la modifica registra le notifiche e-mail solo dopo che GestoreArchivio#esegui e' terminato con successo (UC17, precondizioni).</p>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="interfaceprenotazioneaule_1_1logica_1_1_modifica_archivio.html" title="Operazione di modifica dell&#39;archivio, eseguita da GestoreArchivio.esegui con salvataggio automatico e...">ModificaArchivio</a> </dd>
 <dd>
 <a class="el" href="classprenotazioneaule_1_1persistenza_1_1_gestore_persistenza.html" title="Gestore della persistenza dell&#39;archivio su file binario locale (FI6.1a, FI6.1b, FI6....">GestorePersistenza</a> </dd></dl>
@@ -205,7 +205,7 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Restituisce l'archivio in memoria. </p>
-<p>L'archivio restituito non deve essere modificato direttamente: ogni modifica alle aule, ai docenti e alle prenotazioni va eseguita tramite #esegui, altrimenti non viene salvata su file. Fa eccezione la generazione dei codici durante la pianificazione di una serie (vedi <a class="el" href="classprenotazioneaule_1_1logica_1_1_pianificatore_serie.html#a04fce164d9ce5efc6dd389b9fd055b2c" title="Genera le occorrenze di una serie ricorrente e ne valuta l&#39;ammissibilita&#39;.">PianificatoreSerie.generaOccorrenze</a>), che fa solo avanzare i contatori. Dopo un ripristino l'archivio in memoria puo' essere un oggetto diverso, quindi il chiamante non deve conservarne il riferimento tra un'operazione e l'altra.</p>
+<p>L'archivio restituito non deve essere modificato direttamente: ogni modifica alle aule, ai docenti e alle prenotazioni va eseguita tramite GestoreArchivio#esegui, altrimenti non viene salvata su file. Fa eccezione la generazione dei codici durante la pianificazione di una serie (vedi <a class="el" href="classprenotazioneaule_1_1logica_1_1_pianificatore_serie.html#a04fce164d9ce5efc6dd389b9fd055b2c" title="Genera le occorrenze di una serie ricorrente e ne valuta l&#39;ammissibilita&#39;.">PianificatoreSerie.generaOccorrenze</a>), che fa solo avanzare i contatori. Dopo un ripristino l'archivio in memoria puo' essere un oggetto diverso, quindi il chiamante non deve conservarne il riferimento tra un'operazione e l'altra.</p>
 <dl class="section pre"><dt>Precondition</dt><dd>L'archivio e' stato caricato (vedi <a class="el" href="#adfaedb4b1ab7e2ad0901b6dad73e16cb" title="Carica l&#39;archivio dal file all&#39;avvio dell&#39;applicazione (UC1, FI6.2a, IS1.1).">caricaArchivio</a>).</dd></dl>
 <dl class="section return"><dt>Returns</dt><dd>L'archivio corrente; mai null. </dd></dl>
 

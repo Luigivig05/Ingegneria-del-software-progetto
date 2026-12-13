@@ -31,7 +31,7 @@ var annotated_dup =
         [ "ServizioDisponibilita", "classprenotazioneaule_1_1logica_1_1_servizio_disponibilita.html", "classprenotazioneaule_1_1logica_1_1_servizio_disponibilita" ],
         [ "ServizioDocenti", "classprenotazioneaule_1_1logica_1_1_servizio_docenti.html", "classprenotazioneaule_1_1logica_1_1_servizio_docenti" ],
         [ "ServizioPrenotazioni", "classprenotazioneaule_1_1logica_1_1_servizio_prenotazioni.html", "classprenotazioneaule_1_1logica_1_1_servizio_prenotazioni" ],
-        [ "TipoEventoNotifica", "enumprenotazioneaule_1_1logica_1_1_tipo_evento_notifica.html", null ],
+        [ "TipoEventoNotifica", "enumprenotazioneaule_1_1logica_1_1_tipo_evento_notifica.html", "enumprenotazioneaule_1_1logica_1_1_tipo_evento_notifica" ],
         [ "ValidazioneException", "classprenotazioneaule_1_1logica_1_1_validazione_exception.html", "classprenotazioneaule_1_1logica_1_1_validazione_exception" ],
         [ "VerificatoreConflitti", "classprenotazioneaule_1_1logica_1_1_verificatore_conflitti.html", "classprenotazioneaule_1_1logica_1_1_verificatore_conflitti" ]
       ] ],

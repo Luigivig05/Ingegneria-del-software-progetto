@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.0</span>
+   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.1</span>
    </div>
    <div id="projectbrief">Sistema di Prenotazione Aule Universitarie - Gruppo 21</div>
   </td>
@@ -177,7 +177,9 @@ Se <a class="el" href="#a6c35958a0a781fcd5871aca0591e120c" title="Indica se la s
 <span class="tt">0 &lt;= percentualeConflitti &lt;= 100</span>. </dd>
 <dd>
 Se <span class="tt">valido</span> e' true, <span class="tt">occorrenzeValide</span> non e' vuota. </dd></dl>
-<dl class="section post"><dt>Postcondition</dt><dd>I getter restituiscono i valori ricevuti; il piano non puo' piu' essere modificato.</dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>I getter restituiscono i valori ricevuti; il piano non puo' piu' essere modificato. </dd>
+<dd>
+Le liste restituite da <a class="el" href="#aa1c6a322915dbbbde1b8a888a204d18c" title="Restituisce le occorrenze da registrare.">getOccorrenzeValide</a> e <a class="el" href="#aa5a58f0d92796b7bb2e0e00e6d46ceac" title="Restituisce i conflitti delle occorrenze escluse.">getConflitti</a> contengono gli stessi elementi, nello stesso ordine, delle liste ricevute, ma sono copie in sola lettura: le modifiche successive alle liste ricevute non alterano il piano e un tentativo di modificare le liste restituite solleva UnsupportedOperationException.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">occorrenzeValide</td><td>Occorrenze generate prive di conflitti, in ordine cronologico, ciascuna con il proprio codice e la serie di appartenenza. </td></tr>

@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.0</span>
+   <div id="projectname">Prenotazione Aule DIEM<span id="projectnumber">&#160;1.1</span>
    </div>
    <div id="projectbrief">Sistema di Prenotazione Aule Universitarie - Gruppo 21</div>
   </td>
@@ -144,7 +144,9 @@ Public Member Functions</h2></td></tr>
 </ul>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="classprenotazioneaule_1_1logica_1_1_evento_notifiche.html" title="Oggetto immutabile con i dati di un evento da notificare ai docenti via e-mail (UC17).">EventoNotifiche</a> </dd>
 <dd>
-<a class="el" href="classprenotazioneaule_1_1logica_1_1_gestore_notifiche.html" title="Coordina la composizione delle e-mail (GeneratoreNotifiche) e il loro recapito (RegistroEmail),...">GestoreNotifiche</a> </dd></dl>
+<a class="el" href="classprenotazioneaule_1_1logica_1_1_gestore_notifiche.html" title="Coordina la composizione delle e-mail (GeneratoreNotifiche) e il loro recapito (RegistroEmail),...">GestoreNotifiche</a> </dd>
+<dd>
+<a class="el" href="classprenotazioneaule_1_1notifiche_1_1_email.html" title="Singolo messaggio di posta elettronica immutabile (IS2.1, NF2, UC17).">Email</a> </dd></dl>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="a61a904020188eab8efb3ca77585e05f1" name="a61a904020188eab8efb3ca77585e05f1"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a61a904020188eab8efb3ca77585e05f1">&#9670;&#160;</a></span>cancellazioneAula()</h2>
@@ -165,7 +167,7 @@ Public Member Functions</h2></td></tr>
 <p>Ogni e-mail identifica l'aula cancellata ed elenca le sole prenotazioni rimosse del docente destinatario, con tipo e denominazione dell'attivita', data e intervallo orario (UC17 2d).</p>
 <dl class="section pre"><dt>Precondition</dt><dd><span class="tt">evento != null</span>. </dd>
 <dd>
-<span class="tt">evento.getTipo()</span> vale TipoEventoNotifica#CANCELLAZIONE_AULA, <span class="tt">evento.getAula() != null</span> e <span class="tt">evento.getPrenotazioni()</span> non e' vuota. </dd></dl>
+<span class="tt">evento.getTipo()</span> vale <a class="el" href="enumprenotazioneaule_1_1logica_1_1_tipo_evento_notifica.html#a0c0fa2b460f801c6212747ed1973dcb1" title="Cancellazione di un&#39;aula.">TipoEventoNotifica.CANCELLAZIONE_AULA</a>, <span class="tt">evento.getAula() != null</span> e <span class="tt">evento.getPrenotazioni()</span> non e' vuota. </dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>L'evento non viene modificato.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -196,7 +198,7 @@ Public Member Functions</h2></td></tr>
 <p>Se l'evento contiene una sola prenotazione, il corpo riporta i dati della prenotazione cancellata (UC17 2a). Se contiene le occorrenze di una serie, l'e-mail e' un riepilogo con aula, tipo e denominazione dell'attivita', elenco delle date cancellate, ora di inizio, ora di fine e docente responsabile (UC17 2b).</p>
 <dl class="section pre"><dt>Precondition</dt><dd><span class="tt">evento != null</span>. </dd>
 <dd>
-<span class="tt">evento.getTipo()</span> vale TipoEventoNotifica#CANCELLAZIONE_PRENOTAZIONE e <span class="tt">evento.getPrenotazioni()</span> non e' vuota; se contiene piu' prenotazioni, appartengono alla stessa serie. </dd></dl>
+<span class="tt">evento.getTipo()</span> vale <a class="el" href="enumprenotazioneaule_1_1logica_1_1_tipo_evento_notifica.html#a9425c3e5562c533716af4a1c99257855" title="Cancellazione di una prenotazione.">TipoEventoNotifica.CANCELLAZIONE_PRENOTAZIONE</a> e <span class="tt">evento.getPrenotazioni()</span> non e' vuota; se contiene piu' prenotazioni, appartengono alla stessa serie. </dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>L'evento non viene modificato.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -227,7 +229,7 @@ Public Member Functions</h2></td></tr>
 <p>Se l'evento contiene una sola prenotazione, il corpo riporta i dati aggiornati della prenotazione (UC17 2a). Se contiene le occorrenze di una serie, l'e-mail e' un riepilogo con aula, tipo e denominazione dell'attivita', elenco delle date modificate, ora di inizio, ora di fine e docente responsabile (UC17 2b).</p>
 <dl class="section pre"><dt>Precondition</dt><dd><span class="tt">evento != null</span>. </dd>
 <dd>
-<span class="tt">evento.getTipo()</span> vale TipoEventoNotifica#MODIFICA_PRENOTAZIONE e <span class="tt">evento.getPrenotazioni()</span> non e' vuota; se contiene piu' prenotazioni, appartengono alla stessa serie. </dd></dl>
+<span class="tt">evento.getTipo()</span> vale <a class="el" href="enumprenotazioneaule_1_1logica_1_1_tipo_evento_notifica.html#a2ae70d0adce7bb6d7e971080753d1f5a" title="Modifica di una prenotazione.">TipoEventoNotifica.MODIFICA_PRENOTAZIONE</a> e <span class="tt">evento.getPrenotazioni()</span> non e' vuota; se contiene piu' prenotazioni, appartengono alla stessa serie. </dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>L'evento non viene modificato.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -258,7 +260,7 @@ Public Member Functions</h2></td></tr>
 <p>Il corpo contiene codice della prenotazione, aula, tipo e denominazione dell'attivita', data, ora di inizio, ora di fine e docente responsabile (UC17 2a).</p>
 <dl class="section pre"><dt>Precondition</dt><dd><span class="tt">evento != null</span>. </dd>
 <dd>
-<span class="tt">evento.getTipo()</span> vale TipoEventoNotifica#NUOVA_PRENOTAZIONE e <span class="tt">evento.getPrenotazioni()</span> contiene una sola prenotazione. </dd></dl>
+<span class="tt">evento.getTipo()</span> vale <a class="el" href="enumprenotazioneaule_1_1logica_1_1_tipo_evento_notifica.html#ae2c680260079e31e9b3f8d3993631790" title="Inserimento di una prenotazione singola.">TipoEventoNotifica.NUOVA_PRENOTAZIONE</a> e <span class="tt">evento.getPrenotazioni()</span> contiene una sola prenotazione. </dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>L'evento non viene modificato.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -289,7 +291,7 @@ Public Member Functions</h2></td></tr>
 <p>L'e-mail conferma al docente la registrazione nell'archivio e ne consente la verifica dell'indirizzo istituzionale (UC17 2e).</p>
 <dl class="section pre"><dt>Precondition</dt><dd><span class="tt">evento != null</span>. </dd>
 <dd>
-<span class="tt">evento.getTipo()</span> vale TipoEventoNotifica#REGISTRAZIONE_DOCENTE e <span class="tt">evento.getDocente() != null</span>. </dd></dl>
+<span class="tt">evento.getTipo()</span> vale <a class="el" href="enumprenotazioneaule_1_1logica_1_1_tipo_evento_notifica.html#a746cd22217eca808de5bcecaba431998" title="Registrazione di un nuovo docente.">TipoEventoNotifica.REGISTRAZIONE_DOCENTE</a> e <span class="tt">evento.getDocente() != null</span>. </dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>L'evento non viene modificato.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -320,7 +322,7 @@ Public Member Functions</h2></td></tr>
 <p>Ogni e-mail contiene i dati aggiornati dell'aula e l'elenco delle sole prenotazioni future del docente destinatario (UC17 2c).</p>
 <dl class="section pre"><dt>Precondition</dt><dd><span class="tt">evento != null</span>. </dd>
 <dd>
-<span class="tt">evento.getTipo()</span> vale TipoEventoNotifica#RIDUZIONE_CAPIENZA, <span class="tt">evento.getAula() != null</span> e <span class="tt">evento.getPrenotazioni()</span> non e' vuota. </dd></dl>
+<span class="tt">evento.getTipo()</span> vale <a class="el" href="enumprenotazioneaule_1_1logica_1_1_tipo_evento_notifica.html#a999bcdb5d2915edf568c890290e19c9b" title="Riduzione della capienza di un&#39;aula.">TipoEventoNotifica.RIDUZIONE_CAPIENZA</a>, <span class="tt">evento.getAula() != null</span> e <span class="tt">evento.getPrenotazioni()</span> non e' vuota. </dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>L'evento non viene modificato.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -351,7 +353,7 @@ Public Member Functions</h2></td></tr>
 <p>Il corpo contiene aula, tipo e denominazione dell'attivita', elenco completo delle date effettivamente registrate, ora di inizio, ora di fine e docente responsabile (UC17 2b). Le date saltate per conflitto non compaiono nell'elenco.</p>
 <dl class="section pre"><dt>Precondition</dt><dd><span class="tt">evento != null</span>. </dd>
 <dd>
-<span class="tt">evento.getTipo()</span> vale TipoEventoNotifica#SERIE_RICORRENTE e <span class="tt">evento.getPrenotazioni()</span> contiene le occorrenze salvate della stessa serie (almeno una). </dd></dl>
+<span class="tt">evento.getTipo()</span> vale <a class="el" href="enumprenotazioneaule_1_1logica_1_1_tipo_evento_notifica.html#aca0dbbed44515518263f255a6c1bb576" title="Inserimento di una serie ricorrente.">TipoEventoNotifica.SERIE_RICORRENTE</a> e <span class="tt">evento.getPrenotazioni()</span> contiene le occorrenze salvate della stessa serie (almeno una). </dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>L'evento non viene modificato.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
