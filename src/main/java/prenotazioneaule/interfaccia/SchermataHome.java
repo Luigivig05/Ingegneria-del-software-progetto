@@ -19,8 +19,6 @@ import java.util.Collections;
 import java.util.List;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
-import javafx.event.ActionEvent;
-import javafx.event.EventHandler;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -60,9 +58,8 @@ public class SchermataHome extends VBox {
     private Label lblNumeroDocenti;
     private Label lblNumeroPrenotazioni;
     private TableView<Prenotazione> tabellaFuture;
-    private Button btnNuovaPrenotazione;
-    private Runnable azioneNuovaPrenotazione;
-    private Runnable azioneVaiAPrenotazioni;
+    Button btnNuovaPrenotazione;
+    Button btnVaiAPrenotazioni;
 
     /**
      * @brief Costruttore della schermata iniziale con i servizi di gestione.
@@ -84,83 +81,71 @@ public class SchermataHome extends VBox {
         this.servizioPrenotazioni = servizioPrenotazioni;
 
         setSpacing(20);
-        setPadding(new Insets(20));
+        setPadding(new Insets(24));
 
         // Intestazione superiore
         Label titoloPagina = new Label("HOME");
-        titoloPagina.setStyle("-fx-font-size: 22px; -fx-font-weight: bold;");
+        titoloPagina.setStyle("-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #0f172a;");
         titoloPagina.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(titoloPagina, Priority.ALWAYS);
 
         btnNuovaPrenotazione = new Button("+ Nuova prenotazione");
-        btnNuovaPrenotazione.setStyle("-fx-background-color: #1d63dc; -fx-text-fill: white; "
-                + "-fx-font-weight: bold; -fx-padding: 8 16 8 16;");
-        btnNuovaPrenotazione.setOnAction(new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent e) {
-                if (azioneNuovaPrenotazione != null) {
-                    azioneNuovaPrenotazione.run();
-                }
-            }
-        });
+        btnNuovaPrenotazione.setStyle(
+                "-fx-background-color: #1d63dc; -fx-text-fill: white; " +
+                "-fx-font-weight: bold; -fx-padding: 9 18 9 18; -fx-background-radius: 8;");
 
         HBox intestazione = new HBox(12, titoloPagina, btnNuovaPrenotazione);
         intestazione.setAlignment(Pos.CENTER_LEFT);
 
-        // Scheda Aule Censite
-        Label titoloAule = new Label("AULE CENSITE");
-        titoloAule.setStyle("-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: gray;");
-        lblNumeroAule = new Label("0");
-        lblNumeroAule.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
+        // Schede riepilogative non cliccabili
+        String stileScheda =
+                "-fx-background-color: white; -fx-border-color: #e2e8f0; " +
+                "-fx-border-width: 1; -fx-background-radius: 10; -fx-border-radius: 10;";
 
-        VBox schedaAule = new VBox(6, titoloAule, lblNumeroAule);
+        Label titoloAule = new Label("AULE CENSITE");
+        titoloAule.setStyle("-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #64748b;");
+        lblNumeroAule = new Label("0");
+        lblNumeroAule.setStyle("-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #0f172a;");
+
+        VBox schedaAule = new VBox(8, titoloAule, lblNumeroAule);
         schedaAule.setAlignment(Pos.CENTER_LEFT);
-        schedaAule.setPadding(new Insets(16));
-        schedaAule.setStyle("-fx-background-color: white; -fx-border-color: lightgray; -fx-border-width: 1;");
+        schedaAule.setPadding(new Insets(18));
+        schedaAule.setStyle(stileScheda);
         HBox.setHgrow(schedaAule, Priority.ALWAYS);
 
-        // Scheda Docenti Registrati
         Label titoloDocenti = new Label("DOCENTI REGISTRATI");
-        titoloDocenti.setStyle("-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: gray;");
+        titoloDocenti.setStyle("-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #64748b;");
         lblNumeroDocenti = new Label("0");
-        lblNumeroDocenti.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
+        lblNumeroDocenti.setStyle("-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #0f172a;");
 
-        VBox schedaDocenti = new VBox(6, titoloDocenti, lblNumeroDocenti);
+        VBox schedaDocenti = new VBox(8, titoloDocenti, lblNumeroDocenti);
         schedaDocenti.setAlignment(Pos.CENTER_LEFT);
-        schedaDocenti.setPadding(new Insets(16));
-        schedaDocenti.setStyle("-fx-background-color: white; -fx-border-color: lightgray; -fx-border-width: 1;");
+        schedaDocenti.setPadding(new Insets(18));
+        schedaDocenti.setStyle(stileScheda);
         HBox.setHgrow(schedaDocenti, Priority.ALWAYS);
 
-        // Scheda Prenotazioni in Archivio
         Label titoloPrenotazioni = new Label("PRENOTAZIONI IN ARCHIVIO");
-        titoloPrenotazioni.setStyle("-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: gray;");
+        titoloPrenotazioni.setStyle("-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #64748b;");
         lblNumeroPrenotazioni = new Label("0");
-        lblNumeroPrenotazioni.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
+        lblNumeroPrenotazioni.setStyle("-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #0f172a;");
 
-        VBox schedaPrenotazioni = new VBox(6, titoloPrenotazioni, lblNumeroPrenotazioni);
+        VBox schedaPrenotazioni = new VBox(8, titoloPrenotazioni, lblNumeroPrenotazioni);
         schedaPrenotazioni.setAlignment(Pos.CENTER_LEFT);
-        schedaPrenotazioni.setPadding(new Insets(16));
-        schedaPrenotazioni.setStyle("-fx-background-color: white; -fx-border-color: lightgray; -fx-border-width: 1;");
+        schedaPrenotazioni.setPadding(new Insets(18));
+        schedaPrenotazioni.setStyle(stileScheda);
         HBox.setHgrow(schedaPrenotazioni, Priority.ALWAYS);
 
         HBox rigaSchede = new HBox(16, schedaAule, schedaDocenti, schedaPrenotazioni);
 
         // Tabella delle prenotazioni future
         Label titoloAgenda = new Label("Agenda Prenotazioni Future");
-        titoloAgenda.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
+        titoloAgenda.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #0f172a;");
         titoloAgenda.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(titoloAgenda, Priority.ALWAYS);
 
-        Button btnVaiAPrenotazioni = new Button("Vai a Prenotazioni ->");
-        btnVaiAPrenotazioni.setStyle("-fx-background-color: transparent; -fx-text-fill: #1d63dc; -fx-font-weight: bold;");
-        btnVaiAPrenotazioni.setOnAction(new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent e) {
-                if (azioneVaiAPrenotazioni != null) {
-                    azioneVaiAPrenotazioni.run();
-                }
-            }
-        });
+        btnVaiAPrenotazioni = new Button("Vai a Prenotazioni ->");
+        btnVaiAPrenotazioni.setStyle(
+                "-fx-background-color: transparent; -fx-text-fill: #1d63dc; -fx-font-weight: bold;");
 
         HBox intestazioneAgenda = new HBox(10, titoloAgenda, btnVaiAPrenotazioni);
         intestazioneAgenda.setAlignment(Pos.CENTER_LEFT);
@@ -222,9 +207,9 @@ public class SchermataHome extends VBox {
         tabellaFuture.getColumns().addAll(colData, colOrario, colAula, colDocente, colAttivita, colStato);
         VBox.setVgrow(tabellaFuture, Priority.ALWAYS);
 
-        VBox riquadroAgenda = new VBox(10, intestazioneAgenda, tabellaFuture);
-        riquadroAgenda.setPadding(new Insets(16));
-        riquadroAgenda.setStyle("-fx-background-color: white; -fx-border-color: lightgray; -fx-border-width: 1;");
+        VBox riquadroAgenda = new VBox(12, intestazioneAgenda, tabellaFuture);
+        riquadroAgenda.setPadding(new Insets(18));
+        riquadroAgenda.setStyle(stileScheda);
         VBox.setVgrow(riquadroAgenda, Priority.ALWAYS);
 
         getChildren().addAll(intestazione, rigaSchede, riquadroAgenda);
@@ -264,11 +249,5 @@ public class SchermataHome extends VBox {
         lblNumeroPrenotazioni.setText(String.valueOf(tuttePrenotazioni.size()));
 
         tabellaFuture.setItems(FXCollections.observableArrayList(soloFuture));
-    }
-
-    // Collega i pulsanti rapidi della Home alle azioni di FinestraPrincipale
-    void impostaNavigazione(Runnable azioneVaiAPrenotazioni, Runnable azioneNuovaPrenotazione) {
-        this.azioneVaiAPrenotazioni = azioneVaiAPrenotazioni;
-        this.azioneNuovaPrenotazione = azioneNuovaPrenotazione;
     }
 }

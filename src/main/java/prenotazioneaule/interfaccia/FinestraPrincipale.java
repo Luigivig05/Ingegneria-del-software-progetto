@@ -21,7 +21,9 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import prenotazioneaule.logica.EsitoSalvataggio;
 import prenotazioneaule.modello.FiltroPrenotazioni;
 
 /**
@@ -41,10 +43,12 @@ import prenotazioneaule.modello.FiltroPrenotazioni;
 public class FinestraPrincipale {
     private static final String STILE_ATTIVA =
             "-fx-background-color: #1d63dc; -fx-text-fill: white; " +
-            "-fx-font-weight: bold; -fx-padding: 8 16 8 16;";
+            "-fx-font-weight: bold; -fx-padding: 10 14 10 14; " +
+            "-fx-background-radius: 8; -fx-alignment: CENTER_LEFT;";
     private static final String STILE_INATTIVA =
-            "-fx-background-color: transparent; -fx-text-fill: #e2e8f0; " +
-            "-fx-font-weight: bold; -fx-padding: 8 16 8 16;";
+            "-fx-background-color: transparent; -fx-text-fill: #334155; " +
+            "-fx-font-weight: bold; -fx-padding: 10 14 10 14; " +
+            "-fx-background-radius: 8; -fx-alignment: CENTER_LEFT;";
 
     private String titolo;
     private BarraStato barraStato;
@@ -56,22 +60,21 @@ public class FinestraPrincipale {
     /**
      * @brief Costruttore della finestra principale con le componenti dell'interfaccia.
      *
-     * Associa alla finestra principale la barra di stato condivisa e i pannelli
+     * Inizializza la barra di stato e associa alla finestra principale i pannelli
      * delle quattro sezioni dell'applicazione.
      *
-     * @param[in] barraStato Barra di stato condivisa creata all'avvio dell'applicazione.
      * @param[in] home Schermata iniziale di riepilogo e accesso rapido.
      * @param[in] aule Schermata dedicata alla gestione delle aule.
      * @param[in] docenti Schermata dedicata alla gestione dei docenti.
      * @param[in] prenotazioni Schermata dedicata alla gestione delle prenotazioni.
-     * @pre `barraStato != null && home != null && aule != null && docenti != null && prenotazioni != null`.
+     * @pre `home != null && aule != null && docenti != null && prenotazioni != null`.
      * @post La finestra principale è inizializzata con tutte le schermate e la
      *       barra di stato associate e pronte per la visualizzazione.
      */
-    public FinestraPrincipale(BarraStato barraStato, SchermataHome home, SchermataAule aule,
+    public FinestraPrincipale(SchermataHome home, SchermataAule aule,
                               SchermataDocenti docenti, SchermataPrenotazioni prenotazioni) {
         this.titolo = "Sistema di Prenotazione Aule Universitarie";
-        this.barraStato = barraStato;
+        this.barraStato = new BarraStato();
         this.home = home;
         this.aule = aule;
         this.docenti = docenti;
@@ -90,31 +93,69 @@ public class FinestraPrincipale {
         final BorderPane layoutPrincipale = new BorderPane();
         layoutPrincipale.setStyle("-fx-background-color: #f8fafc;");
 
-        Label lblTitoloApp = new Label("Prenotazione Aule");
-        lblTitoloApp.setStyle("-fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold;");
+        // Barra superiore 
+        Label lblTitoloApp = new Label("DIEM RoomManager — Sistema di Prenotazione Aule Universitarie");
+        lblTitoloApp.setStyle("-fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold;");
         lblTitoloApp.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(lblTitoloApp, Priority.ALWAYS);
 
+        Label lblUtente = new Label("Utente: Segretario di Dipartimento");
+        lblUtente.setStyle(
+                "-fx-background-color: #334155; -fx-text-fill: #e2e8f0; " +
+                "-fx-font-size: 12px; -fx-padding: 6 12 6 12; -fx-background-radius: 6;");
+
+        HBox barraSuperiore = new HBox(12, lblTitoloApp, lblUtente);
+        barraSuperiore.setAlignment(Pos.CENTER_LEFT);
+        barraSuperiore.setPadding(new Insets(10, 20, 10, 20));
+        barraSuperiore.setStyle("-fx-background-color: #0f172a;");
+
+        // Bottoni nel menù laterale
         final Button btnHome = new Button("Home");
+        final Button btnPrenotazioni = new Button("Prenotazioni");
         final Button btnAule = new Button("Aule");
         final Button btnDocenti = new Button("Docenti");
-        final Button btnPrenotazioni = new Button("Prenotazioni");
 
-        aggiornaStilePulsanti(btnHome, btnHome, btnAule, btnDocenti, btnPrenotazioni);
+        btnHome.setMaxWidth(Double.MAX_VALUE);
+        btnPrenotazioni.setMaxWidth(Double.MAX_VALUE);
+        btnAule.setMaxWidth(Double.MAX_VALUE);
+        btnDocenti.setMaxWidth(Double.MAX_VALUE);
+
+        btnHome.setStyle(STILE_ATTIVA);
+        btnPrenotazioni.setStyle(STILE_INATTIVA);
+        btnAule.setStyle(STILE_INATTIVA);
+        btnDocenti.setStyle(STILE_INATTIVA);
 
         btnHome.setOnAction(new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent e) {
-                aggiornaStilePulsanti(btnHome, btnHome, btnAule, btnDocenti, btnPrenotazioni);
+                btnHome.setStyle(STILE_ATTIVA);
+                btnPrenotazioni.setStyle(STILE_INATTIVA);
+                btnAule.setStyle(STILE_INATTIVA);
+                btnDocenti.setStyle(STILE_INATTIVA);
                 home.visualizza();
                 layoutPrincipale.setCenter(home);
+            }
+        });
+
+        btnPrenotazioni.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent e) {
+                btnHome.setStyle(STILE_INATTIVA);
+                btnPrenotazioni.setStyle(STILE_ATTIVA);
+                btnAule.setStyle(STILE_INATTIVA);
+                btnDocenti.setStyle(STILE_INATTIVA);
+                prenotazioni.visualizzaPrenotazioni(new FiltroPrenotazioni(null, null, null, null, null, null));
+                layoutPrincipale.setCenter(prenotazioni);
             }
         });
 
         btnAule.setOnAction(new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent e) {
-                aggiornaStilePulsanti(btnAule, btnHome, btnAule, btnDocenti, btnPrenotazioni);
+                btnHome.setStyle(STILE_INATTIVA);
+                btnPrenotazioni.setStyle(STILE_INATTIVA);
+                btnAule.setStyle(STILE_ATTIVA);
+                btnDocenti.setStyle(STILE_INATTIVA);
                 aule.visualizzaElenco();
                 layoutPrincipale.setCenter(aule);
             }
@@ -123,28 +164,58 @@ public class FinestraPrincipale {
         btnDocenti.setOnAction(new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent e) {
-                aggiornaStilePulsanti(btnDocenti, btnHome, btnAule, btnDocenti, btnPrenotazioni);
+                btnHome.setStyle(STILE_INATTIVA);
+                btnPrenotazioni.setStyle(STILE_INATTIVA);
+                btnAule.setStyle(STILE_INATTIVA);
+                btnDocenti.setStyle(STILE_ATTIVA);
                 docenti.visualizzaElenco();
                 layoutPrincipale.setCenter(docenti);
             }
         });
 
-        btnPrenotazioni.setOnAction(new EventHandler<ActionEvent>() {
+        // Azioni dei pulsanti rapidi della schermata Home
+        home.btnVaiAPrenotazioni.setOnAction(new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent e) {
-                aggiornaStilePulsanti(btnPrenotazioni, btnHome, btnAule, btnDocenti, btnPrenotazioni);
+                btnHome.setStyle(STILE_INATTIVA);
+                btnPrenotazioni.setStyle(STILE_ATTIVA);
+                btnAule.setStyle(STILE_INATTIVA);
+                btnDocenti.setStyle(STILE_INATTIVA);
                 prenotazioni.visualizzaPrenotazioni(new FiltroPrenotazioni(null, null, null, null, null, null));
                 layoutPrincipale.setCenter(prenotazioni);
             }
         });
 
-        HBox barraNavigazione = new HBox(8, lblTitoloApp, btnHome, btnAule, btnDocenti, btnPrenotazioni);
-        barraNavigazione.setAlignment(Pos.CENTER_LEFT);
-        barraNavigazione.setPadding(new Insets(12, 20, 12, 20));
-        barraNavigazione.setStyle("-fx-background-color: #1e293b;");
+        home.btnNuovaPrenotazione.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent e) {
+                btnHome.setStyle(STILE_INATTIVA);
+                btnPrenotazioni.setStyle(STILE_ATTIVA);
+                btnAule.setStyle(STILE_INATTIVA);
+                btnDocenti.setStyle(STILE_INATTIVA);
+                prenotazioni.visualizzaPrenotazioni(new FiltroPrenotazioni(null, null, null, null, null, null));
+                layoutPrincipale.setCenter(prenotazioni);
+                prenotazioni.inserisciPrenotazione(null);
+            }
+        });
 
+        // Menù laterale sinistro
+        Label lblSezioni = new Label("SEZIONI APPLICAZIONE");
+        lblSezioni.setStyle(
+                "-fx-text-fill: #94a3b8; -fx-font-size: 11px; " +
+                "-fx-font-weight: bold; -fx-padding: 0 0 6 8;");
+
+        VBox menuLaterale = new VBox(6, lblSezioni, btnHome, btnPrenotazioni, btnAule, btnDocenti);
+        menuLaterale.setPrefWidth(220);
+        menuLaterale.setPadding(new Insets(18, 12, 18, 12));
+        menuLaterale.setStyle(
+                "-fx-background-color: #f8fafc; " +
+                "-fx-border-color: #e2e8f0; -fx-border-width: 0 1 0 0;");
+
+        // Composizione del BorderPane
         home.visualizza();
-        layoutPrincipale.setTop(barraNavigazione);
+        layoutPrincipale.setTop(barraSuperiore);
+        layoutPrincipale.setLeft(menuLaterale);
         layoutPrincipale.setCenter(home);
         layoutPrincipale.setBottom(barraStato);
 
@@ -156,9 +227,16 @@ public class FinestraPrincipale {
         stage.show();
     }
 
-    private void aggiornaStilePulsanti(Button attivo, Button... pulsanti) {
-        for (Button pulsante : pulsanti) {
-            pulsante.setStyle(pulsante == attivo ? STILE_ATTIVA : STILE_INATTIVA);
-        }
+    /**
+     * @brief Aggiorna la barra di stato inferiore con l'esito di un salvataggio (IU1.1b).
+     *
+     * Delega l'aggiornamento visivo alla barra di stato associata alla finestra principale.
+     *
+     * @param[in] esito Esito del salvataggio dell'archivio da visualizzare.
+     * @pre `esito != null`.
+     * @post La barra di stato della finestra principale riflette l'esito fornito.
+     */
+    public void aggiornaBarraStato(EsitoSalvataggio esito) {
+        this.barraStato.aggiorna(esito);
     }
 }
