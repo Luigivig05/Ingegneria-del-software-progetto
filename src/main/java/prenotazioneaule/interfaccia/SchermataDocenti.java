@@ -14,7 +14,11 @@ package prenotazioneaule.interfaccia;
 
 import java.util.List;
 import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
+import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.geometry.Side;
@@ -26,6 +30,8 @@ import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
+import javafx.scene.control.RadioButton;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -33,6 +39,7 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import javafx.util.Callback;
 import prenotazioneaule.logica.EsitoOperazione;
 import prenotazioneaule.logica.OperazioneRifiutataException;
 import prenotazioneaule.logica.ServizioDocenti;
@@ -83,86 +90,398 @@ public class SchermataDocenti extends VBox {
     public SchermataDocenti(ServizioDocenti servizioDocenti, BarraStato barraStato) {
         this.servizioDocenti = servizioDocenti;
         this.barraStato = barraStato;
+        this.docenteSelezionato = null;
         this.gestoreMessaggi = new GestoreMessaggi();
 
-        setSpacing(12);
-        setPadding(new Insets(15));
+        setSpacing(16);
+        setPadding(new Insets(24));
 
-        // Barra superiore di ricerca con autocompletamento
+        // Intestazione superiore 
+        Label titoloPagina = new Label("Gestione Docenti");
+        titoloPagina.setStyle("-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #0f172a;");
+        titoloPagina.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(titoloPagina, Priority.ALWAYS);
+
+        Button pulsanteNuovo = new Button("+ Nuovo docente");
+        pulsanteNuovo.setStyle(
+                "-fx-background-color: #1d63dc; -fx-text-fill: white; " +
+                "-fx-font-weight: bold; -fx-padding: 8 16 8 16; -fx-background-radius: 8;");
+
+        pulsanteModifica = new Button("Modifica");
+        pulsanteModifica.setStyle("-fx-padding: 8 16 8 16; -fx-background-radius: 8;");
+        pulsanteModifica.setDisable(true);
+
+        pulsanteElimina = new Button("Elimina");
+        pulsanteElimina.setStyle("-fx-text-fill: red; -fx-padding: 8 16 8 16; -fx-background-radius: 8;");
+        pulsanteElimina.setDisable(true);
+
+        HBox intestazione = new HBox(10, titoloPagina, pulsanteNuovo, pulsanteModifica, pulsanteElimina);
+        intestazione.setAlignment(Pos.CENTER_LEFT);
+
+        // Barra dei filtri di ricerca con autocompletamento
+        Label lblCognome = new Label("Cognome Docente");
+        lblCognome.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #334155;");
         campoRicercaCognome = new TextField();
-        campoRicercaCognome.setPromptText("Cognome...");
-        configuraAutocompletamento(campoRicercaCognome, true);
+        campoRicercaCognome.setPromptText("Digita cognome (es. Ritrovato)...");
+        VBox boxFiltroCognome = new VBox(4, lblCognome, campoRicercaCognome);
+        HBox.setHgrow(boxFiltroCognome, Priority.ALWAYS);
 
-        campoRicercaEmail = new TextField();
-        campoRicercaEmail.setPromptText("E-mail istituzionale...");
-        configuraAutocompletamento(campoRicercaEmail, false);
-
-        Button pulsanteCerca = new Button("Cerca");
-        pulsanteCerca.setOnAction(e -> cercaDocenti(
-                new CriteriRicercaDocente(campoRicercaCognome.getText(), campoRicercaEmail.getText())));
-
-        Button pulsanteMostraTutti = new Button("Azzera Filtri");
-        pulsanteMostraTutti.setOnAction(e -> {
-            campoRicercaCognome.clear();
-            campoRicercaEmail.clear();
-            visualizzaElenco();
+        final ContextMenu menuSuggerimentiCognome = new ContextMenu();
+        campoRicercaCognome.textProperty().addListener(new ChangeListener<String>() {
+            @Override
+            public void changed(ObservableValue<? extends String> obs, String vecchioTesto, String nuovoTesto) {
+                if (servizioDocenti == null || nuovoTesto == null || nuovoTesto.trim().isEmpty()) {
+                    menuSuggerimentiCognome.hide();
+                    return;
+                }
+                String filtro = nuovoTesto.trim().toLowerCase();
+                menuSuggerimentiCognome.getItems().clear();
+                for (final Docente d : servizioDocenti.elenco()) {
+                    final String valore = d.getCognome();
+                    if (valore != null && valore.toLowerCase().contains(filtro)) {
+                        MenuItem voce = new MenuItem(d.getCognome() + " " + d.getNome() + " (" + d.getEmail() + ")");
+                        voce.setOnAction(new EventHandler<ActionEvent>() {
+                            @Override
+                            public void handle(ActionEvent ev) {
+                                campoRicercaCognome.setText(valore);
+                                campoRicercaCognome.positionCaret(valore.length());
+                                menuSuggerimentiCognome.hide();
+                            }
+                        });
+                        menuSuggerimentiCognome.getItems().add(voce);
+                    }
+                }
+                if (!menuSuggerimentiCognome.getItems().isEmpty() && campoRicercaCognome.isFocused()) {
+                    menuSuggerimentiCognome.show(campoRicercaCognome, Side.BOTTOM, 0, 2);
+                } else {
+                    menuSuggerimentiCognome.hide();
+                }
+            }
         });
 
-        HBox barraRicerca = new HBox(10,
-                new Label("Cognome:"), campoRicercaCognome,
-                new Label("E-mail:"), campoRicercaEmail,
-                pulsanteCerca, pulsanteMostraTutti);
-        barraRicerca.setAlignment(Pos.CENTER_LEFT);
+        Label lblEmail = new Label("E-mail Istituzionale");
+        lblEmail.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #334155;");
+        campoRicercaEmail = new TextField();
+        campoRicercaEmail.setPromptText("Digita e-mail (es. pritrovato@unisa.it)...");
+        VBox boxFiltroEmail = new VBox(4, lblEmail, campoRicercaEmail);
+        HBox.setHgrow(boxFiltroEmail, Priority.ALWAYS);
+
+        final ContextMenu menuSuggerimentiEmail = new ContextMenu();
+        campoRicercaEmail.textProperty().addListener(new ChangeListener<String>() {
+            @Override
+            public void changed(ObservableValue<? extends String> obs, String vecchioTesto, String nuovoTesto) {
+                if (servizioDocenti == null || nuovoTesto == null || nuovoTesto.trim().isEmpty()) {
+                    menuSuggerimentiEmail.hide();
+                    return;
+                }
+                String filtro = nuovoTesto.trim().toLowerCase();
+                menuSuggerimentiEmail.getItems().clear();
+                for (final Docente d : servizioDocenti.elenco()) {
+                    final String valore = d.getEmail();
+                    if (valore != null && valore.toLowerCase().contains(filtro)) {
+                        MenuItem voce = new MenuItem(d.getCognome() + " " + d.getNome() + " (" + d.getEmail() + ")");
+                        voce.setOnAction(new EventHandler<ActionEvent>() {
+                            @Override
+                            public void handle(ActionEvent ev) {
+                                campoRicercaEmail.setText(valore);
+                                campoRicercaEmail.positionCaret(valore.length());
+                                menuSuggerimentiEmail.hide();
+                            }
+                        });
+                        menuSuggerimentiEmail.getItems().add(voce);
+                    }
+                }
+                if (!menuSuggerimentiEmail.getItems().isEmpty() && campoRicercaEmail.isFocused()) {
+                    menuSuggerimentiEmail.show(campoRicercaEmail, Side.BOTTOM, 0, 2);
+                } else {
+                    menuSuggerimentiEmail.hide();
+                }
+            }
+        });
+
+        Button pulsanteCerca = new Button("Cerca");
+        pulsanteCerca.setPrefWidth(150);
+        pulsanteCerca.setStyle(
+                "-fx-background-color: #0f172a; -fx-text-fill: white; " +
+                "-fx-font-weight: bold; -fx-padding: 8 18 8 18; -fx-background-radius: 6;");
+        pulsanteCerca.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent e) {
+                String cognome = campoRicercaCognome.getText().trim();
+                String email = campoRicercaEmail.getText().trim();
+                if (cognome.isEmpty()) {
+                    cognome = null;
+                }
+                if (email.isEmpty()) {
+                    email = null;
+                }
+                cercaDocenti(new CriteriRicercaDocente(cognome, email));
+            }
+        });
+
+        Button pulsanteMostraTutti = new Button("Azzera Filtri");
+        pulsanteMostraTutti.setStyle("-fx-padding: 8 14 8 14; -fx-background-radius: 6;");
+        pulsanteMostraTutti.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent e) {
+                campoRicercaCognome.clear();
+                campoRicercaEmail.clear();
+                visualizzaElenco();
+            }
+        });
+
+        HBox barraRicerca = new HBox(12, boxFiltroCognome, boxFiltroEmail, pulsanteCerca, pulsanteMostraTutti);
+        barraRicerca.setAlignment(Pos.BOTTOM_LEFT);
+        barraRicerca.setPadding(new Insets(14));
+        barraRicerca.setStyle(
+                "-fx-background-color: white; -fx-border-color: #e2e8f0; " +
+                "-fx-border-width: 1; -fx-background-radius: 10; -fx-border-radius: 10;");
 
         // Tabella centrale dei docenti
         tabellaDocenti = new TableView<>();
-        etichettaTabellaVuota = new Label("Nessun docente presente in archivio");
+        etichettaTabellaVuota = new Label("Nessun docente presente in archivio.");
         tabellaDocenti.setPlaceholder(etichettaTabellaVuota);
         tabellaDocenti.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
-        TableColumn<Docente, String> colCognome = new TableColumn<>("Cognome");
+        TableColumn<Docente, Void> colSel = new TableColumn<>("SEL.");
+        colSel.setMinWidth(55);
+        colSel.setMaxWidth(55);
+        colSel.setSortable(false);
+        colSel.setCellFactory(new Callback<TableColumn<Docente, Void>, TableCell<Docente, Void>>() {
+            @Override
+            public TableCell<Docente, Void> call(TableColumn<Docente, Void> param) {
+                return new TableCell<Docente, Void>() {
+                    private final RadioButton radio = new RadioButton();
+
+                    {
+                        radio.setOnAction(new EventHandler<ActionEvent>() {
+                            @Override
+                            public void handle(ActionEvent event) {
+                                tabellaDocenti.getSelectionModel().select(getIndex());
+                            }
+                        });
+                    }
+
+                    @Override
+                    protected void updateItem(Void item, boolean empty) {
+                        super.updateItem(item, empty);
+                        if (empty) {
+                            setGraphic(null);
+                        } else {
+                            radio.setSelected(getIndex() == tabellaDocenti.getSelectionModel().getSelectedIndex());
+                            setGraphic(radio);
+                            setAlignment(Pos.CENTER);
+                        }
+                    }
+                };
+            }
+        });
+
+        TableColumn<Docente, String> colCognome = new TableColumn<>("COGNOME");
         colCognome.setCellValueFactory(dati -> new SimpleStringProperty(dati.getValue().getCognome()));
 
-        TableColumn<Docente, String> colNome = new TableColumn<>("Nome");
+        TableColumn<Docente, String> colNome = new TableColumn<>("NOME");
         colNome.setCellValueFactory(dati -> new SimpleStringProperty(dati.getValue().getNome()));
 
-        TableColumn<Docente, String> colEmail = new TableColumn<>("E-mail istituzionale");
+        TableColumn<Docente, String> colEmail = new TableColumn<>("E-MAIL ISTITUZIONALE (IDENTIFICATIVO UNIVOCO)");
         colEmail.setCellValueFactory(dati -> new SimpleStringProperty(dati.getValue().getEmail()));
 
-        tabellaDocenti.getColumns().addAll(colCognome, colNome, colEmail);
+        tabellaDocenti.getColumns().addAll(colSel, colCognome, colNome, colEmail);
         VBox.setVgrow(tabellaDocenti, Priority.ALWAYS);
 
-        // Barra inferiore con i pulsanti operativi
-        Button pulsanteNuovo = new Button("Inserisci Docente");
-        pulsanteNuovo.setOnAction(e -> apriModuloInserimento());
-
-        pulsanteModifica = new Button("Modifica");
-        pulsanteModifica.setDisable(true);
-        pulsanteModifica.setOnAction(e -> {
-            if (docenteSelezionato != null) {
-                apriModuloModifica(docenteSelezionato);
+        // Gestione selezione riga nella tabella
+        tabellaDocenti.getSelectionModel().selectedItemProperty().addListener(new ChangeListener<Docente>() {
+            @Override
+            public void changed(ObservableValue<? extends Docente> obs, Docente vecchio, Docente nuovo) {
+                docenteSelezionato = nuovo;
+                boolean nessunaSelezione = (nuovo == null);
+                pulsanteModifica.setDisable(nessunaSelezione);
+                pulsanteElimina.setDisable(nessunaSelezione);
+                tabellaDocenti.refresh();
             }
         });
 
-        pulsanteElimina = new Button("Elimina");
-        pulsanteElimina.setDisable(true);
-        pulsanteElimina.setOnAction(e -> {
-            if (docenteSelezionato != null) {
-                eliminaDocente(docenteSelezionato);
+        // Azione pulsante "+ Nuovo docente"
+        pulsanteNuovo.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent e) {
+                Dialog<ButtonType> dialogo = new Dialog<>();
+                dialogo.setTitle("Inserisci Docente");
+                dialogo.setHeaderText("Inserisci i dati del nuovo docente (i campi con * sono obbligatori)");
+
+                ButtonType btnConfermaType = new ButtonType("Conferma", ButtonData.OK_DONE);
+                ButtonType btnAnnullaType = new ButtonType("Annulla", ButtonData.CANCEL_CLOSE);
+                dialogo.getDialogPane().getButtonTypes().addAll(btnConfermaType, btnAnnullaType);
+
+                final TextField campoEmail = new TextField();
+                campoEmail.setPromptText("nome@unisa.it");
+                final TextField campoNome = new TextField();
+                campoNome.setPromptText("Nome");
+                final TextField campoCognome = new TextField();
+                campoCognome.setPromptText("Cognome");
+                final Label etichettaErrore = new Label();
+                etichettaErrore.setStyle("-fx-text-fill: #c62828; -fx-font-size: 11px;");
+                etichettaErrore.setWrapText(true);
+
+                GridPane griglia = new GridPane();
+                griglia.setHgap(10);
+                griglia.setVgap(10);
+                griglia.setPadding(new Insets(20));
+                griglia.add(new Label("E-mail istituzionale *:"), 0, 0);
+                griglia.add(campoEmail, 1, 0);
+                griglia.add(new Label("Nome *:"), 0, 1);
+                griglia.add(campoNome, 1, 1);
+                griglia.add(new Label("Cognome *:"), 0, 2);
+                griglia.add(campoCognome, 1, 2);
+                griglia.add(etichettaErrore, 0, 3, 2, 1);
+
+                dialogo.getDialogPane().setContent(griglia);
+
+                final Node pulsanteConferma = dialogo.getDialogPane().lookupButton(btnConfermaType);
+                pulsanteConferma.setDisable(true);
+
+                ChangeListener<String> listenerValidazione = new ChangeListener<String>() {
+                    @Override
+                    public void changed(ObservableValue<? extends String> obs, String vecchio, String nuovo) {
+                        if (campoEmail.getText().trim().isEmpty()
+                                || campoNome.getText().trim().isEmpty()
+                                || campoCognome.getText().trim().isEmpty()) {
+                            pulsanteConferma.setDisable(true);
+                            etichettaErrore.setText("");
+                            return;
+                        }
+                        ErroriValidazione errori = Docente.verificaDati(
+                                campoEmail.getText().trim(),
+                                campoNome.getText().trim(),
+                                campoCognome.getText().trim());
+                        if (errori.isVuoto()) {
+                            pulsanteConferma.setDisable(false);
+                            etichettaErrore.setText("");
+                        } else {
+                            pulsanteConferma.setDisable(true);
+                            etichettaErrore.setText(errori.getMessaggio());
+                        }
+                    }
+                };
+
+                campoEmail.textProperty().addListener(listenerValidazione);
+                campoNome.textProperty().addListener(listenerValidazione);
+                campoCognome.textProperty().addListener(listenerValidazione);
+
+                pulsanteConferma.addEventFilter(ActionEvent.ACTION, new EventHandler<ActionEvent>() {
+                    @Override
+                    public void handle(ActionEvent event) {
+                        Docente candidato = new Docente(
+                                campoEmail.getText().trim(),
+                                campoNome.getText().trim(),
+                                campoCognome.getText().trim());
+                        EsitoOperazione esito = inserisciDocente(candidato);
+                        if (esito == null) {
+                            event.consume();
+                        }
+                    }
+                });
+
+                dialogo.showAndWait();
             }
         });
 
-        tabellaDocenti.getSelectionModel().selectedItemProperty().addListener((obs, vecchio, nuovo) -> {
-            docenteSelezionato = nuovo;
-            boolean nessunaSelezione = (nuovo == null);
-            pulsanteModifica.setDisable(nessunaSelezione);
-            pulsanteElimina.setDisable(nessunaSelezione);
+        // Azione pulsante "Modifica"
+        pulsanteModifica.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent e) {
+                if (docenteSelezionato == null) {
+                    return;
+                }
+                final Docente daModificare = docenteSelezionato;
+                Dialog<ButtonType> dialogo = new Dialog<>();
+                dialogo.setTitle("Modifica Docente");
+                dialogo.setHeaderText("Modifica i dati del docente " + daModificare.getEmail());
+
+                ButtonType btnConfermaType = new ButtonType("Conferma", ButtonData.OK_DONE);
+                ButtonType btnAnnullaType = new ButtonType("Annulla", ButtonData.CANCEL_CLOSE);
+                dialogo.getDialogPane().getButtonTypes().addAll(btnConfermaType, btnAnnullaType);
+
+                final TextField campoEmail = new TextField(daModificare.getEmail());
+                campoEmail.setEditable(false);
+                campoEmail.setDisable(true);
+                final TextField campoNome = new TextField(daModificare.getNome());
+                final TextField campoCognome = new TextField(daModificare.getCognome());
+                final Label etichettaErrore = new Label();
+                etichettaErrore.setStyle("-fx-text-fill: #c62828; -fx-font-size: 11px;");
+                etichettaErrore.setWrapText(true);
+
+                GridPane griglia = new GridPane();
+                griglia.setHgap(10);
+                griglia.setVgap(10);
+                griglia.setPadding(new Insets(20));
+                griglia.add(new Label("E-mail istituzionale:"), 0, 0);
+                griglia.add(campoEmail, 1, 0);
+                griglia.add(new Label("Nome *:"), 0, 1);
+                griglia.add(campoNome, 1, 1);
+                griglia.add(new Label("Cognome *:"), 0, 2);
+                griglia.add(campoCognome, 1, 2);
+                griglia.add(etichettaErrore, 0, 3, 2, 1);
+
+                dialogo.getDialogPane().setContent(griglia);
+
+                final Node pulsanteConferma = dialogo.getDialogPane().lookupButton(btnConfermaType);
+
+                ChangeListener<String> listenerValidazione = new ChangeListener<String>() {
+                    @Override
+                    public void changed(ObservableValue<? extends String> obs, String vecchio, String nuovo) {
+                        if (campoNome.getText().trim().isEmpty()
+                                || campoCognome.getText().trim().isEmpty()) {
+                            pulsanteConferma.setDisable(true);
+                            etichettaErrore.setText("Compila tutti i campi obbligatori (*).");
+                            return;
+                        }
+                        ErroriValidazione errori = Docente.verificaDati(
+                                daModificare.getEmail(),
+                                campoNome.getText().trim(),
+                                campoCognome.getText().trim());
+                        if (errori.isVuoto()) {
+                            pulsanteConferma.setDisable(false);
+                            etichettaErrore.setText("");
+                        } else {
+                            pulsanteConferma.setDisable(true);
+                            etichettaErrore.setText(errori.getMessaggio());
+                        }
+                    }
+                };
+
+                campoNome.textProperty().addListener(listenerValidazione);
+                campoCognome.textProperty().addListener(listenerValidazione);
+
+                pulsanteConferma.addEventFilter(ActionEvent.ACTION, new EventHandler<ActionEvent>() {
+                    @Override
+                    public void handle(ActionEvent event) {
+                        Docente candidato = new Docente(
+                                daModificare.getEmail(),
+                                campoNome.getText().trim(),
+                                campoCognome.getText().trim());
+                        EsitoOperazione esito = modificaDocente(candidato);
+                        if (esito == null) {
+                            event.consume();
+                        }
+                    }
+                });
+
+                dialogo.showAndWait();
+            }
         });
 
-        HBox barraAzioni = new HBox(10, pulsanteNuovo, pulsanteModifica, pulsanteElimina);
-        barraAzioni.setAlignment(Pos.CENTER_RIGHT);
+        // Azione pulsante "Elimina"
+        pulsanteElimina.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent e) {
+                if (docenteSelezionato != null) {
+                    eliminaDocente(docenteSelezionato);
+                }
+            }
+        });
 
-        getChildren().addAll(barraRicerca, tabellaDocenti, barraAzioni);
+        getChildren().addAll(intestazione, barraRicerca, tabellaDocenti);
 
         if (this.servizioDocenti != null) {
             visualizzaElenco();
@@ -179,8 +498,8 @@ public class SchermataDocenti extends VBox {
      */
     public void visualizzaElenco() {
         List<Docente> docenti = servizioDocenti.elenco();
-        etichettaTabellaVuota.setText("Nessun docente presente in archivio");
-        tabellaDocenti.getItems().setAll(docenti);
+        etichettaTabellaVuota.setText("Nessun docente presente in archivio.");
+        tabellaDocenti.setItems(FXCollections.observableArrayList(docenti));
         tabellaDocenti.getSelectionModel().clearSelection();
         docenteSelezionato = null;
         pulsanteModifica.setDisable(true);
@@ -323,140 +642,16 @@ public class SchermataDocenti extends VBox {
         List<Docente> risultati = servizioDocenti.cerca(criteri);
         if (risultati.isEmpty()) {
             if (servizioDocenti.elenco().isEmpty()) {
-                etichettaTabellaVuota.setText("Nessun docente presente in archivio");
+                etichettaTabellaVuota.setText("Nessun docente presente in archivio.");
             } else {
                 etichettaTabellaVuota.setText("Docente non trovato");
             }
         }
-        tabellaDocenti.getItems().setAll(risultati);
+        tabellaDocenti.setItems(FXCollections.observableArrayList(risultati));
         tabellaDocenti.getSelectionModel().clearSelection();
         docenteSelezionato = null;
         pulsanteModifica.setDisable(true);
         pulsanteElimina.setDisable(true);
         return risultati;
-    }
-
-    private void configuraAutocompletamento(TextField campo, boolean perCognome) {
-        ContextMenu menuSuggerimenti = new ContextMenu();
-
-        campo.textProperty().addListener((obs, vecchioTesto, nuovoTesto) -> {
-            if (servizioDocenti == null || nuovoTesto == null || nuovoTesto.trim().isEmpty()) {
-                menuSuggerimenti.hide();
-                return;
-            }
-
-            String filtro = nuovoTesto.trim().toLowerCase();
-            menuSuggerimenti.getItems().clear();
-
-            for (Docente d : servizioDocenti.elenco()) {
-                String valore = perCognome ? d.getCognome() : d.getEmail();
-                if (valore != null && valore.toLowerCase().contains(filtro)) {
-                    MenuItem voce = new MenuItem(d.getCognome() + " " + d.getNome() + " (" + d.getEmail() + ")");
-                    voce.setOnAction(ev -> {
-                        campo.setText(valore);
-                        campo.positionCaret(valore.length());
-                        menuSuggerimenti.hide();
-                    });
-                    menuSuggerimenti.getItems().add(voce);
-                }
-            }
-
-            if (!menuSuggerimenti.getItems().isEmpty() && campo.isFocused()) {
-                menuSuggerimenti.show(campo, Side.BOTTOM, 0, 2);
-            } else {
-                menuSuggerimenti.hide();
-            }
-        });
-    }
-
-    private void apriModuloInserimento() {
-        Dialog<Docente> dialogo = creaDialogoDocente("Inserisci Docente", null);
-        dialogo.showAndWait();
-    }
-
-    private void apriModuloModifica(Docente daModificare) {
-        Dialog<Docente> dialogo = creaDialogoDocente("Modifica Docente", daModificare);
-        dialogo.showAndWait();
-    }
-
-    private Dialog<Docente> creaDialogoDocente(String titolo, Docente esistente) {
-        Dialog<Docente> dialogo = new Dialog<>();
-        dialogo.setTitle(titolo);
-        dialogo.setHeaderText(null);
-
-        ButtonType btnConfermaType = new ButtonType("Conferma", ButtonData.OK_DONE);
-        ButtonType btnAnnullaType = new ButtonType("Annulla", ButtonData.CANCEL_CLOSE);
-        dialogo.getDialogPane().getButtonTypes().addAll(btnConfermaType, btnAnnullaType);
-
-        TextField campoEmail = new TextField();
-        campoEmail.setPromptText("nome@unisa.it");
-        TextField campoNome = new TextField();
-        campoNome.setPromptText("Nome");
-        TextField campoCognome = new TextField();
-        campoCognome.setPromptText("Cognome");
-        Label etichettaErrore = new Label();
-        etichettaErrore.setStyle("-fx-text-fill: #c62828; -fx-font-size: 11px;");
-        etichettaErrore.setWrapText(true);
-
-        if (esistente != null) {
-            campoEmail.setText(esistente.getEmail());
-            campoEmail.setEditable(false);
-            campoEmail.setStyle("-fx-background-color: #f1f5f9; -fx-text-fill: #475569;");
-            campoNome.setText(esistente.getNome());
-            campoCognome.setText(esistente.getCognome());
-        }
-
-        GridPane griglia = new GridPane();
-        griglia.setHgap(10);
-        griglia.setVgap(10);
-        griglia.setPadding(new Insets(15));
-        griglia.add(new Label("E-mail istituzionale *:"), 0, 0);
-        griglia.add(campoEmail, 1, 0);
-        griglia.add(new Label("Nome *:"), 0, 1);
-        griglia.add(campoNome, 1, 1);
-        griglia.add(new Label("Cognome *:"), 0, 2);
-        griglia.add(campoCognome, 1, 2);
-        griglia.add(etichettaErrore, 0, 3, 2, 1);
-
-        dialogo.getDialogPane().setContent(griglia);
-
-        Node pulsanteConferma = dialogo.getDialogPane().lookupButton(btnConfermaType);
-        Runnable aggiornaValidazione = () -> {
-            ErroriValidazione errori = Docente.verificaDati(
-                    campoEmail.getText(), campoNome.getText(), campoCognome.getText());
-            boolean valido = errori.isVuoto();
-            pulsanteConferma.setDisable(!valido);
-            etichettaErrore.setText(valido ? "" : errori.getMessaggio());
-        };
-
-        campoEmail.textProperty().addListener((obs, o, n) -> aggiornaValidazione.run());
-        campoNome.textProperty().addListener((obs, o, n) -> aggiornaValidazione.run());
-        campoCognome.textProperty().addListener((obs, o, n) -> aggiornaValidazione.run());
-        aggiornaValidazione.run();
-
-        pulsanteConferma.addEventFilter(ActionEvent.ACTION, event -> {
-            Docente candidato = new Docente(
-                    campoEmail.getText().trim(),
-                    campoNome.getText().trim(),
-                    campoCognome.getText().trim());
-            EsitoOperazione esito = (esistente == null)
-                    ? inserisciDocente(candidato)
-                    : modificaDocente(candidato);
-            if (esito == null) {
-                event.consume();
-            }
-        });
-
-        dialogo.setResultConverter(bottone -> {
-            if (bottone == btnConfermaType) {
-                return new Docente(
-                        campoEmail.getText().trim(),
-                        campoNome.getText().trim(),
-                        campoCognome.getText().trim());
-            }
-            return null;
-        });
-
-        return dialogo;
     }
 }
