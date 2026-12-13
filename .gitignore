@@ -3,3 +3,5 @@ docs/doxygen/
 nbactions.xml
 nb-configuration.xml
 /nbproject/
+/archivio.dat
+/notifiche.log
