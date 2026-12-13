@@ -1,14 +1,15 @@
 /**
  * @file BarraStato.java
- * @brief Definizione della classe BarraStato.
+ * @brief Barra di stato permanente della finestra principale.
  *
- * Modella la barra di stato permanente della finestra principale, incaricata
- * di mostrare costantemente nella parte inferiore dell'interfaccia l'esito
- * dell'ultimo salvataggio dell'archivio.
+ * Componente del package interfaccia che mostra costantemente, nella
+ * parte inferiore della finestra principale, l'esito e l'orario
+ * dell'ultimo salvataggio dell'archivio (FI6.1d, IU1.1b), con l'aspetto
+ * definito dal prototipo dell'interfaccia.
  *
  * @author Gruppo 21 (Piro, Salerno, Rizzi, Viggiano)
- * @date 04/12/2026
- * @version 1.0
+ * @date 13/12/2026
+ * @version 1.1
  */
 package prenotazioneaule.interfaccia;
 
@@ -24,18 +25,49 @@ import prenotazioneaule.logica.EsitoSalvataggio;
 import prenotazioneaule.modello.FormatiDataOra;
 
 /**
- * @brief Componente grafico permanente che mostra l'esito dell'ultimo salvataggio
- *        (FI6.1d, IU1.1b).
+ * @brief Componente grafico permanente che mostra l'esito dell'ultimo
+ *        salvataggio (FI6.1d, IU1.1b).
  *
- * Visualizza costantemente nella parte inferiore della finestra principale
- * la conferma dell'ultimo salvataggio dell'archivio andato a buon fine corredata
- * di data e ora, oppure la segnalazione testuale di mancato salvataggio in caso
- * di errore (UC19).
+ * Mostra un indicatore circolare e il testo dell'esito:
+ * - indicatore verde e "Esito salvataggio: OK (data ora)" dopo un
+ *   salvataggio riuscito (UC19 passo 4);
+ * - indicatore rosso e "Esito salvataggio: Errore (data ora)" dopo un
+ *   salvataggio non riuscito (UC19 flussi 2a e 2b). Il messaggio di
+ *   errore non compare nella barra ma viene mostrato tramite
+ *   GestoreMessaggi#mostraErrore (IU3.7).
+ *
+ * Una sola istanza e' condivisa da FinestraPrincipale e dalle schermate,
+ * che la aggiornano dopo ogni operazione che modifica l'archivio.
+ * Accanto all'esito puo' mostrare un messaggio operativo (vedi
+ * #mostraMessaggio).
  *
  * @see FinestraPrincipale
  * @see EsitoSalvataggio
  */
-    public class BarraStato extends HBox {
+public class BarraStato extends HBox {
+
+    /** Formato di data e ora dell'ultimo salvataggio (IU4.2, IU4.3). */
+    private static final DateTimeFormatter FORMATO_DATA_ORA =
+            DateTimeFormatter.ofPattern(FormatiDataOra.FORMATO_DATA + " "
+                    + FormatiDataOra.FORMATO_ORA);
+
+    // Testi della barra, come nel prototipo dell'interfaccia
+    private static final String TESTO_INIZIALE = "Esito salvataggio:";
+    private static final String TESTO_RIUSCITO = "Esito salvataggio: OK";
+    private static final String TESTO_FALLITO = "Esito salvataggio: Errore";
+    private static final String SEPARATORE_MESSAGGIO = "- ";
+
+    // Colori del prototipo (palette slate / emerald / rose)
+    private static final Color COLORE_TESTO = Color.web("#334155");
+    private static final Color COLORE_NEUTRO = Color.web("#94a3b8");
+    private static final Color COLORE_RIUSCITO = Color.web("#10b981");
+    private static final Color COLORE_FALLITO = Color.web("#f43f5e");
+    private static final String STILE_BARRA =
+            "-fx-background-color: #f1f5f9; -fx-border-color: #cbd5e1; "
+            + "-fx-border-width: 1 0 0 0; -fx-font-size: 12px;";
+    private static final String STILE_ESITO = "-fx-font-weight: 500;";
+    private static final double RAGGIO_INDICATORE = 5;
+
     private String messaggio;
     private LocalDateTime dataOraUltimoSalvataggio;
     private Circle indicatore;
@@ -43,113 +75,108 @@ import prenotazioneaule.modello.FormatiDataOra;
     private Label etichettaMessaggio;
 
     /**
-     * @brief Costruttore della barra di stato (IU1.1b).
+     * @brief Crea la barra di stato nello stato iniziale (IU1.1b).
      *
-     * Inizializza il componente grafico con un indicatore neutro e l'etichetta
-     * iniziale prima che venga effettuato il primo salvataggio nella sessione.
+     * Prima del primo salvataggio della sessione l'indicatore e' grigio e
+     * il testo non riporta alcun esito.
      *
-     * @post `getDataOraUltimoSalvataggio()` restituisce `null`.
+     * @post `getDataOraUltimoSalvataggio()` restituisce null.
+     * @post Nessun messaggio operativo e' visualizzato.
      */
     public BarraStato() {
-        this.messaggio = "Esito salvataggio:";
+        this.messaggio = TESTO_INIZIALE;
         this.dataOraUltimoSalvataggio = null;
 
-        // Aspetto grafico della barra inferiore
+        // Aspetto della barra inferiore (prototipo: px-4 py-2, gap-2)
         setAlignment(Pos.CENTER_LEFT);
         setSpacing(8);
         setPadding(new Insets(8, 16, 8, 16));
-        setStyle("-fx-background-color: lightgray; -fx-border-color: gray; -fx-border-width: 1 0 0 0;");
+        setStyle(STILE_BARRA);
 
-        // Pallino di stato iniziale neutro ed etichetta testuale dell'esito salvataggio
-        this.indicatore = new Circle(4.5, Color.GRAY);
+        this.indicatore = new Circle(RAGGIO_INDICATORE, COLORE_NEUTRO);
+
         this.etichettaSalvataggio = new Label(this.messaggio);
+        this.etichettaSalvataggio.setTextFill(COLORE_TESTO);
+        this.etichettaSalvataggio.setStyle(STILE_ESITO);
+
         this.etichettaMessaggio = new Label();
+        this.etichettaMessaggio.setTextFill(COLORE_TESTO);
 
         getChildren().addAll(indicatore, etichettaSalvataggio, etichettaMessaggio);
     }
 
     /**
-     * @brief Aggiorna la barra di stato in base all'esito di un salvataggio (IU1.1b, UC19).
+     * @brief Aggiorna la barra in base all'esito di un salvataggio
+     *        (FI6.1d, IU1.1b, UC19).
      *
-     * Se il salvataggio è riuscito, registra data e ora dell'operazione e
-     * aggiorna il testo della barra con la conferma indicando data e ora; in caso
-     * di fallimento, segnala il mancato salvataggio senza sovrascrivere data e
-     * ora dell'ultimo salvataggio riuscito.
+     * Se il salvataggio e' riuscito registra data e ora e mostra
+     * l'indicatore verde con la conferma. Se non e' riuscito mostra
+     * l'indicatore rosso con la segnalazione di errore, senza modificare
+     * data e ora dell'ultimo salvataggio riuscito. In entrambi i casi il
+     * messaggio operativo precedente viene cancellato.
      *
-     * @param[in] esito Esito del salvataggio dell'archivio, con data, ora e
-     *                  relativo messaggio.
      * @pre `esito != null`.
-     * @post Se `esito.isRiuscito()` è true, `getDataOraUltimoSalvataggio()`
-     *       restituisce `esito.getDataOra()` e il testo della barra riporta la conferma.
-     * @post Se `esito.isRiuscito()` è false, il testo della barra segnala il mancato
-     *       salvataggio mantenendo invariato `getDataOraUltimoSalvataggio()`.
+     * @post Se `esito.isRiuscito()`, `getDataOraUltimoSalvataggio()`
+     *       restituisce `esito.getDataOra()` e la barra mostra
+     *       "Esito salvataggio: OK" con data e ora.
+     * @post Se `!esito.isRiuscito()`, la barra mostra
+     *       "Esito salvataggio: Errore" con data e ora del tentativo e
+     *       `getDataOraUltimoSalvataggio()` resta invariato (UC19 flussi
+     *       2a e 2b).
+     *
+     * @param[in] esito L'esito del salvataggio, con data e ora.
+     *
      * @see EsitoSalvataggio
-     * @see #getDataOraUltimoSalvataggio()
      */
     public void aggiorna(EsitoSalvataggio esito) {
-        DateTimeFormatter formato = DateTimeFormatter.ofPattern(
-                FormatiDataOra.FORMATO_DATA + " " + FormatiDataOra.FORMATO_ORA);
-
-        String dataFormattata = "";
+        String dataOra = "";
         if (esito.getDataOra() != null) {
-            dataFormattata = esito.getDataOra().format(formato);
+            dataOra = " (" + esito.getDataOra().format(FORMATO_DATA_ORA) + ")";
         }
 
         if (esito.isRiuscito()) {
             this.dataOraUltimoSalvataggio = esito.getDataOra();
-            String testoSalvataggio = dataFormattata.isEmpty()
-                    ? "Esito salvataggio: OK"
-                    : "Esito salvataggio: OK (" + dataFormattata + ")";
-            this.messaggio = testoSalvataggio;
-            etichettaSalvataggio.setText(testoSalvataggio);
-            etichettaSalvataggio.setTextFill(Color.BLACK);
-            indicatore.setFill(Color.GREEN);
-            etichettaMessaggio.setText("");
+            mostraEsito(TESTO_RIUSCITO + dataOra, COLORE_RIUSCITO);
         } else {
-            // In caso di errore non sovrascrivo dataOraUltimoSalvataggio
-            String testoSalvataggio = dataFormattata.isEmpty()
-                    ? "Esito salvataggio: Errore"
-                    : "Esito salvataggio: Errore (" + dataFormattata + ")";
-            this.messaggio = testoSalvataggio;
-            etichettaSalvataggio.setText(testoSalvataggio);
-            etichettaSalvataggio.setTextFill(Color.RED);
-            indicatore.setFill(Color.RED);
-
-            if (esito.getMessaggio() != null && !esito.getMessaggio().trim().isEmpty()) {
-                etichettaMessaggio.setText("- " + esito.getMessaggio());
-                etichettaMessaggio.setTextFill(Color.RED);
-            } else {
-                etichettaMessaggio.setText("");
-            }
+            // La data dell'ultimo salvataggio riuscito non viene sovrascritta
+            mostraEsito(TESTO_FALLITO + dataOra, COLORE_FALLITO);
         }
+        etichettaMessaggio.setText("");
     }
 
     /**
-     * @brief Mostra un messaggio testuale operativo nella barra di stato.
+     * @brief Mostra un messaggio operativo accanto all'esito del
+     *        salvataggio.
      *
-     * Visualizza un messaggio aggiuntivo nella barra senza modificare
-     * l'esito, data e ora dell'ultimo salvataggio registrato.
-     *
-     * @param[in] messaggio Testo da visualizzare nella barra di stato.
      * @pre `messaggio != null && !messaggio.trim().isEmpty()`.
-     * @post Il messaggio operativo è visualizzato nella barra di stato.
-     * @post `getDataOraUltimoSalvataggio()` resta invariato.
+     * @post La barra mostra `messaggio`; l'esito e
+     *       `getDataOraUltimoSalvataggio()` restano invariati.
+     *
+     * @param[in] messaggio Il testo da visualizzare.
      */
     public void mostraMessaggio(String messaggio) {
-        etichettaMessaggio.setText("- " + messaggio);
-        etichettaMessaggio.setTextFill(Color.BLACK);
+        etichettaMessaggio.setText(SEPARATORE_MESSAGGIO + messaggio);
     }
 
     /**
-     * @brief Restituisce data e ora dell'ultimo salvataggio riuscito (FI6.1d, IU1.1b).
+     * @brief Restituisce data e ora dell'ultimo salvataggio riuscito
+     *        (FI6.1d, IU1.1b).
      *
-     * @return Data e ora (`LocalDateTime`) dell'ultimo salvataggio completato
-     *         con successo, oppure `null` se nella sessione corrente non è
-     *         ancora stato effettuato alcun salvataggio riuscito.
-     * @post Lo stato interno della barra di stato non viene modificato.
-     * @see #aggiorna(EsitoSalvataggio)
+     * @post Lo stato della barra non viene modificato.
+     *
+     * @return Data e ora dell'ultimo salvataggio riuscito della sessione,
+     *         oppure null se non ne e' ancora stato effettuato alcuno.
+     *
+     * @see #aggiorna
      */
     public LocalDateTime getDataOraUltimoSalvataggio() {
         return dataOraUltimoSalvataggio;
+    }
+
+    // Aggiorna testo e colore dell'indicatore (comune ai due casi).
+    private void mostraEsito(String testo, Color coloreIndicatore) {
+        this.messaggio = testo;
+        etichettaSalvataggio.setText(testo);
+        indicatore.setFill(coloreIndicatore);
     }
 }
