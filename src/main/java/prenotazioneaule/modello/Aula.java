@@ -19,8 +19,8 @@ import java.util.Comparator;
  * Raccoglie i dati identificativi e logistici di un'aula (codice univoco, nome, edificio, piano e capienza) e mette a disposizione le costanti per la segnalazione degli errori di validazione e il comparatore per l'ordinamento alfabetico.
  *
  * @invariant Il codice identificativo dell'aula non e' nullo ne' vuoto e non cambia dopo la creazione.
- * @invariant La capienza dell'aula e' strettamente positiva (> 0).
- * @invariant Il piano dell'aula e' maggiore o uguale a zero (0 indica il piano terra).
+ * @invariant La capienza dell'aula e' compresa tra 1 e 400.
+ * @invariant Il piano dell'aula e' compreso tra -2 e 5 (0 = piano terra).
  *
  * @see ErroriValidazione
  * @see Archivio
@@ -68,8 +68,10 @@ public class Aula implements Serializable {
      */
     public static final Comparator<Aula> ORDINE_PER_NOME = Comparator.comparing(Aula::getNome, String.CASE_INSENSITIVE_ORDER);
     
-    private static final int PIANO_MINIMO = 0;     // 0 = piano terra (ED1.1)
-    private static final int CAPIENZA_MINIMA = 1;  // la capienza deve essere maggiore di zero (FI1.1d)
+    private static final int PIANO_MINIMO = -2;     // due piani interrati (ED1.1)
+    private static final int PIANO_MASSIMO = 5;     // 0 = piano terra (ED1.1)
+    private static final int CAPIENZA_MINIMA = 1;   // la capienza deve essere maggiore di zero (FI1.1d)
+    private static final int CAPIENZA_MASSIMA = 400; // limite superiore della capienza (ED1.1)
 
     private final String codice;
     private String nome;
@@ -80,7 +82,7 @@ public class Aula implements Serializable {
     /**
      * @brief Costruisce una nuova istanza di Aula con i dati anagrafici specificati.
      *
-     * @pre I dati forniti sono formalmente validi secondo #verificaDati (campi testuali non nulli ne' vuoti, piano >= 0 e capienza > 0).
+     * @pre I dati forniti sono formalmente validi secondo #verificaDati (campi testuali non nulli ne' vuoti con almeno una lettera o cifra, -2 <= piano <= 5 e 1 <= capienza <= 400).
      *
      * @post L'aula e' inizializzata con i valori passati come argomenti e soddisfa gli invarianti della classe.
      *
@@ -103,7 +105,7 @@ public class Aula implements Serializable {
     /**
      * @brief Verifica la validita' formale dei dati anagrafici di un'aula.
      *
-     * Controlla l'obbligatorieta' dei campi testuali (codice, nome ed edificio non nulli ne' costituiti da soli spazi), verifica che il piano sia maggiore o uguale a zero e che la capienza sia strettamente positiva (FI1.1a-FI1.1d, ED1.1).
+     * Controlla l'obbligatorieta' dei campi testuali (codice, nome ed edificio non nulli ne' costituiti da soli spazi e che contengono almeno una lettera o una cifra), verifica che il piano sia compreso tra -2 e 5 e che la capienza sia compresa tra 1 e 400 (FI1.1a-FI1.1d, ED1.1).
      *
      * @post Lo stato del sistema rimane invariato (metodo statico privo di effetti collaterali).
      *
@@ -122,18 +124,26 @@ public class Aula implements Serializable {
         // I controlli seguono l'ordine dei campi nel modulo, cosi' i messaggi compaiono nello stesso ordine.
         if (isTestoVuoto(codice)) {
             errori.aggiungi(CAMPO_CODICE, "Il codice identificativo e' obbligatorio.");
+        } else if (!contieneLetteraOCifra(codice)) {
+            errori.aggiungi(CAMPO_CODICE, "Il codice identificativo deve contenere almeno una lettera o una cifra.");
         }
         if (isTestoVuoto(nome)) {
             errori.aggiungi(CAMPO_NOME, "Il nome dell'aula e' obbligatorio.");
+        } else if (!contieneLetteraOCifra(nome)) {
+            errori.aggiungi(CAMPO_NOME, "Il nome dell'aula deve contenere almeno una lettera o una cifra.");
         }
         if (isTestoVuoto(edificio)) {
             errori.aggiungi(CAMPO_EDIFICIO, "L'edificio e' obbligatorio.");
+        } else if (!contieneLetteraOCifra(edificio)) {
+            errori.aggiungi(CAMPO_EDIFICIO, "L'edificio deve contenere almeno una lettera o una cifra.");
         }
-        if (piano < PIANO_MINIMO) {
-            errori.aggiungi(CAMPO_PIANO, "Il piano deve essere un numero intero maggiore o uguale a " + PIANO_MINIMO + ".");
+        if (piano < PIANO_MINIMO || piano > PIANO_MASSIMO) {
+            errori.aggiungi(CAMPO_PIANO, "Il piano deve essere un numero intero compreso tra "
+                    + PIANO_MINIMO + " e " + PIANO_MASSIMO + ".");
         }
-        if (capienza < CAPIENZA_MINIMA) {
-            errori.aggiungi(CAMPO_CAPIENZA, "La capienza deve essere un numero intero maggiore di zero.");
+        if (capienza < CAPIENZA_MINIMA || capienza > CAPIENZA_MASSIMA) {
+            errori.aggiungi(CAMPO_CAPIENZA, "La capienza deve essere un numero intero compreso tra "
+                    + CAPIENZA_MINIMA + " e " + CAPIENZA_MASSIMA + ".");
         }
         // L'unicita' del codice non si controlla qui: richiede l'archivio, quindi spetta al livello logica (FI1.1b).
         return errori;
@@ -142,6 +152,17 @@ public class Aula implements Serializable {
     private static boolean isTestoVuoto(String testo) {
         // Un campo composto da soli spazi conta come non compilato.
         return testo == null || testo.trim().isEmpty();
+    }
+    
+    private static boolean contieneLetteraOCifra(String testo) {
+        // Un testo fatto solo di punteggiatura o simboli (es. ".", "---") non identifica nulla.
+        // Si cerca almeno un carattere alfanumerico, cosi' restano validi trattini, spazi e lettere accentate.
+        for (int i = 0; i < testo.length(); i++) {
+            if (Character.isLetterOrDigit(testo.charAt(i))) {
+                return true;
+            }
+        }
+        return false;
     }
     
     /**
@@ -218,7 +239,7 @@ public class Aula implements Serializable {
     /**
      * @brief Aggiorna i dati anagrafici modificabili dell'aula.
      *
-     * @pre I nuovi dati forniti sono formalmente validi secondo #verificaDati (campi testuali non nulli ne' vuoti, piano >= 0 e capienza > 0).
+     * @pre I nuovi dati forniti sono formalmente validi secondo #verificaDati (campi testuali non nulli ne' vuoti con almeno una lettera o cifra, -2 <= piano <= 5 e 1 <= capienza <= 400).
      *
      * @post Il codice identificativo dell'aula (#getCodice) resta invariato, mentre nome, edificio, piano e capienza sono aggiornati ai nuovi valori e soddisfano gli invarianti della classe.
      *

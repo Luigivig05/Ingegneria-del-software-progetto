@@ -101,15 +101,77 @@ public class AulaTest {
         assertNull(errori.getMessaggio(Aula.CAMPO_PIANO));
         assertNull(errori.getMessaggio(Aula.CAMPO_CAPIENZA));
     }
+    
+    // =====================================================================
+    // verificaDati: testi composti solo da punteggiatura o simboli (ED1.1)
+    // =====================================================================
+
+    /** Condizione speciale: un codice di un solo simbolo (".") non e' ammesso. */
+    @Test
+    public void testVerificaDatiCodiceSoloPunteggiatura() {
+        ErroriValidazione errori = Aula.verificaDati(".", "Aula P3", "Edificio E", 1, 120);
+        assertNotNull(errori.getMessaggio(Aula.CAMPO_CODICE));
+    }
+
+    @Test
+    public void testVerificaDatiNomeSoloSimboli() {
+        ErroriValidazione errori = Aula.verificaDati("P3", "--- !!", "Edificio E", 1, 120);
+        assertNotNull(errori.getMessaggio(Aula.CAMPO_NOME));
+    }
+
+    @Test
+    public void testVerificaDatiEdificioSoloSimboli() {
+        ErroriValidazione errori = Aula.verificaDati("P3", "Aula P3", "#@*", 1, 120);
+        assertNotNull(errori.getMessaggio(Aula.CAMPO_EDIFICIO));
+    }
+
+    /** Il campo vuoto e il campo di soli simboli producono messaggi diversi. */
+    @Test
+    public void testVerificaDatiMessaggiCodiceDistinti() {
+        String vuoto = Aula.verificaDati("", "Aula P3", "Edificio E", 1, 120).getMessaggio(Aula.CAMPO_CODICE);
+        String simboli = Aula.verificaDati(".", "Aula P3", "Edificio E", 1, 120).getMessaggio(Aula.CAMPO_CODICE);
+        assertNotEquals(vuoto, simboli);
+    }
+
+    /** Trattini, spazi, parentesi e lettere accentate sono ammessi insieme a lettere e cifre. */
+    @Test
+    public void testVerificaDatiTestiConTrattiniESimboliAmmessi() {
+        assertTrue(Aula.verificaDati("LAB-S2", "Aula F1 - Ventre (Lab.)", "Edificio F3 - Città", 1, 120).isVuoto());
+    }
+
+    /** Valore limite: un codice di una sola cifra e' ammesso. */
+    @Test
+    public void testVerificaDatiCodiceUnaCifra() {
+        assertTrue(Aula.verificaDati("7", "Aula 7", "Edificio E", 1, 120).isVuoto());
+    }
 
     // =====================================================================
     // verificaDati: piano e capienza (ED1.1, FI1.1d)
     // =====================================================================
 
-    /** Valore limite: un piano sotto il piano terra non e' ammesso. */
+    /** Valore limite: il piano minimo ammesso (-2) e' valido. */
     @Test
-    public void testVerificaDatiPianoNegativo() {
-        ErroriValidazione errori = Aula.verificaDati("P3", "Aula P3", "Edificio E", -1, 120);
+    public void testVerificaDatiPianoMinimo() {
+        assertTrue(Aula.verificaDati("P3", "Aula P3", "Edificio E", -2, 120).isVuoto());
+    }
+
+    /** Valore limite: il piano massimo ammesso (5) e' valido. */
+    @Test
+    public void testVerificaDatiPianoMassimo() {
+        assertTrue(Aula.verificaDati("P3", "Aula P3", "Edificio E", 5, 120).isVuoto());
+    }
+
+    /** Valore limite: il primo piano sotto il minimo (-3) non e' ammesso. */
+    @Test
+    public void testVerificaDatiPianoSottoMinimo() {
+        ErroriValidazione errori = Aula.verificaDati("P3", "Aula P3", "Edificio E", -3, 120);
+        assertNotNull(errori.getMessaggio(Aula.CAMPO_PIANO));
+    }
+
+    /** Valore limite: il primo piano sopra il massimo (6) non e' ammesso. */
+    @Test
+    public void testVerificaDatiPianoSopraMassimo() {
+        ErroriValidazione errori = Aula.verificaDati("P3", "Aula P3", "Edificio E", 6, 120);
         assertNotNull(errori.getMessaggio(Aula.CAMPO_PIANO));
     }
 
@@ -125,11 +187,24 @@ public class AulaTest {
         ErroriValidazione errori = Aula.verificaDati("P3", "Aula P3", "Edificio E", 1, -10);
         assertNotNull(errori.getMessaggio(Aula.CAMPO_CAPIENZA));
     }
+    
+    /** Valore limite: la capienza massima ammessa (400) e' valida. */
+    @Test
+    public void testVerificaDatiCapienzaMassima() {
+        assertTrue(Aula.verificaDati("P3", "Aula P3", "Edificio E", 1, 400).isVuoto());
+    }
+
+    /** Valore limite: la prima capienza sopra il massimo (401) non e' ammessa. */
+    @Test
+    public void testVerificaDatiCapienzaSopraMassimo() {
+        ErroriValidazione errori = Aula.verificaDati("P3", "Aula P3", "Edificio E", 1, 401);
+        assertNotNull(errori.getMessaggio(Aula.CAMPO_CAPIENZA));
+    }
 
     /** Condizione speciale: tutti i campi errati vengono segnalati insieme, ciascuno sul proprio campo. */
     @Test
     public void testVerificaDatiTuttiErrati() {
-        ErroriValidazione errori = Aula.verificaDati(null, "", "  ", -1, 0);
+        ErroriValidazione errori = Aula.verificaDati(null, "", "  ", -3, 0);
         assertNotNull(errori.getMessaggio(Aula.CAMPO_CODICE));
         assertNotNull(errori.getMessaggio(Aula.CAMPO_NOME));
         assertNotNull(errori.getMessaggio(Aula.CAMPO_EDIFICIO));
