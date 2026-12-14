@@ -49,7 +49,6 @@ import prenotazioneaule.modello.Conflitto;
  *
  * @see EsitoSalvataggio
  * @see EsitoNotifica
- * @see BarraStato#aggiorna
  */
 public class EsitoOperazione {
     private final String messaggio;
