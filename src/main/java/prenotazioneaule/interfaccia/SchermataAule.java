@@ -78,12 +78,10 @@ public class SchermataAule extends VBox {
             + "-fx-text-fill: #1e293b; -fx-font-weight: bold; -fx-padding: 9 20 9 20; "
             + "-fx-background-radius: 8; -fx-border-radius: 8;";
 
-    // Messaggi di errore mostrati sotto i campi dei moduli
-    private static final String ERR_CODICE = "Il codice identificativo è obbligatorio.";
-    private static final String ERR_NOME = "Il nome dell'aula è obbligatorio.";
-    private static final String ERR_EDIFICIO = "L'edificio è obbligatorio.";
-    private static final String ERR_PIANO = "Inserire un numero intero (0 = piano terra).";
-    private static final String ERR_CAPIENZA = "La capienza deve essere un intero maggiore di zero (FI1.1d).";
+    // Messaggi di errore mostrati sotto piano e capienza quando il valore scritto non e' valido
+    // (per i campi vuoti basta l'asterisco rosso)
+    private static final String ERR_PIANO = "Inserire un numero intero\n(0 = piano terra).";
+    private static final String ERR_CAPIENZA = "Inserire un numero intero\nmaggiore di zero.";
 
     private ServizioAule servizioAule;
     private Aula aulaSelezionata;
@@ -369,12 +367,12 @@ public class SchermataAule extends VBox {
         txtPiano.setPromptText("0");
         TextField txtCapienza = new TextField();
         txtCapienza.setPromptText("120");
-        // All'apertura tutti i campi sono vuoti, quindi gli errori sono già visibili
-        Label lblErrCodice = new Label(ERR_CODICE);
-        Label lblErrNome = new Label(ERR_NOME);
-        Label lblErrEdificio = new Label(ERR_EDIFICIO);
-        Label lblErrPiano = new Label(ERR_PIANO);
-        Label lblErrCapienza = new Label(ERR_CAPIENZA);
+        // Etichette di errore, vuote finche' non c'e' un valore non valido
+        Label lblErrCodice = new Label();
+        Label lblErrNome = new Label();
+        Label lblErrEdificio = new Label(); // sempre vuota: tiene allineati i tre campi della riga
+        Label lblErrPiano = new Label();
+        Label lblErrCapienza = new Label();
 
         // Ogni campo: etichetta con asterisco rosso, casella di testo e messaggio di errore
         String[] titoli = {"Codice Identificativo ", "Nome Aula ", "Edificio ", "Piano (0 = Terra) ", "Capienza Max "};
@@ -436,11 +434,10 @@ public class SchermataAule extends VBox {
                 // resta null: la capienza non e' un intero
             }
             boolean capienzaOk = capienza != null && capienza > 0;
-            lblErrCodice.setText(codice.isEmpty() ? ERR_CODICE : "");
-            lblErrNome.setText(nome.isEmpty() ? ERR_NOME : "");
-            lblErrEdificio.setText(edificio.isEmpty() ? ERR_EDIFICIO : "");
-            lblErrPiano.setText(piano == null ? ERR_PIANO : "");
-            lblErrCapienza.setText(capienzaOk ? "" : ERR_CAPIENZA);
+            lblErrCodice.setText("");
+            lblErrNome.setText("");
+            lblErrPiano.setText(piano == null && !txtPiano.getText().trim().isEmpty() ? ERR_PIANO : "");
+            lblErrCapienza.setText(capienzaOk || txtCapienza.getText().trim().isEmpty() ? "" : ERR_CAPIENZA);
             boolean valido = !codice.isEmpty() && !nome.isEmpty() && !edificio.isEmpty() && piano != null && capienzaOk;
             if (valido) {
                 // Controlli del modello (es. piano negativo): il messaggio compare sotto il codice
@@ -451,6 +448,8 @@ public class SchermataAule extends VBox {
                 }
             }
             pulsanteConferma.setDisable(!valido);
+            // La finestra si adatta all'altezza dei messaggi di errore (vanno su due righe)
+            dialogo.getDialogPane().getScene().getWindow().sizeToScene();
         };
         for (TextField campo : campi) {
             campo.textProperty().addListener(validazione);
@@ -504,7 +503,7 @@ public class SchermataAule extends VBox {
         TextField txtCapienza = new TextField(String.valueOf(aula.getCapienza()));
         // I dati di partenza sono validi: all'apertura non c'è nessun errore
         Label lblErrNome = new Label();
-        Label lblErrEdificio = new Label();
+        Label lblErrEdificio = new Label(); // sempre vuota: tiene allineati i tre campi della riga
         Label lblErrPiano = new Label();
         Label lblErrCapienza = new Label();
 
@@ -570,10 +569,9 @@ public class SchermataAule extends VBox {
                 // resta null: la capienza non e' un intero
             }
             boolean capienzaOk = capienza != null && capienza > 0;
-            lblErrNome.setText(nome.isEmpty() ? ERR_NOME : "");
-            lblErrEdificio.setText(edificio.isEmpty() ? ERR_EDIFICIO : "");
-            lblErrPiano.setText(piano == null ? ERR_PIANO : "");
-            lblErrCapienza.setText(capienzaOk ? "" : ERR_CAPIENZA);
+            lblErrNome.setText("");
+            lblErrPiano.setText(piano == null && !txtPiano.getText().trim().isEmpty() ? ERR_PIANO : "");
+            lblErrCapienza.setText(capienzaOk || txtCapienza.getText().trim().isEmpty() ? "" : ERR_CAPIENZA);
             boolean valido = !nome.isEmpty() && !edificio.isEmpty() && piano != null && capienzaOk;
             if (valido) {
                 // Controlli del modello (es. piano negativo): il messaggio compare sotto il nome
@@ -584,6 +582,8 @@ public class SchermataAule extends VBox {
                 }
             }
             pulsanteConferma.setDisable(!valido);
+            // La finestra si adatta all'altezza dei messaggi di errore (vanno su due righe)
+            dialogo.getDialogPane().getScene().getWindow().sizeToScene();
         };
         for (int i = 1; i < campi.length; i++) {
             campi[i].textProperty().addListener(validazione);
@@ -666,11 +666,11 @@ public class SchermataAule extends VBox {
         VBox boxDomanda = new VBox(2, new HBox(lblDomanda, lblAula), lblEdificio);
 
         // Riquadro rosso con il numero di prenotazioni future che verranno eliminate (IU3.5)
-        Label lblPunto1 = new Label("• Prenotazioni future che verranno eliminate: ");
+        Label lblPunto1 = new Label("- Prenotazioni future che verranno eliminate: ");
         lblPunto1.setStyle("-fx-font-size: 13px; -fx-text-fill: #881337;");
         Label lblConteggio = new Label(String.valueOf(prenotazioniFuture));
         lblConteggio.setStyle("-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #881337;");
-        Label lblPunto2 = new Label("• Le eventuali prenotazioni passate resteranno conservate nello storico.");
+        Label lblPunto2 = new Label("- Le eventuali prenotazioni passate resteranno conservate nello storico.");
         lblPunto2.setStyle("-fx-font-size: 13px; -fx-text-fill: #881337;");
         lblPunto2.setWrapText(true);
         VBox boxAvviso = new VBox(8, new HBox(lblPunto1, lblConteggio), lblPunto2);
