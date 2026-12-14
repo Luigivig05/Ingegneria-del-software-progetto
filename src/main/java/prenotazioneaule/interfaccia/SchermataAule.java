@@ -16,10 +16,8 @@ import java.util.List;
 import java.util.Optional;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.value.ChangeListener;
-import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
-import javafx.event.EventHandler;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.geometry.Side;
@@ -35,13 +33,11 @@ import javafx.scene.control.RadioButton;
 import javafx.scene.control.Separator;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableColumn.CellDataFeatures;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
-import javafx.util.Callback;
 import prenotazioneaule.logica.EsitoOperazione;
 import prenotazioneaule.logica.OperazioneRifiutataException;
 import prenotazioneaule.logica.ServizioAule;
@@ -65,6 +61,30 @@ import prenotazioneaule.persistenza.ErrorePersistenzaException;
  * @see GestoreMessaggi
  */
 public class SchermataAule extends VBox {
+
+    // Stili dei moduli di inserimento e modifica
+    private static final String STILE_TITOLO_DIALOGO = "-fx-font-size: 19px; -fx-font-weight: bold; -fx-text-fill: #0f172a;";
+    private static final String STILE_ETICHETTA = "-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: #1e293b;";
+    private static final String STILE_ASTERISCO = "-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: #e11d48;";
+    private static final String STILE_INPUT = "-fx-background-color: white; -fx-border-color: #cbd5e1; "
+            + "-fx-border-width: 1; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 9 12 9 12;";
+    private static final String STILE_INPUT_DISABILITATO = "-fx-background-color: #f1f5f9; -fx-text-fill: #64748b; "
+            + "-fx-border-color: #cbd5e1; -fx-border-width: 1; -fx-border-radius: 8; "
+            + "-fx-background-radius: 8; -fx-padding: 9 12 9 12; -fx-opacity: 1.0;";
+    private static final String STILE_ERRORE = "-fx-text-fill: #e11d48; -fx-font-size: 11px;";
+    private static final String STILE_CONFERMA = "-fx-background-color: #1d63dc; -fx-text-fill: white; -fx-font-weight: bold; "
+            + "-fx-padding: 9 22 9 22; -fx-background-radius: 8;";
+    private static final String STILE_ANNULLA = "-fx-background-color: white; -fx-border-color: #cbd5e1; -fx-border-width: 1; "
+            + "-fx-text-fill: #1e293b; -fx-font-weight: bold; -fx-padding: 9 20 9 20; "
+            + "-fx-background-radius: 8; -fx-border-radius: 8;";
+
+    // Messaggi di errore mostrati sotto i campi dei moduli
+    private static final String ERR_CODICE = "Il codice identificativo è obbligatorio.";
+    private static final String ERR_NOME = "Il nome dell'aula è obbligatorio.";
+    private static final String ERR_EDIFICIO = "L'edificio è obbligatorio.";
+    private static final String ERR_PIANO = "Inserire un numero intero (0 = piano terra).";
+    private static final String ERR_CAPIENZA = "La capienza deve essere un intero maggiore di zero (FI1.1d).";
+
     private ServizioAule servizioAule;
     private Aula aulaSelezionata;
     private BarraStato barraStato;
@@ -93,7 +113,6 @@ public class SchermataAule extends VBox {
         this.servizioAule = servizioAule;
         this.barraStato = barraStato;
         this.aulaSelezionata = null;
-
         setSpacing(16);
         setPadding(new Insets(24));
 
@@ -102,298 +121,181 @@ public class SchermataAule extends VBox {
         titoloPagina.setStyle("-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #0f172a;");
         titoloPagina.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(titoloPagina, Priority.ALWAYS);
-
         Button btnNuovaAula = new Button("+ Nuova aula");
-        btnNuovaAula.setStyle(
-                "-fx-background-color: #1d63dc; -fx-text-fill: white; "
+        btnNuovaAula.setStyle("-fx-background-color: #1d63dc; -fx-text-fill: white; "
                 + "-fx-font-weight: bold; -fx-padding: 8 16 8 16; -fx-background-radius: 8;");
-
         btnModifica = new Button("Modifica");
         btnModifica.setStyle("-fx-padding: 8 16 8 16; -fx-background-radius: 8;");
         btnModifica.setDisable(true);
-
         btnElimina = new Button("Elimina");
         btnElimina.setStyle("-fx-text-fill: red; -fx-padding: 8 16 8 16; -fx-background-radius: 8;");
         btnElimina.setDisable(true);
-
         HBox intestazione = new HBox(10, titoloPagina, btnNuovaAula, btnModifica, btnElimina);
         intestazione.setAlignment(Pos.CENTER_LEFT);
 
-        // Barra dei filtri di ricerca
-        Label lblCodice = new Label("Codice Identificativo");
-        lblCodice.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #334155;");
+        // Barra dei filtri di ricerca (FI1.5a-FI1.5d)
         txtFiltroCodice = new TextField();
         txtFiltroCodice.setPromptText("Es. F1, LAB...");
-        VBox boxFiltroCodice = new VBox(4, lblCodice, txtFiltroCodice);
-        HBox.setHgrow(boxFiltroCodice, Priority.ALWAYS);
-
-        Label lblNome = new Label("Nome Aula");
-        lblNome.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #334155;");
         txtFiltroNome = new TextField();
         txtFiltroNome.setPromptText("Es. Ventre, Seminari...");
-        VBox boxFiltroNome = new VBox(4, lblNome, txtFiltroNome);
-        HBox.setHgrow(boxFiltroNome, Priority.ALWAYS);
-
-        Label lblCapienza = new Label("Capienza Minima (posti)");
-        lblCapienza.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #334155;");
         txtFiltroCapienza = new TextField();
         txtFiltroCapienza.setPromptText("Es. 100");
-        VBox boxFiltroCapienza = new VBox(4, lblCapienza, txtFiltroCapienza);
-        HBox.setHgrow(boxFiltroCapienza, Priority.ALWAYS);
+        String[] etichetteFiltri = {"Codice Identificativo", "Nome Aula", "Capienza Minima (posti)"};
+        TextField[] campiFiltri = {txtFiltroCodice, txtFiltroNome, txtFiltroCapienza};
+        HBox barraFiltri = new HBox(12);
+        for (int i = 0; i < campiFiltri.length; i++) {
+            Label etichetta = new Label(etichetteFiltri[i]);
+            etichetta.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #334155;");
+            VBox boxFiltro = new VBox(4, etichetta, campiFiltri[i]);
+            HBox.setHgrow(boxFiltro, Priority.ALWAYS);
+            barraFiltri.getChildren().add(boxFiltro);
+        }
 
-        // Suggerimenti mentre si scrive nei filtri
-        final ContextMenu suggerimentiCodice = new ContextMenu();
-        txtFiltroCodice.textProperty().addListener(new ChangeListener<String>() {
-            @Override
-            public void changed(ObservableValue<? extends String> obs, String vecchio, String nuovo) {
-                suggerimentiCodice.getItems().clear();
-                String testo = (nuovo == null) ? "" : nuovo.trim().toLowerCase();
-                if (testo.isEmpty()) {
-                    suggerimentiCodice.hide();
-                    return;
-                }
-                List<Aula> tutte = servizioAule.elenco();
-                for (int i = 0; i < tutte.size() && suggerimentiCodice.getItems().size() < 6; i++) {
-                    final String codice = tutte.get(i).getCodice();
-                    if (codice.toLowerCase().contains(testo)) {
-                        MenuItem voce = new MenuItem(codice + " - " + tutte.get(i).getNome());
-                        voce.setOnAction(new EventHandler<ActionEvent>() {
-                            @Override
-                            public void handle(ActionEvent e) {
-                                txtFiltroCodice.setText(codice);
-                                suggerimentiCodice.hide();
-                            }
-                        });
-                        suggerimentiCodice.getItems().add(voce);
-                    }
-                }
-                if (!suggerimentiCodice.getItems().isEmpty()) {
-                    suggerimentiCodice.show(txtFiltroCodice, Side.BOTTOM, 0, 0);
-                } else {
-                    suggerimentiCodice.hide();
+        // Suggerimenti mentre si scrive (IU1.2b): al massimo 6 voci
+        ContextMenu suggerimentiCodice = new ContextMenu();
+        txtFiltroCodice.textProperty().addListener((obs, vecchio, nuovo) -> {
+            suggerimentiCodice.getItems().clear();
+            String testo = nuovo == null ? "" : nuovo.trim().toLowerCase();
+            for (Aula a : servizioAule.elenco()) {
+                if (!testo.isEmpty() && suggerimentiCodice.getItems().size() < 6 && a.getCodice().toLowerCase().contains(testo)) {
+                    MenuItem voce = new MenuItem(a.getCodice() + " - " + a.getNome());
+                    voce.setOnAction(e -> {
+                        txtFiltroCodice.setText(a.getCodice());
+                        suggerimentiCodice.hide();
+                    });
+                    suggerimentiCodice.getItems().add(voce);
                 }
             }
+            if (suggerimentiCodice.getItems().isEmpty()) {
+                suggerimentiCodice.hide();
+            } else {
+                suggerimentiCodice.show(txtFiltroCodice, Side.BOTTOM, 0, 0);
+            }
         });
-
-        final ContextMenu suggerimentiNome = new ContextMenu();
-        txtFiltroNome.textProperty().addListener(new ChangeListener<String>() {
-            @Override
-            public void changed(ObservableValue<? extends String> obs, String vecchio, String nuovo) {
-                suggerimentiNome.getItems().clear();
-                String testo = (nuovo == null) ? "" : nuovo.trim().toLowerCase();
-                if (testo.isEmpty()) {
-                    suggerimentiNome.hide();
-                    return;
+        ContextMenu suggerimentiNome = new ContextMenu();
+        txtFiltroNome.textProperty().addListener((obs, vecchio, nuovo) -> {
+            suggerimentiNome.getItems().clear();
+            String testo = nuovo == null ? "" : nuovo.trim().toLowerCase();
+            for (Aula a : servizioAule.elenco()) {
+                if (!testo.isEmpty() && suggerimentiNome.getItems().size() < 6 && a.getNome().toLowerCase().contains(testo)) {
+                    MenuItem voce = new MenuItem(a.getNome() + " (" + a.getCodice() + ")");
+                    voce.setOnAction(e -> {
+                        txtFiltroNome.setText(a.getNome());
+                        suggerimentiNome.hide();
+                    });
+                    suggerimentiNome.getItems().add(voce);
                 }
-                List<Aula> tutte = servizioAule.elenco();
-                for (int i = 0; i < tutte.size() && suggerimentiNome.getItems().size() < 6; i++) {
-                    final String nome = tutte.get(i).getNome();
-                    if (nome.toLowerCase().contains(testo)) {
-                        MenuItem voce = new MenuItem(nome + " (" + tutte.get(i).getCodice() + ")");
-                        voce.setOnAction(new EventHandler<ActionEvent>() {
-                            @Override
-                            public void handle(ActionEvent e) {
-                                txtFiltroNome.setText(nome);
-                                suggerimentiNome.hide();
-                            }
-                        });
-                        suggerimentiNome.getItems().add(voce);
-                    }
-                }
-                if (!suggerimentiNome.getItems().isEmpty()) {
-                    suggerimentiNome.show(txtFiltroNome, Side.BOTTOM, 0, 0);
-                } else {
-                    suggerimentiNome.hide();
-                }
+            }
+            if (suggerimentiNome.getItems().isEmpty()) {
+                suggerimentiNome.hide();
+            } else {
+                suggerimentiNome.show(txtFiltroNome, Side.BOTTOM, 0, 0);
             }
         });
 
         Button btnCerca = new Button("Cerca");
         btnCerca.setPrefWidth(150);
-        btnCerca.setStyle(
-                "-fx-background-color: #0f172a; -fx-text-fill: white; "
+        btnCerca.setStyle("-fx-background-color: #0f172a; -fx-text-fill: white; "
                 + "-fx-font-weight: bold; -fx-padding: 8 18 8 18; -fx-background-radius: 6;");
-
         Button btnAzzeraFiltri = new Button("Azzera Filtri");
         btnAzzeraFiltri.setStyle("-fx-padding: 8 14 8 14; -fx-background-radius: 6;");
-
-        HBox barraFiltri = new HBox(12, boxFiltroCodice, boxFiltroNome, boxFiltroCapienza, btnCerca, btnAzzeraFiltri);
+        barraFiltri.getChildren().addAll(btnCerca, btnAzzeraFiltri);
         barraFiltri.setAlignment(Pos.BOTTOM_LEFT);
         barraFiltri.setPadding(new Insets(14));
-        barraFiltri.setStyle(
-                "-fx-background-color: white; -fx-border-color: #e2e8f0; "
+        barraFiltri.setStyle("-fx-background-color: white; -fx-border-color: #e2e8f0; "
                 + "-fx-border-width: 1; -fx-background-radius: 10; -fx-border-radius: 10;");
 
-        // Tabella delle aule
+        // Tabella delle aule (FI1.4, IU1.2a)
         tabellaAule = new TableView<>();
         lblTabellaVuota = new Label("Nessuna aula presente in archivio.");
         tabellaAule.setPlaceholder(lblTabellaVuota);
         tabellaAule.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
+        // Colonna "SEL.": pallino che segue la riga selezionata
         TableColumn<Aula, Void> colSel = new TableColumn<>("SEL.");
         colSel.setMinWidth(55);
         colSel.setMaxWidth(55);
         colSel.setSortable(false);
-        colSel.setCellFactory(new Callback<TableColumn<Aula, Void>, TableCell<Aula, Void>>() {
+        colSel.setCellFactory(colonna -> new TableCell<Aula, Void>() {
+            private final RadioButton radio = new RadioButton();
+            {
+                radio.setOnAction(e -> tabellaAule.getSelectionModel().select(getIndex()));
+            }
+
             @Override
-            public TableCell<Aula, Void> call(TableColumn<Aula, Void> param) {
-                return new TableCell<Aula, Void>() {
-                    private final RadioButton radio = new RadioButton();
-
-                    {
-                        radio.setOnAction(new EventHandler<ActionEvent>() {
-                            @Override
-                            public void handle(ActionEvent event) {
-                                tabellaAule.getSelectionModel().select(getIndex());
-                            }
-                        });
-                    }
-
-                    @Override
-                    protected void updateItem(Void item, boolean empty) {
-                        super.updateItem(item, empty);
-                        if (empty) {
-                            setGraphic(null);
-                        } else {
-                            radio.setSelected(getIndex() == tabellaAule.getSelectionModel().getSelectedIndex());
-                            setGraphic(radio);
-                            setAlignment(Pos.CENTER);
-                        }
-                    }
-                };
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty) {
+                    setGraphic(null);
+                } else {
+                    radio.setSelected(getIndex() == tabellaAule.getSelectionModel().getSelectedIndex());
+                    setGraphic(radio);
+                    setAlignment(Pos.CENTER);
+                }
             }
         });
-
         TableColumn<Aula, String> colCodice = new TableColumn<>("CODICE ID");
-        colCodice.setCellValueFactory(new Callback<CellDataFeatures<Aula, String>, ObservableValue<String>>() {
-            @Override
-            public ObservableValue<String> call(CellDataFeatures<Aula, String> cella) {
-                return new SimpleStringProperty(cella.getValue().getCodice());
-            }
-        });
-
+        colCodice.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCodice()));
         TableColumn<Aula, String> colNome = new TableColumn<>("NOME AULA");
-        colNome.setCellValueFactory(new Callback<CellDataFeatures<Aula, String>, ObservableValue<String>>() {
-            @Override
-            public ObservableValue<String> call(CellDataFeatures<Aula, String> cella) {
-                return new SimpleStringProperty(cella.getValue().getNome());
-            }
-        });
-
+        colNome.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNome()));
         TableColumn<Aula, String> colEdificio = new TableColumn<>("EDIFICIO");
-        colEdificio.setCellValueFactory(new Callback<CellDataFeatures<Aula, String>, ObservableValue<String>>() {
-            @Override
-            public ObservableValue<String> call(CellDataFeatures<Aula, String> cella) {
-                return new SimpleStringProperty(cella.getValue().getEdificio());
-            }
-        });
-
+        colEdificio.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getEdificio()));
         TableColumn<Aula, String> colPiano = new TableColumn<>("PIANO");
-        colPiano.setCellValueFactory(new Callback<CellDataFeatures<Aula, String>, ObservableValue<String>>() {
-            @Override
-            public ObservableValue<String> call(CellDataFeatures<Aula, String> cella) {
-                int piano = cella.getValue().getPiano();
-                String testoPiano = (piano == 0) ? "Terra (0)" : String.valueOf(piano);
-                return new SimpleStringProperty(testoPiano);
-            }
-        });
-
+        colPiano.setCellValueFactory(c -> new SimpleStringProperty(
+                c.getValue().getPiano() == 0 ? "Terra (0)" : String.valueOf(c.getValue().getPiano())));
         TableColumn<Aula, String> colCapienza = new TableColumn<>("CAPIENZA");
-        colCapienza.setCellValueFactory(new Callback<CellDataFeatures<Aula, String>, ObservableValue<String>>() {
-            @Override
-            public ObservableValue<String> call(CellDataFeatures<Aula, String> cella) {
-                return new SimpleStringProperty(cella.getValue().getCapienza() + " posti");
-            }
-        });
-
+        colCapienza.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCapienza() + " posti"));
         tabellaAule.getColumns().addAll(colSel, colCodice, colNome, colEdificio, colPiano, colCapienza);
         VBox.setVgrow(tabellaAule, Priority.ALWAYS);
 
-        // Selezione riga tabella
-        tabellaAule.getSelectionModel().selectedItemProperty().addListener(new ChangeListener<Aula>() {
-            @Override
-            public void changed(ObservableValue<? extends Aula> obs, Aula vecchia, Aula nuova) {
-                aulaSelezionata = nuova;
-                boolean nessunaSelezione = (nuova == null);
-                btnModifica.setDisable(nessunaSelezione);
-                btnElimina.setDisable(nessunaSelezione);
-                tabellaAule.refresh();
-            }
+        // Modifica ed Elimina attivi solo con un'aula selezionata (IU1.2d, IU4.1)
+        tabellaAule.getSelectionModel().selectedItemProperty().addListener((obs, vecchia, nuova) -> {
+            aulaSelezionata = nuova;
+            btnModifica.setDisable(nuova == null);
+            btnElimina.setDisable(nuova == null);
+            tabellaAule.refresh();
         });
 
-        // Pulsanti barra filtri
-        btnCerca.setOnAction(new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent e) {
-                suggerimentiCodice.hide();
-                suggerimentiNome.hide();
-
-                String codice = txtFiltroCodice.getText().trim();
-                String nome = txtFiltroNome.getText().trim();
-                String testoCapienza = txtFiltroCapienza.getText().trim();
-
-                if (codice.isEmpty()) {
-                    codice = null;
+        btnCerca.setOnAction(e -> {
+            suggerimentiCodice.hide();
+            suggerimentiNome.hide();
+            String codice = txtFiltroCodice.getText().trim();
+            String nome = txtFiltroNome.getText().trim();
+            String testoCapienza = txtFiltroCapienza.getText().trim();
+            Integer capienzaMin = null;
+            if (!testoCapienza.isEmpty()) {
+                try {
+                    capienzaMin = Integer.parseInt(testoCapienza);
+                } catch (NumberFormatException ex) {
+                    new GestoreMessaggi().mostraErrore("La capienza minima deve essere un numero intero valido.");
+                    return;
                 }
-                if (nome.isEmpty()) {
-                    nome = null;
-                }
-
-                Integer capienzaMin = null;
-                if (!testoCapienza.isEmpty()) {
-                    try {
-                        capienzaMin = Integer.parseInt(testoCapienza);
-                        if (capienzaMin <= 0) {
-                            new GestoreMessaggi().mostraErrore(
-                                    "La capienza minima deve essere un numero intero maggiore di zero.");
-                            return;
-                        }
-                    } catch (NumberFormatException ex) {
-                        new GestoreMessaggi().mostraErrore(
-                                "La capienza minima deve essere un numero intero valido.");
-                        return;
-                    }
-                }
-
-                cercaAule(new CriteriRicercaAula(nome, codice, capienzaMin));
-            }
-        });
-
-        btnAzzeraFiltri.setOnAction(new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent e) {
-                txtFiltroCodice.clear();
-                txtFiltroNome.clear();
-                txtFiltroCapienza.clear();
-                suggerimentiCodice.hide();
-                suggerimentiNome.hide();
-                visualizzaElenco();
-            }
-        });
-
-        // Pulsanti azioni principali
-        btnNuovaAula.setOnAction(new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent e) {
-                inserisciAula(null);
-            }
-        });
-
-        btnModifica.setOnAction(new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent e) {
-                if (aulaSelezionata != null) {
-                    modificaAula(aulaSelezionata);
+                if (capienzaMin <= 0) {
+                    new GestoreMessaggi().mostraErrore("La capienza minima deve essere un numero intero maggiore di zero.");
+                    return;
                 }
             }
+            // Un campo vuoto non partecipa alla ricerca (null)
+            cercaAule(new CriteriRicercaAula(nome.isEmpty() ? null : nome, codice.isEmpty() ? null : codice, capienzaMin));
+        });
+        btnAzzeraFiltri.setOnAction(e -> {
+            txtFiltroCodice.clear();
+            txtFiltroNome.clear();
+            txtFiltroCapienza.clear();
+            suggerimentiCodice.hide();
+            suggerimentiNome.hide();
+            visualizzaElenco();
         });
 
-        btnElimina.setOnAction(new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent e) {
-                if (aulaSelezionata != null) {
-                    eliminaAula(aulaSelezionata);
-                }
+        btnNuovaAula.setOnAction(e -> inserisciAula(null));
+        btnModifica.setOnAction(e -> {
+            if (aulaSelezionata != null) {
+                modificaAula(aulaSelezionata);
+            }
+        });
+        btnElimina.setOnAction(e -> {
+            if (aulaSelezionata != null) {
+                eliminaAula(aulaSelezionata);
             }
         });
 
@@ -409,13 +311,10 @@ public class SchermataAule extends VBox {
      * @post La schermata mostra l'elenco aggiornato delle aule presenti nel sistema.
      */
     public void visualizzaElenco() {
-        List<Aula> aule = servizioAule.elenco();
         lblTabellaVuota.setText("Nessuna aula presente in archivio.");
+        // Togliere la selezione disattiva anche Modifica ed Elimina (vedi listener della tabella)
         tabellaAule.getSelectionModel().clearSelection();
-        aulaSelezionata = null;
-        btnModifica.setDisable(true);
-        btnElimina.setDisable(true);
-        tabellaAule.setItems(FXCollections.observableArrayList(aule));
+        tabellaAule.setItems(FXCollections.observableArrayList(servizioAule.elenco()));
     }
 
     /**
@@ -433,8 +332,9 @@ public class SchermataAule extends VBox {
      *       in caso contrario viene mostrato un messaggio di errore.
      */
     public EsitoOperazione inserisciAula(Aula aula) {
-        final GestoreMessaggi gestoreMessaggi = new GestoreMessaggi();
+        GestoreMessaggi gestoreMessaggi = new GestoreMessaggi();
 
+        // Aula già compilata: viene registrata direttamente
         if (aula != null) {
             try {
                 EsitoOperazione esito = servizioAule.inserisci(aula);
@@ -444,248 +344,130 @@ public class SchermataAule extends VBox {
                 return esito;
             } catch (ValidazioneException ex) {
                 gestoreMessaggi.mostraErrore(ex.getErrori().getMessaggio());
-                return null;
             } catch (OperazioneRifiutataException | ErrorePersistenzaException ex) {
                 gestoreMessaggi.mostraErrore(ex.getMessage());
-                return null;
             }
+            return null;
         }
 
+        // Altrimenti si apre il modulo di inserimento (IU2.1, IU2.5)
         Dialog<ButtonType> dialogo = new Dialog<>();
         dialogo.setTitle("Inserisci Nuova Aula");
         dialogo.getDialogPane().setPrefWidth(540);
         dialogo.getDialogPane().setStyle("-fx-background-color: white;");
+        ButtonType tipoConferma = new ButtonType("Conferma", ButtonData.OK_DONE);
+        ButtonType tipoAnnulla = new ButtonType("Annulla", ButtonData.CANCEL_CLOSE);
+        dialogo.getDialogPane().getButtonTypes().addAll(tipoAnnulla, tipoConferma);
 
-        ButtonType btnConfermaType = new ButtonType("Conferma", ButtonData.OK_DONE);
-        ButtonType btnAnnullaType = new ButtonType("Annulla", ButtonData.CANCEL_CLOSE);
-        dialogo.getDialogPane().getButtonTypes().addAll(btnAnnullaType, btnConfermaType);
+        TextField txtCodice = new TextField();
+        txtCodice.setPromptText("ES. F1, LAB-S2");
+        TextField txtNome = new TextField();
+        txtNome.setPromptText("Es. Aula F1 - Ventre");
+        TextField txtEdificio = new TextField();
+        txtEdificio.setPromptText("Es. Edificio F3");
+        TextField txtPiano = new TextField();
+        txtPiano.setPromptText("0");
+        TextField txtCapienza = new TextField();
+        txtCapienza.setPromptText("120");
+        // All'apertura tutti i campi sono vuoti, quindi gli errori sono già visibili
+        Label lblErrCodice = new Label(ERR_CODICE);
+        Label lblErrNome = new Label(ERR_NOME);
+        Label lblErrEdificio = new Label(ERR_EDIFICIO);
+        Label lblErrPiano = new Label(ERR_PIANO);
+        Label lblErrCapienza = new Label(ERR_CAPIENZA);
 
+        // Ogni campo: etichetta con asterisco rosso, casella di testo e messaggio di errore
+        String[] titoli = {"Codice Identificativo ", "Nome Aula ", "Edificio ", "Piano (0 = Terra) ", "Capienza Max "};
+        TextField[] campi = {txtCodice, txtNome, txtEdificio, txtPiano, txtCapienza};
+        Label[] errori = {lblErrCodice, lblErrNome, lblErrEdificio, lblErrPiano, lblErrCapienza};
+        VBox[] box = new VBox[campi.length];
+        for (int i = 0; i < campi.length; i++) {
+            Label titolo = new Label(titoli[i]);
+            titolo.setStyle(STILE_ETICHETTA);
+            Label asterisco = new Label("*");
+            asterisco.setStyle(STILE_ASTERISCO);
+            campi[i].setStyle(STILE_INPUT);
+            errori[i].setStyle(STILE_ERRORE);
+            box[i] = new VBox(5, new HBox(titolo, asterisco), campi[i], errori[i]);
+            if (i >= 2) {
+                // Edificio, piano e capienza stanno affiancati sulla stessa riga
+                errori[i].setWrapText(true);
+                box[i].setPrefWidth(i == 4 ? 165 : 155);
+                HBox.setHgrow(box[i], Priority.ALWAYS);
+            }
+        }
         Label lblTitoloDialog = new Label("Inserisci Nuova Aula");
-        lblTitoloDialog.setStyle("-fx-font-size: 19px; -fx-font-weight: bold; -fx-text-fill: #0f172a;");
+        lblTitoloDialog.setStyle(STILE_TITOLO_DIALOGO);
         lblTitoloDialog.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(lblTitoloDialog, Priority.ALWAYS);
-
-        Label lblAsteriscoHeader = new Label("* ");
-        lblAsteriscoHeader.setStyle("-fx-text-fill: #e11d48; -fx-font-weight: bold; -fx-font-size: 12px;");
-        Label lblTestoObblHeader = new Label("Obbligatorio");
-        lblTestoObblHeader.setStyle("-fx-text-fill: #64748b; -fx-font-size: 12px;");
-        HBox boxObbligatorio = new HBox(lblAsteriscoHeader, lblTestoObblHeader);
+        Label lblAsterisco = new Label("* ");
+        lblAsterisco.setStyle("-fx-text-fill: #e11d48; -fx-font-weight: bold; -fx-font-size: 12px;");
+        Label lblObbligatorio = new Label("Obbligatorio");
+        lblObbligatorio.setStyle("-fx-text-fill: #64748b; -fx-font-size: 12px;");
+        HBox boxObbligatorio = new HBox(lblAsterisco, lblObbligatorio);
         boxObbligatorio.setAlignment(Pos.CENTER_RIGHT);
+        HBox intestazione = new HBox(10, lblTitoloDialog, boxObbligatorio);
+        intestazione.setAlignment(Pos.CENTER_LEFT);
+        intestazione.setPadding(new Insets(18, 22, 14, 22));
+        VBox corpo = new VBox(14, box[0], box[1], new HBox(12, box[2], box[3], box[4]));
+        corpo.setPadding(new Insets(16, 22, 18, 22));
+        dialogo.getDialogPane().setContent(new VBox(intestazione, new Separator(), corpo, new Separator()));
 
-        HBox headerDialog = new HBox(10, lblTitoloDialog, boxObbligatorio);
-        headerDialog.setAlignment(Pos.CENTER_LEFT);
-        headerDialog.setPadding(new Insets(18, 22, 14, 22));
+        Node pulsanteConferma = dialogo.getDialogPane().lookupButton(tipoConferma);
+        pulsanteConferma.setDisable(true);
+        pulsanteConferma.setStyle(STILE_CONFERMA);
+        dialogo.getDialogPane().lookupButton(tipoAnnulla).setStyle(STILE_ANNULLA);
 
-        String stileInput = "-fx-background-color: white; -fx-border-color: #cbd5e1; "
-                + "-fx-border-width: 1; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 9 12 9 12;";
-        String stileErroreCampo = "-fx-text-fill: #e11d48; -fx-font-size: 11px;";
-
-        Label lblCodTitolo = new Label("Codice Identificativo ");
-        lblCodTitolo.setStyle("-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: #1e293b;");
-        Label lblCodAst = new Label("*");
-        lblCodAst.setStyle("-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: #e11d48;");
-        HBox rigaLblCodice = new HBox(lblCodTitolo, lblCodAst);
-
-        final TextField txtCodice = new TextField();
-        txtCodice.setPromptText("ES. F1, LAB-S2");
-        txtCodice.setStyle(stileInput);
-
-        final Label lblErrCodice = new Label("Il codice identificativo è obbligatorio.");
-        lblErrCodice.setStyle(stileErroreCampo);
-
-        VBox boxCodice = new VBox(5, rigaLblCodice, txtCodice, lblErrCodice);
-
-        Label lblNomeTitolo = new Label("Nome Aula ");
-        lblNomeTitolo.setStyle("-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: #1e293b;");
-        Label lblNomeAst = new Label("*");
-        lblNomeAst.setStyle("-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: #e11d48;");
-        HBox rigaLblNome = new HBox(lblNomeTitolo, lblNomeAst);
-
-        final TextField txtNome = new TextField();
-        txtNome.setPromptText("Es. Aula F1 - Ventre");
-        txtNome.setStyle(stileInput);
-
-        final Label lblErrNome = new Label("Il nome dell'aula è obbligatorio.");
-        lblErrNome.setStyle(stileErroreCampo);
-
-        VBox boxNome = new VBox(5, rigaLblNome, txtNome, lblErrNome);
-
-        Label lblEdTitolo = new Label("Edificio ");
-        lblEdTitolo.setStyle("-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: #1e293b;");
-        Label lblEdAst = new Label("*");
-        lblEdAst.setStyle("-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: #e11d48;");
-        HBox rigaLblEdificio = new HBox(lblEdTitolo, lblEdAst);
-
-        final TextField txtEdificio = new TextField();
-        txtEdificio.setPromptText("Es. Edificio F3");
-        txtEdificio.setStyle(stileInput);
-
-        final Label lblErrEdificio = new Label("L'edificio è obbligatorio.");
-        lblErrEdificio.setStyle(stileErroreCampo);
-        lblErrEdificio.setWrapText(true);
-
-        VBox boxEdificio = new VBox(5, rigaLblEdificio, txtEdificio, lblErrEdificio);
-        boxEdificio.setPrefWidth(155);
-        HBox.setHgrow(boxEdificio, Priority.ALWAYS);
-
-        Label lblPianoTitolo = new Label("Piano (0 = Terra) ");
-        lblPianoTitolo.setStyle("-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: #1e293b;");
-        Label lblPianoAst = new Label("*");
-        lblPianoAst.setStyle("-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: #e11d48;");
-        HBox rigaLblPiano = new HBox(lblPianoTitolo, lblPianoAst);
-
-        final TextField txtPiano = new TextField();
-        txtPiano.setPromptText("0");
-        txtPiano.setStyle(stileInput);
-
-        final Label lblErrPiano = new Label("Inserire un numero intero (0 = piano terra).");
-        lblErrPiano.setStyle(stileErroreCampo);
-        lblErrPiano.setWrapText(true);
-
-        VBox boxPiano = new VBox(5, rigaLblPiano, txtPiano, lblErrPiano);
-        boxPiano.setPrefWidth(155);
-        HBox.setHgrow(boxPiano, Priority.ALWAYS);
-
-        Label lblCapTitolo = new Label("Capienza Max ");
-        lblCapTitolo.setStyle("-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: #1e293b;");
-        Label lblCapAst = new Label("*");
-        lblCapAst.setStyle("-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: #e11d48;");
-        HBox rigaLblCapienza = new HBox(lblCapTitolo, lblCapAst);
-
-        final TextField txtCapienza = new TextField();
-        txtCapienza.setPromptText("120");
-        txtCapienza.setStyle(stileInput);
-
-        final Label lblErrCapienza = new Label("La capienza deve essere un intero maggiore di zero (FI1.1d).");
-        lblErrCapienza.setStyle(stileErroreCampo);
-        lblErrCapienza.setWrapText(true);
-
-        VBox boxCapienza = new VBox(5, rigaLblCapienza, txtCapienza, lblErrCapienza);
-        boxCapienza.setPrefWidth(165);
-        HBox.setHgrow(boxCapienza, Priority.ALWAYS);
-
-        HBox rigaTreColonne = new HBox(12, boxEdificio, boxPiano, boxCapienza);
-
-        VBox corpoForm = new VBox(14, boxCodice, boxNome, rigaTreColonne);
-        corpoForm.setPadding(new Insets(16, 22, 18, 22));
-
-        VBox contenitoreDialog = new VBox(headerDialog, new Separator(), corpoForm, new Separator());
-        dialogo.getDialogPane().setContent(contenitoreDialog);
-
-        final Node nodoPulsanteConferma = dialogo.getDialogPane().lookupButton(btnConfermaType);
-        nodoPulsanteConferma.setDisable(true);
-        nodoPulsanteConferma.setStyle(
-                "-fx-background-color: #1d63dc; -fx-text-fill: white; -fx-font-weight: bold; "
-                + "-fx-padding: 9 22 9 22; -fx-background-radius: 8;");
-
-        Node nodoPulsanteAnnulla = dialogo.getDialogPane().lookupButton(btnAnnullaType);
-        nodoPulsanteAnnulla.setStyle(
-                "-fx-background-color: white; -fx-border-color: #cbd5e1; -fx-border-width: 1; "
-                + "-fx-text-fill: #1e293b; -fx-font-weight: bold; -fx-padding: 9 20 9 20; "
-                + "-fx-background-radius: 8; -fx-border-radius: 8;");
-
-        ChangeListener<String> listenerValidazione = new ChangeListener<String>() {
-            @Override
-            public void changed(ObservableValue<? extends String> obs, String vecchio, String nuovo) {
-                String cod = txtCodice.getText().trim();
-                String nom = txtNome.getText().trim();
-                String ed = txtEdificio.getText().trim();
-                String testoPiano = txtPiano.getText().trim();
-                String testoCapienza = txtCapienza.getText().trim();
-
-                boolean codiceOk = !cod.isEmpty();
-                lblErrCodice.setText(codiceOk ? "" : "Il codice identificativo è obbligatorio.");
-
-                boolean nomeOk = !nom.isEmpty();
-                lblErrNome.setText(nomeOk ? "" : "Il nome dell'aula è obbligatorio.");
-
-                boolean edificioOk = !ed.isEmpty();
-                lblErrEdificio.setText(edificioOk ? "" : "L'edificio è obbligatorio.");
-
-                boolean pianoOk = false;
-                int piano = 0;
-                if (testoPiano.isEmpty()) {
-                    lblErrPiano.setText("Inserire un numero intero (0 = piano terra).");
-                } else {
-                    try {
-                        piano = Integer.parseInt(testoPiano);
-                        pianoOk = true;
-                        lblErrPiano.setText("");
-                    } catch (NumberFormatException ex) {
-                        lblErrPiano.setText("Inserire un numero intero (0 = piano terra).");
-                    }
-                }
-
-                boolean capienzaOk = false;
-                int capienza = 0;
-                if (testoCapienza.isEmpty()) {
-                    lblErrCapienza.setText("La capienza deve essere un intero maggiore di zero (FI1.1d).");
-                } else {
-                    try {
-                        capienza = Integer.parseInt(testoCapienza);
-                        if (capienza > 0) {
-                            capienzaOk = true;
-                            lblErrCapienza.setText("");
-                        } else {
-                            lblErrCapienza.setText("La capienza deve essere un intero maggiore di zero (FI1.1d).");
-                        }
-                    } catch (NumberFormatException ex) {
-                        lblErrCapienza.setText("La capienza deve essere un intero maggiore di zero (FI1.1d).");
-                    }
-                }
-
-                if (codiceOk && nomeOk && edificioOk && pianoOk && capienzaOk) {
-                    ErroriValidazione errori = Aula.verificaDati(cod, nom, ed, piano, capienza);
-                    if (errori.isVuoto()) {
-                        nodoPulsanteConferma.setDisable(false);
-                    } else {
-                        nodoPulsanteConferma.setDisable(true);
-                        lblErrCodice.setText(errori.getMessaggio());
-                    }
-                } else {
-                    nodoPulsanteConferma.setDisable(true);
+        // Validazione a ogni modifica: "Conferma" attivo solo con tutti i campi corretti (IU2.5, IU3.1)
+        ChangeListener<String> validazione = (obs, vecchio, nuovo) -> {
+            String codice = txtCodice.getText().trim();
+            String nome = txtNome.getText().trim();
+            String edificio = txtEdificio.getText().trim();
+            Integer piano = null;
+            Integer capienza = null;
+            try {
+                piano = Integer.parseInt(txtPiano.getText().trim());
+            } catch (NumberFormatException ex) {
+                // resta null: il piano non e' un intero
+            }
+            try {
+                capienza = Integer.parseInt(txtCapienza.getText().trim());
+            } catch (NumberFormatException ex) {
+                // resta null: la capienza non e' un intero
+            }
+            boolean capienzaOk = capienza != null && capienza > 0;
+            lblErrCodice.setText(codice.isEmpty() ? ERR_CODICE : "");
+            lblErrNome.setText(nome.isEmpty() ? ERR_NOME : "");
+            lblErrEdificio.setText(edificio.isEmpty() ? ERR_EDIFICIO : "");
+            lblErrPiano.setText(piano == null ? ERR_PIANO : "");
+            lblErrCapienza.setText(capienzaOk ? "" : ERR_CAPIENZA);
+            boolean valido = !codice.isEmpty() && !nome.isEmpty() && !edificio.isEmpty() && piano != null && capienzaOk;
+            if (valido) {
+                // Controlli del modello (es. piano negativo): il messaggio compare sotto il codice
+                ErroriValidazione err = Aula.verificaDati(codice, nome, edificio, piano, capienza);
+                if (!err.isVuoto()) {
+                    valido = false;
+                    lblErrCodice.setText(err.getMessaggio());
                 }
             }
+            pulsanteConferma.setDisable(!valido);
         };
+        for (TextField campo : campi) {
+            campo.textProperty().addListener(validazione);
+        }
 
-        txtCodice.textProperty().addListener(listenerValidazione);
-        txtNome.textProperty().addListener(listenerValidazione);
-        txtEdificio.textProperty().addListener(listenerValidazione);
-        txtPiano.textProperty().addListener(listenerValidazione);
-        txtCapienza.textProperty().addListener(listenerValidazione);
-
-        final EsitoOperazione[] esitoHolder = new EsitoOperazione[1];
-
-        nodoPulsanteConferma.addEventFilter(ActionEvent.ACTION, new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent event) {
-                int piano = Integer.parseInt(txtPiano.getText().trim());
-                int capienza = Integer.parseInt(txtCapienza.getText().trim());
-                Aula nuovaAula = new Aula(
-                        txtCodice.getText().trim(),
-                        txtNome.getText().trim(),
-                        txtEdificio.getText().trim(),
-                        piano,
-                        capienza);
-
-                try {
-                    EsitoOperazione esito = servizioAule.inserisci(nuovaAula);
-                    esitoHolder[0] = esito;
-                    visualizzaElenco();
-                    barraStato.aggiorna(esito.getEsitoSalvataggio());
-                    barraStato.mostraMessaggio(esito.getMessaggio());
-                } catch (ValidazioneException ex) {
-                    gestoreMessaggi.mostraErrore(ex.getErrori().getMessaggio());
-                    event.consume();
-                } catch (OperazioneRifiutataException | ErrorePersistenzaException ex) {
-                    gestoreMessaggi.mostraErrore(ex.getMessage());
-                    event.consume();
-                }
+        // "Conferma" registra l'aula; in caso di errore il modulo resta aperto con i dati inseriti
+        EsitoOperazione[] esito = new EsitoOperazione[1];
+        pulsanteConferma.addEventFilter(ActionEvent.ACTION, e -> {
+            esito[0] = inserisciAula(new Aula(txtCodice.getText().trim(), txtNome.getText().trim(),
+                    txtEdificio.getText().trim(), Integer.parseInt(txtPiano.getText().trim()),
+                    Integer.parseInt(txtCapienza.getText().trim())));
+            if (esito[0] == null) {
+                e.consume();
             }
         });
-
         dialogo.showAndWait();
-        return esitoHolder[0];
+        return esito[0];
     }
 
     /**
@@ -703,254 +485,146 @@ public class SchermataAule extends VBox {
      *       aggiornati nella vista; se annullata o rifiutata, lo stato resta invariato.
      */
     public EsitoOperazione modificaAula(final Aula aula) {
-        final GestoreMessaggi gestoreMessaggi = new GestoreMessaggi();
-
+        GestoreMessaggi gestoreMessaggi = new GestoreMessaggi();
         Dialog<ButtonType> dialogo = new Dialog<>();
         dialogo.setTitle("Modifica Aula " + aula.getCodice());
         dialogo.getDialogPane().setPrefWidth(540);
         dialogo.getDialogPane().setStyle("-fx-background-color: white;");
+        ButtonType tipoConferma = new ButtonType("Conferma", ButtonData.OK_DONE);
+        ButtonType tipoAnnulla = new ButtonType("Annulla", ButtonData.CANCEL_CLOSE);
+        dialogo.getDialogPane().getButtonTypes().addAll(tipoAnnulla, tipoConferma);
 
-        ButtonType btnConfermaType = new ButtonType("Conferma", ButtonData.OK_DONE);
-        ButtonType btnAnnullaType = new ButtonType("Annulla", ButtonData.CANCEL_CLOSE);
-        dialogo.getDialogPane().getButtonTypes().addAll(btnAnnullaType, btnConfermaType);
-
-        Label lblTitoloDialog = new Label("Modifica Aula " + aula.getCodice());
-        lblTitoloDialog.setStyle("-fx-font-size: 19px; -fx-font-weight: bold; -fx-text-fill: #0f172a;");
-        lblTitoloDialog.setMaxWidth(Double.MAX_VALUE);
-        HBox.setHgrow(lblTitoloDialog, Priority.ALWAYS);
-
-        Label lblAsteriscoHeader = new Label("* ");
-        lblAsteriscoHeader.setStyle("-fx-text-fill: #e11d48; -fx-font-weight: bold; -fx-font-size: 12px;");
-        Label lblTestoObblHeader = new Label("Obbligatorio");
-        lblTestoObblHeader.setStyle("-fx-text-fill: #64748b; -fx-font-size: 12px;");
-        HBox boxObbligatorio = new HBox(lblAsteriscoHeader, lblTestoObblHeader);
-        boxObbligatorio.setAlignment(Pos.CENTER_RIGHT);
-
-        HBox headerDialog = new HBox(10, lblTitoloDialog, boxObbligatorio);
-        headerDialog.setAlignment(Pos.CENTER_LEFT);
-        headerDialog.setPadding(new Insets(18, 22, 14, 22));
-
-        String stileInput = "-fx-background-color: white; -fx-border-color: #cbd5e1; "
-                + "-fx-border-width: 1; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 9 12 9 12;";
-        String stileInputDisabilitato = "-fx-background-color: #f1f5f9; -fx-text-fill: #64748b; "
-                + "-fx-border-color: #cbd5e1; -fx-border-width: 1; -fx-border-radius: 8; "
-                + "-fx-background-radius: 8; -fx-padding: 9 12 9 12; -fx-opacity: 1.0;";
-        String stileErroreCampo = "-fx-text-fill: #e11d48; -fx-font-size: 11px;";
-
-        Label lblCodTitolo = new Label("Codice Identificativo ");
-        lblCodTitolo.setStyle("-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: #1e293b;");
-        Label lblCodAst = new Label("*");
-        lblCodAst.setStyle("-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: #e11d48;");
-        HBox rigaLblCodice = new HBox(lblCodTitolo, lblCodAst);
-
-        final TextField txtCodice = new TextField(aula.getCodice());
+        // Il codice è l'identificativo dell'aula: mostrato ma non modificabile (FI1.2a)
+        TextField txtCodice = new TextField(aula.getCodice());
         txtCodice.setEditable(false);
         txtCodice.setDisable(true);
-        txtCodice.setStyle(stileInputDisabilitato);
+        TextField txtNome = new TextField(aula.getNome());
+        TextField txtEdificio = new TextField(aula.getEdificio());
+        TextField txtPiano = new TextField(String.valueOf(aula.getPiano()));
+        TextField txtCapienza = new TextField(String.valueOf(aula.getCapienza()));
+        // I dati di partenza sono validi: all'apertura non c'è nessun errore
+        Label lblErrNome = new Label();
+        Label lblErrEdificio = new Label();
+        Label lblErrPiano = new Label();
+        Label lblErrCapienza = new Label();
 
-        VBox boxCodice = new VBox(5, rigaLblCodice, txtCodice);
+        String[] titoli = {"Codice Identificativo ", "Nome Aula ", "Edificio ", "Piano (0 = Terra) ", "Capienza Max "};
+        TextField[] campi = {txtCodice, txtNome, txtEdificio, txtPiano, txtCapienza};
+        Label[] errori = {null, lblErrNome, lblErrEdificio, lblErrPiano, lblErrCapienza};
+        VBox[] box = new VBox[campi.length];
+        for (int i = 0; i < campi.length; i++) {
+            Label titolo = new Label(titoli[i]);
+            titolo.setStyle(STILE_ETICHETTA);
+            Label asterisco = new Label("*");
+            asterisco.setStyle(STILE_ASTERISCO);
+            if (i == 0) {
+                // Il codice non ha messaggio di errore e ha lo stile "disabilitato"
+                campi[i].setStyle(STILE_INPUT_DISABILITATO);
+                box[i] = new VBox(5, new HBox(titolo, asterisco), campi[i]);
+                continue;
+            }
+            campi[i].setStyle(STILE_INPUT);
+            errori[i].setStyle(STILE_ERRORE);
+            box[i] = new VBox(5, new HBox(titolo, asterisco), campi[i], errori[i]);
+            if (i >= 2) {
+                errori[i].setWrapText(true);
+                box[i].setPrefWidth(i == 4 ? 165 : 155);
+                HBox.setHgrow(box[i], Priority.ALWAYS);
+            }
+        }
+        Label lblTitoloDialog = new Label("Modifica Aula " + aula.getCodice());
+        lblTitoloDialog.setStyle(STILE_TITOLO_DIALOGO);
+        lblTitoloDialog.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(lblTitoloDialog, Priority.ALWAYS);
+        Label lblAsterisco = new Label("* ");
+        lblAsterisco.setStyle("-fx-text-fill: #e11d48; -fx-font-weight: bold; -fx-font-size: 12px;");
+        Label lblObbligatorio = new Label("Obbligatorio");
+        lblObbligatorio.setStyle("-fx-text-fill: #64748b; -fx-font-size: 12px;");
+        HBox boxObbligatorio = new HBox(lblAsterisco, lblObbligatorio);
+        boxObbligatorio.setAlignment(Pos.CENTER_RIGHT);
+        HBox intestazione = new HBox(10, lblTitoloDialog, boxObbligatorio);
+        intestazione.setAlignment(Pos.CENTER_LEFT);
+        intestazione.setPadding(new Insets(18, 22, 14, 22));
+        VBox corpo = new VBox(14, box[0], box[1], new HBox(12, box[2], box[3], box[4]));
+        corpo.setPadding(new Insets(16, 22, 18, 22));
+        dialogo.getDialogPane().setContent(new VBox(intestazione, new Separator(), corpo, new Separator()));
 
-        Label lblNomeTitolo = new Label("Nome Aula ");
-        lblNomeTitolo.setStyle("-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: #1e293b;");
-        Label lblNomeAst = new Label("*");
-        lblNomeAst.setStyle("-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: #e11d48;");
-        HBox rigaLblNome = new HBox(lblNomeTitolo, lblNomeAst);
+        Node pulsanteConferma = dialogo.getDialogPane().lookupButton(tipoConferma);
+        pulsanteConferma.setStyle(STILE_CONFERMA);
+        dialogo.getDialogPane().lookupButton(tipoAnnulla).setStyle(STILE_ANNULLA);
 
-        final TextField txtNome = new TextField(aula.getNome());
-        txtNome.setStyle(stileInput);
-
-        final Label lblErrNome = new Label();
-        lblErrNome.setStyle(stileErroreCampo);
-
-        VBox boxNome = new VBox(5, rigaLblNome, txtNome, lblErrNome);
-
-        Label lblEdTitolo = new Label("Edificio ");
-        lblEdTitolo.setStyle("-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: #1e293b;");
-        Label lblEdAst = new Label("*");
-        lblEdAst.setStyle("-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: #e11d48;");
-        HBox rigaLblEdificio = new HBox(lblEdTitolo, lblEdAst);
-
-        final TextField txtEdificio = new TextField(aula.getEdificio());
-        txtEdificio.setStyle(stileInput);
-
-        final Label lblErrEdificio = new Label();
-        lblErrEdificio.setStyle(stileErroreCampo);
-        lblErrEdificio.setWrapText(true);
-
-        VBox boxEdificio = new VBox(5, rigaLblEdificio, txtEdificio, lblErrEdificio);
-        boxEdificio.setPrefWidth(155);
-        HBox.setHgrow(boxEdificio, Priority.ALWAYS);
-
-        Label lblPianoTitolo = new Label("Piano (0 = Terra) ");
-        lblPianoTitolo.setStyle("-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: #1e293b;");
-        Label lblPianoAst = new Label("*");
-        lblPianoAst.setStyle("-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: #e11d48;");
-        HBox rigaLblPiano = new HBox(lblPianoTitolo, lblPianoAst);
-
-        final TextField txtPiano = new TextField(String.valueOf(aula.getPiano()));
-        txtPiano.setStyle(stileInput);
-
-        final Label lblErrPiano = new Label();
-        lblErrPiano.setStyle(stileErroreCampo);
-        lblErrPiano.setWrapText(true);
-
-        VBox boxPiano = new VBox(5, rigaLblPiano, txtPiano, lblErrPiano);
-        boxPiano.setPrefWidth(155);
-        HBox.setHgrow(boxPiano, Priority.ALWAYS);
-
-        Label lblCapTitolo = new Label("Capienza Max ");
-        lblCapTitolo.setStyle("-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: #1e293b;");
-        Label lblCapAst = new Label("*");
-        lblCapAst.setStyle("-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: #e11d48;");
-        HBox rigaLblCapienza = new HBox(lblCapTitolo, lblCapAst);
-
-        final TextField txtCapienza = new TextField(String.valueOf(aula.getCapienza()));
-        txtCapienza.setStyle(stileInput);
-
-        final Label lblErrCapienza = new Label();
-        lblErrCapienza.setStyle(stileErroreCampo);
-        lblErrCapienza.setWrapText(true);
-
-        VBox boxCapienza = new VBox(5, rigaLblCapienza, txtCapienza, lblErrCapienza);
-        boxCapienza.setPrefWidth(165);
-        HBox.setHgrow(boxCapienza, Priority.ALWAYS);
-
-        HBox rigaTreColonne = new HBox(12, boxEdificio, boxPiano, boxCapienza);
-
-        VBox corpoForm = new VBox(14, boxCodice, boxNome, rigaTreColonne);
-        corpoForm.setPadding(new Insets(16, 22, 18, 22));
-
-        VBox contenitoreDialog = new VBox(headerDialog, new Separator(), corpoForm, new Separator());
-        dialogo.getDialogPane().setContent(contenitoreDialog);
-
-        final Node nodoPulsanteConferma = dialogo.getDialogPane().lookupButton(btnConfermaType);
-        nodoPulsanteConferma.setStyle(
-                "-fx-background-color: #1d63dc; -fx-text-fill: white; -fx-font-weight: bold; "
-                + "-fx-padding: 9 22 9 22; -fx-background-radius: 8;");
-
-        Node nodoPulsanteAnnulla = dialogo.getDialogPane().lookupButton(btnAnnullaType);
-        nodoPulsanteAnnulla.setStyle(
-                "-fx-background-color: white; -fx-border-color: #cbd5e1; -fx-border-width: 1; "
-                + "-fx-text-fill: #1e293b; -fx-font-weight: bold; -fx-padding: 9 20 9 20; "
-                + "-fx-background-radius: 8; -fx-border-radius: 8;");
-
-        ChangeListener<String> listenerValidazione = new ChangeListener<String>() {
-            @Override
-            public void changed(ObservableValue<? extends String> obs, String vecchio, String nuovo) {
-                String nom = txtNome.getText().trim();
-                String ed = txtEdificio.getText().trim();
-                String testoPiano = txtPiano.getText().trim();
-                String testoCapienza = txtCapienza.getText().trim();
-
-                boolean nomeOk = !nom.isEmpty();
-                lblErrNome.setText(nomeOk ? "" : "Il nome dell'aula è obbligatorio.");
-
-                boolean edificioOk = !ed.isEmpty();
-                lblErrEdificio.setText(edificioOk ? "" : "L'edificio è obbligatorio.");
-
-                boolean pianoOk = false;
-                int piano = 0;
-                if (testoPiano.isEmpty()) {
-                    lblErrPiano.setText("Inserire un numero intero (0 = piano terra).");
-                } else {
-                    try {
-                        piano = Integer.parseInt(testoPiano);
-                        pianoOk = true;
-                        lblErrPiano.setText("");
-                    } catch (NumberFormatException ex) {
-                        lblErrPiano.setText("Inserire un numero intero (0 = piano terra).");
-                    }
-                }
-
-                boolean capienzaOk = false;
-                int capienza = 0;
-                if (testoCapienza.isEmpty()) {
-                    lblErrCapienza.setText("La capienza deve essere un intero maggiore di zero (FI1.1d).");
-                } else {
-                    try {
-                        capienza = Integer.parseInt(testoCapienza);
-                        if (capienza > 0) {
-                            capienzaOk = true;
-                            lblErrCapienza.setText("");
-                        } else {
-                            lblErrCapienza.setText("La capienza deve essere un intero maggiore di zero (FI1.1d).");
-                        }
-                    } catch (NumberFormatException ex) {
-                        lblErrCapienza.setText("La capienza deve essere un intero maggiore di zero (FI1.1d).");
-                    }
-                }
-
-                if (nomeOk && edificioOk && pianoOk && capienzaOk) {
-                    ErroriValidazione errori = Aula.verificaDati(aula.getCodice(), nom, ed, piano, capienza);
-                    if (errori.isVuoto()) {
-                        nodoPulsanteConferma.setDisable(false);
-                    } else {
-                        nodoPulsanteConferma.setDisable(true);
-                        lblErrNome.setText(errori.getMessaggio());
-                    }
-                } else {
-                    nodoPulsanteConferma.setDisable(true);
+        // Stessa validazione dell'inserimento, senza il codice (IU2.5, IU3.1)
+        ChangeListener<String> validazione = (obs, vecchio, nuovo) -> {
+            String nome = txtNome.getText().trim();
+            String edificio = txtEdificio.getText().trim();
+            Integer piano = null;
+            Integer capienza = null;
+            try {
+                piano = Integer.parseInt(txtPiano.getText().trim());
+            } catch (NumberFormatException ex) {
+                // resta null: il piano non e' un intero
+            }
+            try {
+                capienza = Integer.parseInt(txtCapienza.getText().trim());
+            } catch (NumberFormatException ex) {
+                // resta null: la capienza non e' un intero
+            }
+            boolean capienzaOk = capienza != null && capienza > 0;
+            lblErrNome.setText(nome.isEmpty() ? ERR_NOME : "");
+            lblErrEdificio.setText(edificio.isEmpty() ? ERR_EDIFICIO : "");
+            lblErrPiano.setText(piano == null ? ERR_PIANO : "");
+            lblErrCapienza.setText(capienzaOk ? "" : ERR_CAPIENZA);
+            boolean valido = !nome.isEmpty() && !edificio.isEmpty() && piano != null && capienzaOk;
+            if (valido) {
+                // Controlli del modello (es. piano negativo): il messaggio compare sotto il nome
+                ErroriValidazione err = Aula.verificaDati(aula.getCodice(), nome, edificio, piano, capienza);
+                if (!err.isVuoto()) {
+                    valido = false;
+                    lblErrNome.setText(err.getMessaggio());
                 }
             }
+            pulsanteConferma.setDisable(!valido);
         };
+        for (int i = 1; i < campi.length; i++) {
+            campi[i].textProperty().addListener(validazione);
+        }
 
-        txtNome.textProperty().addListener(listenerValidazione);
-        txtEdificio.textProperty().addListener(listenerValidazione);
-        txtPiano.textProperty().addListener(listenerValidazione);
-        txtCapienza.textProperty().addListener(listenerValidazione);
-
-        final EsitoOperazione[] esitoHolder = new EsitoOperazione[1];
-
-        nodoPulsanteConferma.addEventFilter(ActionEvent.ACTION, new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent event) {
-                int nuovoPiano = Integer.parseInt(txtPiano.getText().trim());
-                int nuovaCapienza = Integer.parseInt(txtCapienza.getText().trim());
-
-                if (servizioAule.richiedeConfermaRiduzioneCapienza(aula, nuovaCapienza)) {
-                    FinestraConferma conferma = new FinestraConferma(
-                            "La riduzione della capienza da " + aula.getCapienza() + " a " + nuovaCapienza
+        EsitoOperazione[] esito = new EsitoOperazione[1];
+        pulsanteConferma.addEventFilter(ActionEvent.ACTION, e -> {
+            int nuovoPiano = Integer.parseInt(txtPiano.getText().trim());
+            int nuovaCapienza = Integer.parseInt(txtCapienza.getText().trim());
+            // Riduzione della capienza con prenotazioni future: serve una conferma esplicita (FI1.2b)
+            if (servizioAule.richiedeConfermaRiduzioneCapienza(aula, nuovaCapienza)
+                    && !new FinestraConferma("La riduzione della capienza da " + aula.getCapienza() + " a " + nuovaCapienza
                             + " posti riguarda un'aula con prenotazioni future.\n"
-                            + "I docenti interessati verranno avvisati via e-mail. Confermare la modifica?");
-                    if (!conferma.mostra()) {
-                        event.consume();
-                        return;
+                            + "I docenti interessati verranno avvisati via e-mail. Confermare la modifica?").mostra()) {
+                e.consume();
+                return;
+            }
+            try {
+                esito[0] = servizioAule.modifica(new Aula(aula.getCodice(), txtNome.getText().trim(),
+                        txtEdificio.getText().trim(), nuovoPiano, nuovaCapienza));
+                visualizzaElenco();
+                barraStato.aggiorna(esito[0].getEsitoSalvataggio());
+                barraStato.mostraMessaggio(esito[0].getMessaggio());
+                // Esito dell'avviso e-mail ai docenti, se è stato inviato (UC3 flussi 6a, 7b)
+                if (esito[0].getEsitoNotifica() != null) {
+                    if (esito[0].getEsitoNotifica().isRiuscita()) {
+                        gestoreMessaggi.mostraSuccesso(esito[0].getEsitoNotifica().getMessaggio());
+                    } else {
+                        gestoreMessaggi.mostraInformazione(esito[0].getEsitoNotifica().getMessaggio());
                     }
                 }
-
-                Aula aulaAggiornata = new Aula(
-                        aula.getCodice(),
-                        txtNome.getText().trim(),
-                        txtEdificio.getText().trim(),
-                        nuovoPiano,
-                        nuovaCapienza);
-
-                try {
-                    EsitoOperazione esito = servizioAule.modifica(aulaAggiornata);
-                    esitoHolder[0] = esito;
-                    visualizzaElenco();
-                    barraStato.aggiorna(esito.getEsitoSalvataggio());
-                    barraStato.mostraMessaggio(esito.getMessaggio());
-
-                    if (esito.getEsitoNotifica() != null) {
-                        if (esito.getEsitoNotifica().isRiuscita()) {
-                            gestoreMessaggi.mostraSuccesso(esito.getEsitoNotifica().getMessaggio());
-                        } else {
-                            gestoreMessaggi.mostraInformazione(esito.getEsitoNotifica().getMessaggio());
-                        }
-                    }
-                } catch (ValidazioneException ex) {
-                    gestoreMessaggi.mostraErrore(ex.getErrori().getMessaggio());
-                    event.consume();
-                } catch (OperazioneRifiutataException | ErrorePersistenzaException ex) {
-                    gestoreMessaggi.mostraErrore(ex.getMessage());
-                    event.consume();
-                }
+            } catch (ValidazioneException ex) {
+                gestoreMessaggi.mostraErrore(ex.getErrori().getMessaggio());
+                e.consume();
+            } catch (OperazioneRifiutataException | ErrorePersistenzaException ex) {
+                gestoreMessaggi.mostraErrore(ex.getMessage());
+                e.consume();
             }
         });
-
         dialogo.showAndWait();
-        return esitoHolder[0];
+        return esito[0];
     }
 
     /**
@@ -968,77 +642,59 @@ public class SchermataAule extends VBox {
     public EsitoOperazione eliminaAula(Aula aula) {
         GestoreMessaggi gestoreMessaggi = new GestoreMessaggi();
         int prenotazioniFuture = servizioAule.contaPrenotazioniFuture(aula);
-
         Dialog<ButtonType> dialogo = new Dialog<>();
         dialogo.setTitle("Conferma Eliminazione Aula");
         dialogo.getDialogPane().setPrefWidth(520);
         dialogo.getDialogPane().setStyle("-fx-background-color: white;");
-
-        ButtonType btnEliminaType = new ButtonType("Elimina Aula", ButtonData.OK_DONE);
-        ButtonType btnAnnullaType = new ButtonType("Annulla", ButtonData.CANCEL_CLOSE);
-        dialogo.getDialogPane().getButtonTypes().addAll(btnAnnullaType, btnEliminaType);
+        ButtonType tipoElimina = new ButtonType("Elimina Aula", ButtonData.OK_DONE);
+        ButtonType tipoAnnulla = new ButtonType("Annulla", ButtonData.CANCEL_CLOSE);
+        dialogo.getDialogPane().getButtonTypes().addAll(tipoAnnulla, tipoElimina);
 
         Label lblTitoloDialog = new Label("Conferma Eliminazione Aula");
-        lblTitoloDialog.setStyle("-fx-font-size: 19px; -fx-font-weight: bold; -fx-text-fill: #0f172a;");
-        HBox headerDialog = new HBox(lblTitoloDialog);
-        headerDialog.setAlignment(Pos.CENTER_LEFT);
-        headerDialog.setPadding(new Insets(18, 22, 14, 22));
+        lblTitoloDialog.setStyle(STILE_TITOLO_DIALOGO);
+        HBox intestazione = new HBox(lblTitoloDialog);
+        intestazione.setAlignment(Pos.CENTER_LEFT);
+        intestazione.setPadding(new Insets(18, 22, 14, 22));
 
-        Label lblParte1 = new Label("Sei sicuro di voler eliminare l'aula ");
-        lblParte1.setStyle("-fx-font-size: 14px; -fx-text-fill: #334155;");
-        Label lblParteAula = new Label(aula.getCodice() + " - " + aula.getNome());
-        lblParteAula.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
-        HBox rigaDomanda1 = new HBox(lblParte1, lblParteAula);
+        // Domanda con il nome dell'aula in grassetto
+        Label lblDomanda = new Label("Sei sicuro di voler eliminare l'aula ");
+        lblDomanda.setStyle("-fx-font-size: 14px; -fx-text-fill: #334155;");
+        Label lblAula = new Label(aula.getCodice() + " - " + aula.getNome());
+        lblAula.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
+        Label lblEdificio = new Label("(" + aula.getEdificio() + ")?");
+        lblEdificio.setStyle("-fx-font-size: 14px; -fx-text-fill: #334155;");
+        VBox boxDomanda = new VBox(2, new HBox(lblDomanda, lblAula), lblEdificio);
 
-        Label lblParteEdificio = new Label("(" + aula.getEdificio() + ")?");
-        lblParteEdificio.setStyle("-fx-font-size: 14px; -fx-text-fill: #334155;");
-
-        VBox boxDomanda = new VBox(2, rigaDomanda1, lblParteEdificio);
-
-        Label lblBullet1 = new Label("• Prenotazioni future che verranno eliminate: ");
-        lblBullet1.setStyle("-fx-font-size: 13px; -fx-text-fill: #881337;");
+        // Riquadro rosso con il numero di prenotazioni future che verranno eliminate (IU3.5)
+        Label lblPunto1 = new Label("• Prenotazioni future che verranno eliminate: ");
+        lblPunto1.setStyle("-fx-font-size: 13px; -fx-text-fill: #881337;");
         Label lblConteggio = new Label(String.valueOf(prenotazioniFuture));
         lblConteggio.setStyle("-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #881337;");
-        HBox rigaBullet1 = new HBox(lblBullet1, lblConteggio);
-
-        Label lblBullet2 = new Label("• Le eventuali prenotazioni passate resteranno conservate nello storico.");
-        lblBullet2.setStyle("-fx-font-size: 13px; -fx-text-fill: #881337;");
-        lblBullet2.setWrapText(true);
-
-        VBox boxAvviso = new VBox(8, rigaBullet1, lblBullet2);
+        Label lblPunto2 = new Label("• Le eventuali prenotazioni passate resteranno conservate nello storico.");
+        lblPunto2.setStyle("-fx-font-size: 13px; -fx-text-fill: #881337;");
+        lblPunto2.setWrapText(true);
+        VBox boxAvviso = new VBox(8, new HBox(lblPunto1, lblConteggio), lblPunto2);
         boxAvviso.setPadding(new Insets(14, 16, 14, 16));
-        boxAvviso.setStyle(
-                "-fx-background-color: #fef2f2; -fx-border-color: #fecaca; "
+        boxAvviso.setStyle("-fx-background-color: #fef2f2; -fx-border-color: #fecaca; "
                 + "-fx-border-width: 1; -fx-background-radius: 10; -fx-border-radius: 10;");
 
-        VBox corpoDialog = new VBox(16, boxDomanda, boxAvviso);
-        corpoDialog.setPadding(new Insets(18, 22, 20, 22));
-
-        VBox contenitoreDialog = new VBox(headerDialog, new Separator(), corpoDialog, new Separator());
-        dialogo.getDialogPane().setContent(contenitoreDialog);
-
-        Node nodoPulsanteElimina = dialogo.getDialogPane().lookupButton(btnEliminaType);
-        nodoPulsanteElimina.setStyle(
-                "-fx-background-color: #e11d48; -fx-text-fill: white; -fx-font-weight: bold; "
-                + "-fx-padding: 9 20 9 20; -fx-background-radius: 8;");
-
-        Node nodoPulsanteAnnulla = dialogo.getDialogPane().lookupButton(btnAnnullaType);
-        nodoPulsanteAnnulla.setStyle(
-                "-fx-background-color: white; -fx-border-color: #cbd5e1; -fx-border-width: 1; "
-                + "-fx-text-fill: #1e293b; -fx-font-weight: bold; -fx-padding: 9 20 9 20; "
-                + "-fx-background-radius: 8; -fx-border-radius: 8;");
+        VBox corpo = new VBox(16, boxDomanda, boxAvviso);
+        corpo.setPadding(new Insets(18, 22, 20, 22));
+        dialogo.getDialogPane().setContent(new VBox(intestazione, new Separator(), corpo, new Separator()));
+        dialogo.getDialogPane().lookupButton(tipoElimina).setStyle("-fx-background-color: #e11d48; -fx-text-fill: white; "
+                + "-fx-font-weight: bold; -fx-padding: 9 20 9 20; -fx-background-radius: 8;");
+        dialogo.getDialogPane().lookupButton(tipoAnnulla).setStyle(STILE_ANNULLA);
 
         Optional<ButtonType> scelta = dialogo.showAndWait();
-        if (!scelta.isPresent() || scelta.get() != btnEliminaType) {
+        if (!scelta.isPresent() || scelta.get() != tipoElimina) {
             return null;
         }
-
         try {
             EsitoOperazione esito = servizioAule.elimina(aula);
             visualizzaElenco();
             barraStato.aggiorna(esito.getEsitoSalvataggio());
             barraStato.mostraMessaggio(esito.getMessaggio());
-
+            // Esito dell'avviso e-mail ai docenti delle prenotazioni rimosse (UC4 flussi 8a, 8b)
             if (esito.getEsitoNotifica() != null) {
                 if (esito.getEsitoNotifica().isRiuscita()) {
                     gestoreMessaggi.mostraSuccesso(esito.getEsitoNotifica().getMessaggio());
@@ -1067,17 +723,13 @@ public class SchermataAule extends VBox {
      */
     public List<Aula> cercaAule(CriteriRicercaAula criteri) {
         List<Aula> risultati = servizioAule.cerca(criteri);
+        // Messaggio della tabella vuota: archivio vuoto oppure nessun risultato (UC6 flussi 6a, 6b)
         if (risultati.isEmpty()) {
-            if (servizioAule.elenco().isEmpty()) {
-                lblTabellaVuota.setText("Nessuna aula presente in archivio.");
-            } else {
-                lblTabellaVuota.setText("Nessuna aula corrispondente ai criteri di ricerca.");
-            }
+            lblTabellaVuota.setText(servizioAule.elenco().isEmpty()
+                    ? "Nessuna aula presente in archivio."
+                    : "Nessuna aula corrispondente ai criteri di ricerca.");
         }
         tabellaAule.getSelectionModel().clearSelection();
-        aulaSelezionata = null;
-        btnModifica.setDisable(true);
-        btnElimina.setDisable(true);
         tabellaAule.setItems(FXCollections.observableArrayList(risultati));
         return risultati;
     }
