@@ -26,14 +26,14 @@ import prenotazioneaule.modello.*;
  *        escludendo i giorni non didattici e quelli in conflitto
  *        (FI3.3c, FI3.4a-FI3.4e).
  *
- * Il pianificatore crea gia' complete la SerieRicorrente e le occorrenze
+ * Il pianificatore crea già complete la SerieRicorrente e le occorrenze
  * Prenotazione, con il proprio codice e il riferimento alla serie: il
  * servizio si limita a registrarle nell'archivio e a salvarle, se il
- * piano e' ammissibile (vedi PianoSerie#isValido).
+ * piano è ammissibile (vedi PianoSerie#isValido).
  *
  * La pianificazione avviene prima di GestoreArchivio#esegui,
  * sull'archivio fornito da GestoreArchivio#getArchivio: solo la
- * registrazione delle occorrenze ammesse e' incapsulata nella
+ * registrazione delle occorrenze ammesse è incapsulata nella
  * ModificaArchivio eseguita dal servizio.
  *
  * @see PianoSerie
@@ -42,7 +42,7 @@ import prenotazioneaule.modello.*;
 public class PianificatoreSerie {
     /** Numero massimo di occorrenze generate ammesse per una serie (FI3.4c, FI7.3b). */
     static final int MAX_OCCORRENZE = 30;
-    /** Percentuale massima di date in conflitto ammessa; il valore esatto e' ammesso (FI3.4d). */
+    /** Percentuale massima di date in conflitto ammessa; il valore esatto è ammesso (FI3.4d). */
     private static final double SOGLIA_CONFLITTI = 20.0;
 
     // Collaboratori ricevuti dal costruttore (dipendenze di PianificatoreSerie nel diagramma delle classi).
@@ -54,7 +54,7 @@ public class PianificatoreSerie {
      *        e al verificatore dei conflitti.
      *
      * @pre `calendario != null` e `verificatore != null`.
-     * @post Il pianificatore e' pronto a generare occorrenze tramite
+     * @post Il pianificatore è pronto a generare occorrenze tramite
      *       #generaOccorrenze.
      *
      * @param[in] calendario Il calendario che indica i giorni festivi e
@@ -90,10 +90,10 @@ public class PianificatoreSerie {
      *   la serie creata; le occorrenze in conflitto sono riportate tra i
      *   conflitti del piano.
      *
-     * Il piano e' ammissibile se le occorrenze generate (le "occorrenze
+     * Il piano è ammissibile se le occorrenze generate (le "occorrenze
      * valide" dei requisiti) sono almeno una e non piu' di 30 (UC13
      * flusso 9a, FI3.4c, FI7.3b) e le date in conflitto non superano il
-     * 20% delle occorrenze generate; il 20% esatto e' ammesso (FI3.4d,
+     * 20% delle occorrenze generate; il 20% esatto è ammesso (FI3.4d,
      * FI3.4e, FI7.3a, UC18 flusso 8a).
      *
      * @pre `dati`, `archivio` ed `escluse` non sono null.
@@ -101,9 +101,9 @@ public class PianificatoreSerie {
      *      (vedi DatiPrenotazione#verifica).
      * @post Nessuna prenotazione viene aggiunta o rimossa dall'archivio.
      * @post I contatori dei codici dell'archivio sono avanzati: anche se
-     *       il piano non e' ammissibile, alcuni codici restano
-     *       inutilizzati, ma l'univocita' dei codici e' garantita.
-     * @post La percentuale dei conflitti e' calcolata sulle date in
+     *       il piano non è ammissibile, alcuni codici restano
+     *       inutilizzati, ma l'univocita' dei codici è garantita.
+     * @post La percentuale dei conflitti è calcolata sulle date in
      *       conflitto, non sul numero di Conflitto: una data con l'aula
      *       occupata e il docente impegnato conta una sola volta, ma compare
      *       nel piano con entrambi i conflitti.
@@ -126,7 +126,7 @@ public class PianificatoreSerie {
         FasciaOraria primaFascia = dati.getFasciaOraria();
         LocalDate dataTermine = dati.getDataFineRicorrenza();
 
-        // La serie viene creata subito, cosi' ogni occorrenza ammessa nasce gia' collegata ad essa (FI3.5b).
+        // La serie viene creata subito, cosi' ogni occorrenza ammessa nasce già collegata ad essa (FI3.5b).
         SerieRicorrente serie = new SerieRicorrente(archivio.generaCodiceSerie(),
                 primaFascia.getData(), dataTermine);
 
@@ -163,7 +163,7 @@ public class PianificatoreSerie {
             }
         }
 
-        // Percentuale sulle occorrenze generate; 0 se non ne e' stata generata alcuna.
+        // Percentuale sulle occorrenze generate; 0 se non ne è stata generata alcuna.
         double percentuale = occorrenzeGenerate == 0 ? 0 : dateInConflitto * 100.0 / occorrenzeGenerate;
         boolean valido = occorrenzeGenerate >= 1 && occorrenzeGenerate <= MAX_OCCORRENZE
                 && percentuale <= SOGLIA_CONFLITTI;

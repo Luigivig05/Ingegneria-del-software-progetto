@@ -45,11 +45,11 @@ public class ServizioAule {
     private static final String MESSAGGIO_MODIFICATA = "Aula modificata correttamente.";
     /** Messaggio di conferma dell'eliminazione (UC4). */
     private static final String MESSAGGIO_ELIMINATA = "Aula eliminata correttamente.";
-    /** Rifiuto dell'inserimento con codice gia' presente (FI1.1b). */
+    /** Rifiuto dell'inserimento con codice già presente (FI1.1b). */
     private static final String MESSAGGIO_CODICE_DUPLICATO =
-            "Esiste gia' un'aula con questo codice identificativo.";
+            "Esiste già un'aula con questo codice identificativo.";
     /** Rifiuto della modifica o dell'eliminazione di un'aula non presente. */
-    private static final String MESSAGGIO_AULA_ASSENTE = "L'aula indicata non e' presente in archivio.";
+    private static final String MESSAGGIO_AULA_ASSENTE = "L'aula indicata non è presente in archivio.";
 
     // Collaboratori ricevuti dal costruttore (dipendenze di ServizioAule nel diagramma delle classi).
     private GestoreArchivio gestoreArchivio;
@@ -80,7 +80,7 @@ public class ServizioAule {
      *
      * @return Lista delle aule attive ordinate per nome.
      * @post L'archivio delle aule resta invariato.
-     * @post La lista restituita e' nuova: il chiamante puo' modificarla senza
+     * @post La lista restituita è nuova: il chiamante può modificarla senza
      *       alterare l'archivio.
      */
     public List<Aula> elenco() {
@@ -101,7 +101,7 @@ public class ServizioAule {
      * @pre `criteri != null`.
      * @post L'archivio delle aule resta invariato.
      * @post La lista contiene le sole aule attive per cui
-     *       CriteriRicercaAula#soddisfattoDa restituisce true; e' nuova e
+     *       CriteriRicercaAula#soddisfattoDa restituisce true; è nuova e
      *       ordinata per nome (Aula#ORDINE_PER_NOME).
      */
     public List<Aula> cerca(CriteriRicercaAula criteri) {
@@ -129,11 +129,11 @@ public class ServizioAule {
      * @pre `aula != null`.
      * @post Lo stato dell'aula e dell'archivio resta invariato.
      *
-     * La capienza attuale e' quella dell'aula registrata in archivio con lo
-     * stesso codice (se presente); una capienza uguale non e' una riduzione.
+     * La capienza attuale è quella dell'aula registrata in archivio con lo
+     * stesso codice (se presente); una capienza uguale non è una riduzione.
      */
     public boolean richiedeConfermaRiduzioneCapienza(Aula aula, int nuovaCapienza) {
-        // Capienza attuale: quella registrata in archivio, se l'aula e' presente.
+        // Capienza attuale: quella registrata in archivio, se l'aula è presente.
         int capienzaAttuale = gestoreArchivio.getArchivio().trovaAula(aula.getCodice())
                 .map(Aula::getCapienza).orElse(aula.getCapienza());
         // Serve conferma solo se si riduce e ci sono docenti da avvisare (UC3 flusso 5a).
@@ -195,16 +195,16 @@ public class ServizioAule {
      * @pre `aula != null`.
      * @post I dati dell'aula sono aggiornati in archivio e salvati su file;
      *       il codice dell'aula resta invariato.
-     * @post Se la capienza e' stata ridotta e l'aula ha prenotazioni future,
+     * @post Se la capienza è stata ridotta e l'aula ha prenotazioni future,
      *       viene generato l'evento RIDUZIONE_CAPIENZA (aula aggiornata e sue
-     *       prenotazioni future) e il suo esito e' riportato in
+     *       prenotazioni future) e il suo esito è riportato in
      *       EsitoOperazione#getEsitoNotifica; altrimenti l'esito di notifica
-     *       e' null.
+     *       è null.
      *
-     * L'aula da modificare e' individuata in archivio tramite il codice di
+     * L'aula da modificare è individuata in archivio tramite il codice di
      * `aula` e aggiornata con Aula#aggiornaDati. I dati sono validati con
      * Aula#verificaDati prima di qualsiasi modifica (ValidazioneException);
-     * se nessuna aula ha quel codice l'operazione e' rifiutata con
+     * se nessuna aula ha quel codice l'operazione è rifiutata con
      * OperazioneRifiutataException. La conferma della riduzione di capienza
      * spetta all'interfaccia (vedi #richiedeConfermaRiduzioneCapienza).
      */
@@ -244,8 +244,8 @@ public class ServizioAule {
      * @pre `aula != null`.
      * @post Lo stato dell'archivio resta invariato.
      *
-     * Una prenotazione e' futura se non e' ancora iniziata
-     * (Prenotazione#isFutura rispetto al momento corrente); l'aula e'
+     * Una prenotazione è futura se non è ancora iniziata
+     * (Prenotazione#isFutura rispetto al momento corrente); l'aula è
      * confrontata tramite il codice.
      */
     public int contaPrenotazioniFuture(Aula aula) {
@@ -269,10 +269,10 @@ public class ServizioAule {
      *       rimosse; le prenotazioni passate restano nello storico.
      * @post Se sono state rimosse prenotazioni future, viene generato
      *       l'evento CANCELLAZIONE_AULA (aula e prenotazioni rimosse) e il suo
-     *       esito e' riportato in EsitoOperazione#getEsitoNotifica; altrimenti
-     *       l'esito di notifica e' null (UC4 flusso 8a).
+     *       esito è riportato in EsitoOperazione#getEsitoNotifica; altrimenti
+     *       l'esito di notifica è null (UC4 flusso 8a).
      *
-     * Se nessuna aula ha il codice di `aula` l'operazione e' rifiutata con
+     * Se nessuna aula ha il codice di `aula` l'operazione è rifiutata con
      * OperazioneRifiutataException. Rimozione dell'aula e delle prenotazioni
      * future avvengono nella stessa ModificaArchivio.
      */
@@ -283,7 +283,7 @@ public class ServizioAule {
         // Rimozione dell'aula e delle sue prenotazioni future nella stessa modifica (FI1.3b).
         List<Prenotazione> rimosse = gestoreArchivio.esegui(archivio -> {
             cercaRegistrata(archivio, aula);
-            // Le prenotazioni passate o gia' iniziate restano nello storico (ED4.1).
+            // Le prenotazioni passate o già iniziate restano nello storico (ED4.1).
             List<Prenotazione> future = archivio.rimuoviPrenotazioniFuture(
                     p -> p.getAula().haCodice(aula.getCodice()), adesso);
             archivio.rimuoviAula(aula);

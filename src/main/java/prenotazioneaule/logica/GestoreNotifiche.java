@@ -27,7 +27,7 @@ import prenotazioneaule.notifiche.RegistroEmail; // Componente che accoda le e-m
  *        FI3.6b, FI4.4b, FI7.4b).
  *
  * Un errore di recapito non annulla l'operazione che ha generato la
- * notifica, gia' salvata su file, e non comporta un nuovo tentativo di
+ * notifica, già salvata su file, e non comporta un nuovo tentativo di
  * invio: viene soltanto riportato nell'esito, cosi' che l'interfaccia
  * possa avvisare il Segretario (UC17 flusso 4c; UC3 flusso 7b, UC4
  * flusso 8b).
@@ -46,7 +46,7 @@ public class GestoreNotifiche {
      *        delle e-mail.
      *
      * @pre `generatore != null` e `registroEmail != null`.
-     * @post Il gestore e' pronto a ricevere eventi tramite
+     * @post Il gestore è pronto a ricevere eventi tramite
      *       #generaERegistra.
      *
      * @param[in] generatore Il componente che compone le e-mail a partire
@@ -67,11 +67,11 @@ public class GestoreNotifiche {
      * TipoEventoNotifica#NUOVA_PRENOTAZIONE), poi passa le e-mail ottenute
      * a RegistroEmail#registraTutte. Se la registrazione solleva
      * ErroreRegistrazioneEmailException, l'eccezione non viene propagata:
-     * l'errore e' riportato nell'esito restituito.
+     * l'errore è riportato nell'esito restituito.
      *
      * @pre `evento != null`, con i campi compilati come indicato in
      *      EventoNotifiche per il suo tipo.
-     * @pre L'operazione che ha generato l'evento e' gia' stata salvata su
+     * @pre L'operazione che ha generato l'evento è già stata salvata su
      *      file (UC17, precondizioni; vedi GestoreArchivio#esegui).
      * @post Non solleva eccezioni e non ritenta l'invio.
      * @post L'archivio non viene modificato.
@@ -82,9 +82,9 @@ public class GestoreNotifiche {
      *           Segretario (es. "E-mail inviata", UC17 passo 5, IU3.9),
      *           se tutte le e-mail sono state registrate;
      *         - non riuscito, con un messaggio di avviso privo di dettagli
-     *           tecnici (NF14), se la registrazione non e' andata a buon
+     *           tecnici (NF14), se la registrazione non è andata a buon
      *           fine (es. "Prenotazione salvata correttamente, ma
-     *           l'e-mail di conferma non e' stata inviata", UC17 flusso
+     *           l'e-mail di conferma non è stata inviata", UC17 flusso
      *           4c).
      * 
      * @see GeneratoreNotifiche
@@ -102,7 +102,7 @@ public class GestoreNotifiche {
             return new EsitoNotifica(true, "E-mail inviata");
         } catch (ErroreRegistrazioneEmailException ex) {
             // Registrazione fallita (UC17 flusso 4c):
-            // - NON propaghiamo l'eccezione perche' l'operazione sull'archivio e' gia' salvata e resta valida
+            // - NON propaghiamo l'eccezione perchè l'operazione sull'archivio è già salvata e resta valida
             // - NON effettuiamo ritentativi automatici di invio
             // - Restituiamo esito negativo con un avviso chiaro e privo di dettagli tecnici (NF14)
             return new EsitoNotifica(false, creaMessaggioErrore(evento.getTipo()));
@@ -152,19 +152,19 @@ public class GestoreNotifiche {
     private String creaMessaggioErrore(TipoEventoNotifica tipo) {
         switch (tipo) {
             case REGISTRAZIONE_DOCENTE:
-                return "Docente salvato correttamente, ma l'e-mail di conferma non e' stata inviata";
+                return "Docente salvato correttamente, ma l'e-mail di conferma non è stata inviata";
             case RIDUZIONE_CAPIENZA:
-                return "Modifica dell'aula salvata correttamente, ma l'e-mail di avviso non e' stata inviata";
+                return "Modifica dell'aula salvata correttamente, ma l'e-mail di avviso non è stata inviata";
             case CANCELLAZIONE_AULA:
-                return "Aula eliminata correttamente, ma l'e-mail di avviso non e' stata inviata";
+                return "Aula eliminata correttamente, ma l'e-mail di avviso non è stata inviata";
             case CANCELLAZIONE_PRENOTAZIONE:
-                return "Prenotazione cancellata correttamente, ma l'e-mail di notifica non e' stata inviata";
+                return "Prenotazione cancellata correttamente, ma l'e-mail di notifica non è stata inviata";
             case MODIFICA_PRENOTAZIONE:
-                return "Modifica salvata correttamente, ma l'e-mail di conferma non e' stata inviata";
+                return "Modifica salvata correttamente, ma l'e-mail di conferma non è stata inviata";
             case NUOVA_PRENOTAZIONE:
             case SERIE_RICORRENTE:
             default:
-                return "Prenotazione salvata correttamente, ma l'e-mail di conferma non e' stata inviata";
+                return "Prenotazione salvata correttamente, ma l'e-mail di conferma non è stata inviata";
         }
     }
 }

@@ -33,7 +33,7 @@ import prenotazioneaule.modello.Archivio;
  * controllo di univocita' del codice di un'aula e il suo inserimento
  * (FI1.1b), oppure la generazione del codice e la registrazione di una
  * prenotazione (FI3.5a). In questo modo l'archivio viene salvato su file
- * solo se la modifica e' andata a buon fine.
+ * solo se la modifica è andata a buon fine.
  *
  * Un'implementazione deve:
  * - modificare soltanto l'archivio ricevuto come parametro;
@@ -47,7 +47,7 @@ import prenotazioneaule.modello.Archivio;
  *   salvataggio riuscito (UC17, precondizioni);
  * - invocare a sua volta GestoreArchivio#esegui.
  *
- * Il parametro di tipo `R` e' il tipo del risultato restituito al
+ * Il parametro di tipo `R` è il tipo del risultato restituito al
  * servizio: ad esempio la prenotazione registrata o l'elenco delle
  * prenotazioni rimosse, usato poi per le notifiche.
  *
@@ -60,11 +60,11 @@ public interface ModificaArchivio<R> {
      * Invocato esclusivamente da GestoreArchivio#esegui, dopo aver creato
      * una copia di sicurezza dell'archivio.
      *
-     * @pre `archivio != null` ed e' l'archivio corrente fornito da
+     * @pre `archivio != null` ed è l'archivio corrente fornito da
      *      GestoreArchivio#esegui.
      * @post Se termina normalmente, l'archivio contiene la modifica
      *       completa.
-     * @post Se solleva OperazioneRifiutataException, l'archivio puo'
+     * @post Se solleva OperazioneRifiutataException, l'archivio può
      *       essere stato modificato solo in parte: GestoreArchivio#esegui
      *       ripristina la copia di sicurezza e propaga l'eccezione.
      *

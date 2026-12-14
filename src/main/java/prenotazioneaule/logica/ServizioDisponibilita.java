@@ -68,8 +68,8 @@ public class ServizioDisponibilita {
      * Controlla che la data indicata non sia antecedente al giorno corrente e
      * che non ricada in una festività o chiusura prevista da CalendarioAccademico.
      *
-     * La data odierna e' selezionabile se e' un giorno didattico: gli slot
-     * gia' trascorsi della giornata sono gestiti dal Diario Settimanale.
+     * La data odierna è selezionabile se è un giorno didattico: gli slot
+     * già trascorsi della giornata sono gestiti dal Diario Settimanale.
      *
      * @param[in] data Data da verificare.
      * @return `true` se la data non è passata e corrisponde a un giorno didattico,
@@ -94,21 +94,21 @@ public class ServizioDisponibilita {
      *         impegnato nella stessa fascia oraria.
      * @pre `criteri != null` e i criteri sono validi (vedi CriteriDisponibilita#verifica).
      * @post Lo stato dell'archivio resta invariato.
-     * @post La lista e' nuova (modificabile dal chiamante) e ordinata
+     * @post La lista è nuova (modificabile dal chiamante) e ordinata
      *       alfabeticamente per nome (Aula#ORDINE_PER_NOME), come gli altri
      *       elenchi di aule (FI1.4).
      *
      * Regole applicate (FI3.1b):
      * - sono considerate solo le aule attive (Archivio#getAule);
-     * - se la capienza minima e' specificata, sono escluse le aule con
-     *   capienza inferiore (il valore uguale e' ammesso);
+     * - se la capienza minima è specificata, sono escluse le aule con
+     *   capienza inferiore (il valore uguale è ammesso);
      * - il controllo di disponibilita' si applica solo se sono specificati
-     *   data e orari: un'aula e' esclusa se in quella fascia ha una
-     *   prenotazione che si sovrappone; se nella fascia il docente e' gia'
-     *   impegnato (in qualunque aula) la lista e' vuota, perche' nessuna
-     *   aula e' utilizzabile. Le fasce consecutive sono ammesse
+     *   data e orari: un'aula è esclusa se in quella fascia ha una
+     *   prenotazione che si sovrappone; se nella fascia il docente è già
+     *   impegnato (in qualunque aula) la lista è vuota, perchè nessuna
+     *   aula è utilizzabile. Le fasce consecutive sono ammesse
      *   (FasciaOraria#siSovrapponeA);
-     * - se e' specificata solo la data, senza orari, non si applica alcun
+     * - se è specificata solo la data, senza orari, non si applica alcun
      *   filtro di disponibilita': la data serve a scegliere la settimana del
      *   Diario Settimanale (FI3.1d).
      * Le "dotazioni" citate sopra non sono un attributo di Aula (ED1.1),
@@ -117,11 +117,11 @@ public class ServizioDisponibilita {
     public List<Aula> cercaAuleDisponibili(CriteriDisponibilita criteri) {
         Archivio archivio = gestoreArchivio.getArchivio();
 
-        // La disponibilita' si verifica solo se la fascia e' completa (data e orari).
+        // La disponibilita' si verifica solo se la fascia è completa (data e orari).
         FasciaOraria fascia = null;
         if (criteri.getData() != null && criteri.getOraInizio() != null && criteri.getOraFine() != null) {
             fascia = new FasciaOraria(criteri.getData(), criteri.getOraInizio(), criteri.getOraFine());
-            // Docente gia' impegnato nella fascia: nessuna aula e' utilizzabile (FI3.4b).
+            // Docente già impegnato nella fascia: nessuna aula è utilizzabile (FI3.4b).
             if (isDocenteImpegnato(archivio, criteri.getDocente(), fascia)) {
                 return new ArrayList<>();
             }
@@ -129,7 +129,7 @@ public class ServizioDisponibilita {
 
         List<Aula> disponibili = new ArrayList<>();
         for (Aula aula : archivio.getAule()) {
-            // Capienza minima facoltativa: il valore uguale e' ammesso (FI1.5c).
+            // Capienza minima facoltativa: il valore uguale è ammesso (FI1.5c).
             if (criteri.getCapienzaMinima() != null && aula.getCapienza() < criteri.getCapienzaMinima()) {
                 continue;
             }
@@ -163,12 +163,12 @@ public class ServizioDisponibilita {
      *       contiene `data`:
      *       - gli slot coperti da una prenotazione non esclusa dell'aula sono
      *         StatoSlot#AULA_OCCUPATA;
-     *       - se `docente` non e' null, gli slot coperti da una sua
+     *       - se `docente` non è null, gli slot coperti da una sua
      *         prenotazione non esclusa in un'altra aula sono
      *         StatoSlot#DOCENTE_IMPEGNATO (l'aula occupata ha la precedenza,
      *         vedi DiarioSettimanale#impostaSlot);
      *       - gli slot rimasti liberi che cadono in un giorno non didattico
-     *         (CalendarioAccademico#isNonDidattico) o il cui inizio non e'
+     *         (CalendarioAccademico#isNonDidattico) o il cui inizio non è
      *         successivo al momento corrente sono StatoSlot#NON_PRENOTABILE
      *         (FI3.2c, FI3.2d, UC12 passo 3);
      *       - tutti gli altri slot sono StatoSlot#LIBERO.
@@ -223,7 +223,7 @@ public class ServizioDisponibilita {
      * @param[in] archivio Archivio da consultare.
      * @param[in] aula Aula da controllare (confrontata per codice).
      * @param[in] fascia Fascia oraria richiesta.
-     * @return true se l'aula e' occupata in almeno una parte della fascia.
+     * @return true se l'aula è occupata in almeno una parte della fascia.
      */
     private static boolean isAulaOccupata(Archivio archivio, Aula aula, FasciaOraria fascia) {
         for (Prenotazione p : archivio.getPrenotazioni()) {
@@ -244,7 +244,7 @@ public class ServizioDisponibilita {
      * @param[in] archivio Archivio da consultare.
      * @param[in] docente Docente da controllare (confrontato per e-mail).
      * @param[in] fascia Fascia oraria richiesta.
-     * @return true se il docente e' impegnato in almeno una parte della fascia.
+     * @return true se il docente è impegnato in almeno una parte della fascia.
      */
     private static boolean isDocenteImpegnato(Archivio archivio, Docente docente, FasciaOraria fascia) {
         for (Prenotazione p : archivio.getPrenotazioni()) {

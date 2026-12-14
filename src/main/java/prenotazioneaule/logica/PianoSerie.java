@@ -28,28 +28,28 @@ import prenotazioneaule.modello.Prenotazione;
  * - le occorrenze generate: le date della serie che cadono in giorni
  *   didattici (le "occorrenze valide" dei requisiti, FI3.4c);
  * - le occorrenze valide (#getOccorrenzeValide): le occorrenze generate
- *   prive di conflitti, gia' complete di codice e serie, da registrare;
+ *   prive di conflitti, già complete di codice e serie, da registrare;
  * - i conflitti (#getConflitti): le sovrapposizioni delle occorrenze
  *   generate rimanenti, da segnalare come date saltate.
  * Il limite di 30 e la soglia del 20% si calcolano sempre sulle
  * occorrenze generate.
  *
- * Se il piano non e' ammissibile (#isValido restituisce false) il
+ * Se il piano non è ammissibile (#isValido restituisce false) il
  * servizio non registra alcuna occorrenza e rifiuta l'operazione con
  * OperazioneRifiutataException, mostrando il motivo e le date in
  * conflitto (FI3.4c, FI3.4d, FI7.3a, FI7.3b; UC13 flussi 9a, 10a, 12b;
- * UC18 flussi 8b, 8c). Se e' ammissibile registra le sole occorrenze
+ * UC18 flussi 8b, 8c). Se è ammissibile registra le sole occorrenze
  * valide e riporta i conflitti in EsitoOperazione#getConflitti (FI3.4e,
  * FI7.3a; UC13 flusso 12a, UC18 flusso 8a).
  *
  * @invariant `0 <= getPercentualeConflitti() <= 100`.
- * @invariant Se #isValido restituisce true, #getOccorrenzeValide non e'
+ * @invariant Se #isValido restituisce true, #getOccorrenzeValide non è
  *            vuota.
  *
  * @see PianificatoreSerie#generaOccorrenze
  */
 public class PianoSerie {
-    // Le liste sono copie in sola lettura di quelle ricevute: ne' il chiamante ne' chi usa
+    // Le liste sono copie in sola lettura di quelle ricevute: nè il chiamante nè chi usa
     // i getter possono modificare il piano dopo la creazione (postcondizione del costruttore).
     private final List<Prenotazione> occorrenzeValide;
     private final List<Conflitto> conflitti;
@@ -61,8 +61,8 @@ public class PianoSerie {
      *
      * @pre `occorrenzeValide != null` e `conflitti != null`.
      * @pre `0 <= percentualeConflitti <= 100`.
-     * @pre Se `valido` e' true, `occorrenzeValide` non e' vuota.
-     * @post I getter restituiscono i valori ricevuti; il piano non puo'
+     * @pre Se `valido` è true, `occorrenzeValide` non è vuota.
+     * @post I getter restituiscono i valori ricevuti; il piano non può
      *       piu' essere modificato.
      * @post Le liste restituite da #getOccorrenzeValide e #getConflitti
      *       contengono gli stessi elementi, nello stesso ordine, delle liste
@@ -77,11 +77,11 @@ public class PianoSerie {
      * @param[in] conflitti Conflitti delle occorrenze generate escluse
      *            dalla registrazione, ciascuno con la data e il tipo di
      *            sovrapposizione (aula occupata o docente impegnato); una
-     *            stessa data puo' comparire con entrambi i tipi.
+     *            stessa data può comparire con entrambi i tipi.
      * @param[in] percentualeConflitti Percentuale delle date in conflitto
-     *            rispetto alle occorrenze generate; 0 se non e' stata
+     *            rispetto alle occorrenze generate; 0 se non è stata
      *            generata alcuna occorrenza.
-     * @param[in] valido true se la serie e' ammissibile: occorrenze
+     * @param[in] valido true se la serie è ammissibile: occorrenze
      *            generate tra 1 e 30 e `percentualeConflitti <= 20`
      *            (FI3.4c, FI3.4d, UC13 flusso 9a).
      */
@@ -130,10 +130,10 @@ public class PianoSerie {
     }
 
     /**
-     * @brief Indica se la serie e' ammissibile.
+     * @brief Indica se la serie è ammissibile.
      *
      * @return true se le occorrenze generate sono tra 1 e 30 e i
-     *         conflitti non superano il 20% (il 20% esatto e' ammesso);
+     *         conflitti non superano il 20% (il 20% esatto è ammesso);
      *         false altrimenti, nel qual caso la serie va rifiutata
      *         senza registrare alcuna occorrenza (FI3.4c, FI3.4d,
      *         FI7.3a, FI7.3b; UC13 flussi 9a, 10a, 12b; UC18 flussi 8b,
