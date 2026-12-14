@@ -139,7 +139,7 @@ public class Docente implements Serializable {
     /**
      * @brief Verifica che un indirizzo e-mail sia formalmente valido e appartenga al dominio istituzionale.
      *
-     * Controlla che l'indirizzo non sia nullo, non contenga spazi, contenga un solo carattere "@", presenti una parte locale non vuota e che il dominio coincida esattamente con #DOMINIO_ISTITUZIONALE (senza distinzione tra maiuscole e minuscole).
+     * Controlla che l'indirizzo non sia nullo, non contenga spazi, contenga un solo carattere "@", presenti una parte locale (prima della "@") che contiene almeno una lettera e che il dominio coincida esattamente con #DOMINIO_ISTITUZIONALE (senza distinzione tra maiuscole e minuscole).
      *
      * @post Lo stato del sistema rimane invariato (metodo statico privo di effetti collaterali).
      *
@@ -161,8 +161,9 @@ public class Docente implements Serializable {
         }
         String parteLocale = email.substring(0, chiocciola);
         String dominio = email.substring(chiocciola + 1);
+        // La parte prima della "@" deve contenere almeno una lettera: "mario1@unisa.it" si', "1@unisa.it" o "...@unisa.it" no.
         // Il dominio deve essere esattamente unisa.it: sottodomini come studenti.unisa.it non sono ammessi.
-        return !parteLocale.isEmpty() && dominio.equalsIgnoreCase(DOMINIO_ISTITUZIONALE);
+        return contieneLettera(parteLocale) && dominio.equalsIgnoreCase(DOMINIO_ISTITUZIONALE);
     }
 
     /**
