@@ -1,3 +1,12 @@
+/**
+ * @file GestoreArchivioTest.java
+ * @brief Test di unità della classe GestoreArchivio.
+ *
+ * @author Gruppo 21 (Piro, Salerno, Rizzi, Viggiano)
+ * @date 04/12/2026
+ * @version 1.0
+ */
+
 package prenotazioneaule.logica;
 
 import java.time.LocalDateTime;
@@ -9,7 +18,7 @@ import prenotazioneaule.modello.ErroriValidazione;
 import prenotazioneaule.persistenza.ErrorePersistenzaException;
 
 /**
- * @brief Test di unita' della classe GestoreArchivio (e, attraverso di
+ * @brief Test di unità della classe GestoreArchivio (e, attraverso di
  *        essa, dell'interfaccia ModificaArchivio).
  *
  * Casi di test black-box ricavati dal contratto della classe:
@@ -24,11 +33,11 @@ import prenotazioneaule.persistenza.ErrorePersistenzaException;
  * Classi di equivalenza: modifica riuscita e salvataggio riuscito;
  * modifica rifiutata (OperazioneRifiutataException e sottoclasse
  * ValidazioneException); errore imprevisto nella modifica; salvataggio
- * fallito; modifica che altera un'entita' già presente (aggiornaDati)
+ * fallito; modifica che altera un'entità già presente (aggiornaDati)
  * seguita da salvataggio fallito.
  *
- * GestorePersistenza è sostituito da GestorePersistenzaStub (test stub,
- * Lez. 18), cosi' il test non legge nè scrive file e può simulare gli
+ * GestorePersistenza è sostituito da GestorePersistenzaStub (test stub),
+ * così il test non legge né scrive file e può simulare gli
  * errori. Le modifiche sono espresse come espressioni lambda che
  * realizzano ModificaArchivio. Le eccezioni attese sono verificate con lo
  * schema try / fail / catch.
@@ -61,10 +70,6 @@ public class GestoreArchivioTest {
         gestore = new GestoreArchivio(persistenza);
         gestore.caricaArchivio();
     }
-
-    // ------------------------------------------------------------------
-    // Costruttore e caricaArchivio
-    // ------------------------------------------------------------------
 
     /**
      * UTCn.1 - Costruttore: nessun salvataggio ancora tentato.
@@ -130,10 +135,6 @@ public class GestoreArchivioTest {
         }
     }
 
-    // ------------------------------------------------------------------
-    // esegui: modifica e salvataggio riusciti
-    // ------------------------------------------------------------------
-
     /**
      * UTCn.4 - Modifica e salvataggio riusciti.
      *
@@ -185,10 +186,6 @@ public class GestoreArchivioTest {
         assertFalse(esito.getDataOra().isAfter(dopo));
         assertFalse(esito.getMessaggio().trim().isEmpty());
     }
-
-    // ------------------------------------------------------------------
-    // esegui: modifica rifiutata
-    // ------------------------------------------------------------------
 
     /**
      * UTCn.6 - Modifica rifiutata dopo aver già modificato l'archivio.
@@ -301,10 +298,6 @@ public class GestoreArchivioTest {
         }
     }
 
-    // ------------------------------------------------------------------
-    // esegui: salvataggio fallito
-    // ------------------------------------------------------------------
-
     /**
      * UTCn.10 - Salvataggio fallito.
      *
@@ -369,7 +362,7 @@ public class GestoreArchivioTest {
     }
 
     /**
-     * UTCn.12 - Ripristino di un'entita' modificata direttamente
+     * UTCn.12 - Ripristino di un'entità modificata direttamente
      * (aggiornaDati) quando il salvataggio fallisce.
      *
      * Test items: esegui, getArchivio.

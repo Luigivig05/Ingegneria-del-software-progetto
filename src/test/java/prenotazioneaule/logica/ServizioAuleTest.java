@@ -1,14 +1,12 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
-
-
 /**
+ * @file ServizioAuleTest.java
+ * @brief Test di unità della classe ServizioAule.
  *
- * @author rizzi
+ * @author Gruppo 21 (Piro, Salerno, Rizzi, Viggiano)
+ * @date 04/12/2026
+ * @version 1.0
  */
+
 package prenotazioneaule.logica;
 
 import java.time.LocalDate;
@@ -29,7 +27,7 @@ import prenotazioneaule.modello.TipoAttivita;
 import prenotazioneaule.persistenza.ErrorePersistenzaException;
 
 /**
- * @brief Test di unita' della classe ServizioAule.
+ * @brief Test di unità della classe ServizioAule.
  *
  * Casi di test black-box ricavati dal contratto dei metodi:
  * - elenco e cerca: aule attive (filtrate dai criteri) ordinate per nome;
@@ -46,7 +44,7 @@ import prenotazioneaule.persistenza.ErrorePersistenzaException;
  *   (anche con maiuscole diverse); aula presente / assente;
  * - salvataggio: riuscito / fallito; notifica: riuscita / non riuscita.
  *
- * Isolamento con test stub (Lez. 18): GestorePersistenzaStub al posto della
+ * Isolamento con test stub: GestorePersistenzaStub al posto della
  * persistenza, GestoreNotificheStub al posto delle notifiche e, per cerca,
  * una sottoclasse di CriteriRicercaAula che accetta le aule indicate. Si
  * usa il GestoreArchivio reale, già verificato. Le prenotazioni future e
@@ -70,7 +68,7 @@ public class ServizioAuleTest {
 
     /**
      * @brief Stub di CriteriRicercaAula: accetta solo le aule con i codici
-     *        indicati, cosi' il test di cerca non dipende
+     *        indicati, così il test di cerca non dipende
      *        dall'implementazione di CriteriRicercaAula#soddisfattoDa.
      */
     private static class CriteriAccettaCodici extends CriteriRicercaAula {
@@ -138,10 +136,6 @@ public class ServizioAuleTest {
     private static LocalDate ieri() {
         return LocalDate.now().minusDays(1);
     }
-
-    // ------------------------------------------------------------------
-    // elenco e cerca
-    // ------------------------------------------------------------------
 
     /**
      * UTCn.1 - Elenco ordinato per nome.
@@ -215,10 +209,6 @@ public class ServizioAuleTest {
         // Oracle: nessuna aula.
         assertTrue(trovate.isEmpty());
     }
-
-    // ------------------------------------------------------------------
-    // contaPrenotazioniFuture e richiedeConfermaRiduzioneCapienza
-    // ------------------------------------------------------------------
 
     /**
      * UTCn.5 - Conteggio delle prenotazioni future dell'aula.
@@ -320,10 +310,6 @@ public class ServizioAuleTest {
         assertFalse(servizio.richiedeConfermaRiduzioneCapienza(aulaA, 120));
     }
 
-    // ------------------------------------------------------------------
-    // inserisci
-    // ------------------------------------------------------------------
-
     /**
      * UTCn.11 - Inserimento di un'aula valida.
      *
@@ -421,10 +407,6 @@ public class ServizioAuleTest {
             assertFalse(gestoreArchivio.getArchivio().trovaAula("D1").isPresent());
         }
     }
-
-    // ------------------------------------------------------------------
-    // modifica
-    // ------------------------------------------------------------------
 
     /**
      * UTCn.15 - Modifica senza riduzione di capienza.
@@ -598,17 +580,13 @@ public class ServizioAuleTest {
         }
     }
 
-    // ------------------------------------------------------------------
-    // elimina
-    // ------------------------------------------------------------------
-
     /**
      * UTCn.22 - Eliminazione di un'aula con prenotazioni future e passate.
      *
      * Test items: elimina.
      * Input: aula A1 con una prenotazione futura e una passata; aula B1 con
      *        una prenotazione futura.
-     * Oracle: A1 non è piu' tra le aule attive; la sua prenotazione futura
+     * Oracle: A1 non è più tra le aule attive; la sua prenotazione futura
      *         è rimossa, quella passata resta (con il riferimento all'aula);
      *         la prenotazione di B1 resta; un evento CANCELLAZIONE_AULA con
      *         l'aula A1 e la sola prenotazione futura; esito di notifica
@@ -645,7 +623,7 @@ public class ServizioAuleTest {
      *
      * Test items: elimina.
      * Input: aula C1 con una sola prenotazione passata.
-     * Oracle: C1 non è piu' attiva; nessun evento; esito di notifica null.
+     * Oracle: C1 non è più attiva; nessun evento; esito di notifica null.
      */
     @Test
     public void testEliminaSenzaFuture() throws Exception {

@@ -1,3 +1,12 @@
+/**
+ * @file GestorePersistenzaStub.java
+ * @brief Test stub di GestorePersistenza.
+ *
+ * @author Gruppo 21 (Piro, Salerno, Rizzi, Viggiano)
+ * @date 04/12/2026
+ * @version 1.0
+ */
+
 package prenotazioneaule.logica;
 
 import java.nio.file.Paths;
@@ -10,17 +19,17 @@ import prenotazioneaule.persistenza.GestorePersistenza;
  *        e dei servizi (ServizioAule, ServizioDocenti, ServizioPrenotazioni,
  *        ServizioDisponibilita).
  *
- * Questa classe ha la stessa interfaccia di GestorePersistenza 
- * ma non legge ne' scrive alcun file (test stub). 
- * Essendone una sottoclasse, puo' essere passata a
+ * Questa classe ha la stessa interfaccia di GestorePersistenza
+ * ma non legge né scrive alcun file (test stub).
+ * Essendone una sottoclasse, può essere passata a
  * GestoreArchivio al posto del componente reale (principio di sostituzione
  * di Liskov). Permette di:
  * - stabilire in anticipo l'archivio restituito da #carica, oppure di far
  *   fallire il caricamento;
  * - far fallire il salvataggio, per verificare il ripristino (FI6.3a);
- * - sapere quante volte e' stato chiamato #salva e con quale archivio.
+ * - sapere quante volte è stato chiamato #salva e con quale archivio.
  *
- * Cosi' i test sono ripetibili e non modificano il file archivio.dat
+ * Così i test sono ripetibili e non modificano il file archivio.dat
  * dell'applicazione. La classe si trova solo nella cartella dei test: non
  * fa parte dell'applicazione consegnata.
  *
@@ -46,7 +55,7 @@ public class GestorePersistenzaStub extends GestorePersistenza {
      * @brief Crea lo stub: archivio vuoto da caricare, caricamento e
      *        salvataggio riusciti.
      *
-     * Il percorso passato alla superclasse non viene mai usato, perche'
+     * Il percorso passato alla superclasse non viene mai usato, perché
      * #carica e #salva sono ridefiniti.
      */
     public GestorePersistenzaStub() {
@@ -54,7 +63,7 @@ public class GestorePersistenzaStub extends GestorePersistenza {
     }
 
     /**
-     * @brief Imposta l'archivio che #carica restituira'.
+     * @brief Imposta l'archivio che #carica restituirà.
      * @param[in] archivio L'archivio da restituire.
      */
     public void setArchivioDaCaricare(Archivio archivio) {
@@ -78,7 +87,7 @@ public class GestorePersistenzaStub extends GestorePersistenza {
     }
 
     /**
-     * @brief Restituisce quante volte e' stato chiamato #salva (anche senza successo).
+     * @brief Restituisce quante volte è stato chiamato #salva (anche senza successo).
      * @return Il numero di chiamate a #salva.
      */
     public int getNumeroSalvataggi() {
@@ -87,7 +96,7 @@ public class GestorePersistenzaStub extends GestorePersistenza {
 
     /**
      * @brief Restituisce l'archivio ricevuto dall'ultimo salvataggio riuscito.
-     * @return L'archivio salvato, oppure null se nessun salvataggio e' riuscito.
+     * @return L'archivio salvato, oppure null se nessun salvataggio è riuscito.
      */
     public Archivio getUltimoArchivioSalvato() {
         return ultimoArchivioSalvato;
@@ -96,7 +105,7 @@ public class GestorePersistenzaStub extends GestorePersistenza {
     /**
      * @brief Simula il caricamento senza leggere alcun file.
      * @return L'archivio impostato con #setArchivioDaCaricare.
-     * @throws ErrorePersistenzaException Se e' stato impostato il fallimento
+     * @throws ErrorePersistenzaException Se è stato impostato il fallimento
      *         del caricamento.
      */
     @Override
@@ -111,7 +120,7 @@ public class GestorePersistenzaStub extends GestorePersistenza {
      * @brief Simula il salvataggio senza scrivere alcun file: conta la
      *        chiamata e memorizza l'archivio ricevuto.
      * @param[in] archivio L'archivio da salvare.
-     * @throws ErrorePersistenzaException Se e' stato impostato il fallimento
+     * @throws ErrorePersistenzaException Se è stato impostato il fallimento
      *         del salvataggio (la chiamata viene comunque contata).
      */
     @Override

@@ -1,13 +1,12 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
+/**
+ * @file ServizioDocentiTest.java
+ * @brief Test di unità della classe ServizioDocenti.
+ *
+ * @author Gruppo 21 (Piro, Salerno, Rizzi, Viggiano)
+ * @date 04/12/2026
+ * @version 1.0
  */
 
-/**
- *
- * @author rizzi
- */
 package prenotazioneaule.logica;
 
 import java.time.LocalDate;
@@ -28,11 +27,11 @@ import prenotazioneaule.modello.TipoAttivita;
 import prenotazioneaule.persistenza.ErrorePersistenzaException;
 
 /**
- * @brief Test di unita' della classe ServizioDocenti.
+ * @brief Test di unità della classe ServizioDocenti.
  *
  * Casi di test black-box ricavati dal contratto dei metodi:
  * - elenco e cerca: docenti attivi (filtrati dai criteri) ordinati per
- *   cognome e, a parita' di cognome, per nome;
+ *   cognome e, a parità di cognome, per nome;
  * - contaPrenotazioniFuture: prenotazioni non ancora iniziate del docente;
  * - inserisci: validazione, e-mail univoca, salvataggio, notifica
  *   REGISTRAZIONE_DOCENTE;
@@ -47,7 +46,7 @@ import prenotazioneaule.persistenza.ErrorePersistenzaException;
  * - prenotazioni del docente: nessuna, solo passate, future e passate;
  * - salvataggio: riuscito / fallito; notifica: riuscita / non riuscita.
  *
- * Isolamento con test stub (Lez. 18): GestorePersistenzaStub,
+ * Isolamento con test stub: GestorePersistenzaStub,
  * GestoreNotificheStub e, per cerca, una sottoclasse di
  * CriteriRicercaDocente che accetta le e-mail indicate. Si usa il
  * GestoreArchivio reale, già verificato. Le eccezioni attese sono
@@ -69,7 +68,7 @@ public class ServizioDocentiTest {
 
     /**
      * @brief Stub di CriteriRicercaDocente: accetta solo i docenti con le
-     *        e-mail indicate, cosi' il test di cerca non dipende
+     *        e-mail indicate, così il test di cerca non dipende
      *        dall'implementazione di CriteriRicercaDocente#soddisfattoDa.
      */
     private static class CriteriAccettaEmail extends CriteriRicercaDocente {
@@ -139,12 +138,8 @@ public class ServizioDocentiTest {
         return LocalDate.now().minusDays(1);
     }
 
-    // ------------------------------------------------------------------
-    // elenco e cerca
-    // ------------------------------------------------------------------
-
     /**
-     * UTCn.1 - Elenco ordinato per cognome e, a parita', per nome.
+     * UTCn.1 - Elenco ordinato per cognome e, a parità, per nome.
      *
      * Test items: elenco.
      * Input: docenti inseriti nell'ordine Rossi Mario, Bianchi Luca, Rossi Anna.
@@ -215,10 +210,6 @@ public class ServizioDocentiTest {
         assertTrue(servizio.cerca(new CriteriAccettaEmail()).isEmpty());
     }
 
-    // ------------------------------------------------------------------
-    // contaPrenotazioniFuture
-    // ------------------------------------------------------------------
-
     /**
      * UTCn.5 - Conteggio delle prenotazioni future del docente.
      *
@@ -254,10 +245,6 @@ public class ServizioDocentiTest {
         // Oracle: nessuna prenotazione futura.
         assertEquals(0, servizio.contaPrenotazioniFuture(rossiMario));
     }
-
-    // ------------------------------------------------------------------
-    // inserisci
-    // ------------------------------------------------------------------
 
     /**
      * UTCn.7 - Registrazione di un docente valido.
@@ -332,7 +319,7 @@ public class ServizioDocentiTest {
             servizio.inserisci(new Docente("MARIO.ROSSI@unisa.it", "Marco", "Rossi"));
             fail("Era attesa una OperazioneRifiutataException");
         } catch (ValidazioneException e) {
-            fail("L'e-mail duplicata non è un errore di validazione dei campi");
+            fail("L'e-mail duplicata non e' un errore di validazione dei campi");
         } catch (OperazioneRifiutataException e) {
             // Oracle: rifiuto, archivio invariato, nessuna e-mail.
             assertEquals(3, gestoreArchivio.getArchivio().getDocenti().size());
@@ -377,7 +364,7 @@ public class ServizioDocentiTest {
     public void testInserisciNotificaNonRiuscita() throws Exception {
         // Input: e-mail che non viene registrata.
         notifiche.setEsitoDaRestituire(new EsitoNotifica(false,
-                "Docente registrato correttamente, ma l'e-mail non è stata inviata"));
+                "Docente registrato correttamente, ma l'e-mail non e' stata inviata"));
 
         EsitoOperazione esito = servizio.inserisci(new Docente("giulia.verdi@unisa.it", "Giulia", "Verdi"));
 
@@ -386,10 +373,6 @@ public class ServizioDocentiTest {
         assertTrue(esito.getEsitoSalvataggio().isRiuscito());
         assertFalse(esito.getEsitoNotifica().isRiuscita());
     }
-
-    // ------------------------------------------------------------------
-    // modifica
-    // ------------------------------------------------------------------
 
     /**
      * UTCn.12 - Modifica di nome e cognome.
@@ -482,17 +465,13 @@ public class ServizioDocentiTest {
         }
     }
 
-    // ------------------------------------------------------------------
-    // elimina
-    // ------------------------------------------------------------------
-
     /**
      * UTCn.16 - Eliminazione di un docente con prenotazioni future e passate.
      *
      * Test items: elimina.
      * Input: Rossi Mario con una prenotazione futura e una passata; Bianchi
      *        con una prenotazione futura.
-     * Oracle: Rossi Mario non è piu' tra i docenti attivi; la sua
+     * Oracle: Rossi Mario non è più tra i docenti attivi; la sua
      *         prenotazione futura è rimossa, quella passata resta (con il
      *         riferimento al docente); la prenotazione di Bianchi resta;
      *         nessun evento ed esito di notifica null (UC9).

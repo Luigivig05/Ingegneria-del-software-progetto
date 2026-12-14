@@ -17,10 +17,6 @@ import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- *
- * @author sere
- */
 
 /**
  * @brief Test JUnit 5 per EsitoSalvataggio.

@@ -1,3 +1,12 @@
+/**
+ * @file ConflittiExceptionTest.java
+ * @brief Test di unità della classe ConflittiException.
+ *
+ * @author Gruppo 21 (Piro, Salerno, Rizzi, Viggiano)
+ * @date 04/12/2026
+ * @version 1.0
+ */
+
 package prenotazioneaule.logica;
 
 import java.time.LocalDate;
@@ -15,7 +24,7 @@ import prenotazioneaule.modello.TipoAttivita;
 import prenotazioneaule.modello.TipoConflitto;
 
 /**
- * @brief Test di unita' della classe ConflittiException.
+ * @brief Test di unità della classe ConflittiException.
  *
  * Casi di test black-box ricavati dal contratto del costruttore:
  * - precondizioni: lista non null, non vuota e senza elementi null (i
@@ -25,7 +34,7 @@ import prenotazioneaule.modello.TipoConflitto;
  *   restituisce il riferimento alla lista ricevuta.
  *
  * Classi di equivalenza sulla lista (non vuota): valore limite, cioè
- * lista con un solo conflitto, e caso tipico, cioè lista con piu'
+ * lista con un solo conflitto, e caso tipico, cioè lista con più
  * conflitti di tipo diverso.
  *
  * @see ConflittiException
@@ -61,7 +70,7 @@ public class ConflittiExceptionTest {
     }
 
     /**
-     * UTCn.1 - Messaggio con un solo conflitto (valore limite: lista piu'
+     * UTCn.1 - Messaggio con un solo conflitto (valore limite: lista più
      * corta ammessa).
      *
      * Test items: ConflittiException(List), getMessage().
@@ -102,7 +111,7 @@ public class ConflittiExceptionTest {
     }
 
     /**
-     * UTCn.3 - Messaggio e lista con piu' conflitti di tipo diverso (caso
+     * UTCn.3 - Messaggio e lista con più conflitti di tipo diverso (caso
      * tipico).
      *
      * Test items: ConflittiException(List), getMessage(), getConflitti().

@@ -1,3 +1,12 @@
+/**
+ * @file GestoreNotificheStub.java
+ * @brief Test stub di GestoreNotifiche.
+ *
+ * @author Gruppo 21 (Piro, Salerno, Rizzi, Viggiano)
+ * @date 04/12/2026
+ * @version 1.0
+ */
+
 package prenotazioneaule.logica;
 
 import java.util.ArrayList;
@@ -7,17 +16,17 @@ import java.util.List;
  * @brief Test stub di GestoreNotifiche, usato nei test dei servizi
  *        (ServizioAule, ServizioDocenti, ServizioPrenotazioni).
  *
- * Questa classe ha lastessa interfaccia di GestoreNotifiche ma non compone ne' registra
- * e-mail (test stub). Essendone una sottoclasse, puo' essere passata ai
+ * Questa classe ha la stessa interfaccia di GestoreNotifiche ma non compone né registra
+ * e-mail (test stub). Essendone una sottoclasse, può essere passata ai
  * servizi al posto del componente reale (principio di sostituzione di
  * Liskov). Permette di:
  * - sapere quali eventi sono stati notificati, e in che ordine;
  * - stabilire in anticipo l'esito restituito (riuscito o no), per
  *   verificare il caso di e-mail non inviata (UC17 flusso 4c).
  *
- * Cosi' i test non scrivono sul file notifiche.log dell'applicazione. Il
- * generatore e il registro passati alla superclasse sono null perche' non
- * vengono mai usati: #generaERegistra e' ridefinito. La classe reale e'
+ * Così i test non scrivono sul file notifiche.log dell'applicazione. Il
+ * generatore e il registro passati alla superclasse sono null perché non
+ * vengono mai usati: #generaERegistra è ridefinito. La classe reale è
  * verificata a parte in GestoreNotificheTest. Questa classe si trova solo
  * nella cartella dei test: non fa parte dell'applicazione consegnata.
  *
@@ -42,7 +51,7 @@ public class GestoreNotificheStub extends GestoreNotifiche {
     }
 
     /**
-     * @brief Imposta l'esito che #generaERegistra restituira'.
+     * @brief Imposta l'esito che #generaERegistra restituirà.
      * @param[in] esito L'esito da restituire.
      */
     public void setEsitoDaRestituire(EsitoNotifica esito) {
@@ -66,7 +75,7 @@ public class GestoreNotificheStub extends GestoreNotifiche {
     }
 
     /**
-     * @brief Simula la notifica senza comporre ne' registrare e-mail.
+     * @brief Simula la notifica senza comporre né registrare e-mail.
      * @param[in] evento L'evento da notificare, che viene memorizzato.
      * @return L'esito impostato con #setEsitoDaRestituire.
      */

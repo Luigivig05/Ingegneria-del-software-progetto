@@ -1,13 +1,12 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
+/**
+ * @file DatiPrenotazioneTest.java
+ * @brief Test di unità della classe DatiPrenotazione.
+ *
+ * @author Gruppo 21 (Piro, Salerno, Rizzi, Viggiano)
+ * @date 04/12/2026
+ * @version 1.0
  */
 
-/**
- *
- * @author rizzi
- */
 package prenotazioneaule.logica;
 
 import java.time.LocalDate;
@@ -21,7 +20,7 @@ import prenotazioneaule.modello.FasciaOraria;
 import prenotazioneaule.modello.TipoAttivita;
 
 /**
- * @brief Test di unita' della classe DatiPrenotazione.
+ * @brief Test di unità della classe DatiPrenotazione.
  *
  * Casi di test black-box ricavati dal contratto:
  * - costruttore (nessuna precondizione): i getter restituiscono i valori
@@ -33,7 +32,9 @@ import prenotazioneaule.modello.TipoAttivita;
  *
  * Classi di equivalenza e valori limite:
  * - docente, aula, tipologia: presenti (validi) / null (non validi);
- * - denominazione: testo (valido) / null, vuota, solo spazi (non validi);
+ * - denominazione: testo con almeno una lettera, anche con cifre e
+ *   trattini (valido) / null, vuota, solo spazi, solo cifre, solo
+ *   simboli (non validi);
  * - fascia: presente (valida) / null (non valida);
  * - data della fascia: futura (valida) / ieri (limite, non valida);
  * - orari: 09-11, 08-18 (limiti di apertura e chiusura) (validi) / inizio
@@ -43,10 +44,10 @@ import prenotazioneaule.modello.TipoAttivita;
  *   data della fascia (valide) / null, giorno precedente (limite) (non
  *   valide); per una prenotazione singola la data di termine è ignorata.
  *
- * Le date sono calcolate rispetto al giorno di esecuzione, perchè la
+ * Le date sono calcolate rispetto al giorno di esecuzione, perché la
  * specifica confronta l'inizio della fascia con il momento corrente.
  * Per gli orari non validi si costruiscono FasciaOraria che non rispettano
- * la precondizione del loro costruttore: è necessario, perchè il
+ * la precondizione del loro costruttore: è necessario, perché il
  * costruttore di DatiPrenotazione ammette valori non validi e il compito
  * di verifica() è proprio segnalarli.
  *
@@ -133,10 +134,6 @@ public class DatiPrenotazioneTest {
         return singolaConFascia(new FasciaOraria(domani, inizio, fine));
     }
 
-    // ------------------------------------------------------------------
-    // Costruttore e getter
-    // ------------------------------------------------------------------
-
     /**
      * UTCn.1 - Costruttore con tutti i valori di una prenotazione ricorrente.
      *
@@ -179,10 +176,6 @@ public class DatiPrenotazioneTest {
         assertFalse(dati.isRicorrente());
         assertNull(dati.getDataFineRicorrenza());
     }
-
-    // ------------------------------------------------------------------
-    // verifica(): dati validi
-    // ------------------------------------------------------------------
 
     /**
      * UTCn.3 - Prenotazione singola valida (caso tipico).
@@ -266,10 +259,6 @@ public class DatiPrenotazioneTest {
         // Oracle: nessun errore.
         assertTrue(dati.verifica().isVuoto());
     }
-
-    // ------------------------------------------------------------------
-    // verifica(): campi obbligatori
-    // ------------------------------------------------------------------
 
     /**
      * UTCn.8 - Docente non specificato.
@@ -357,6 +346,74 @@ public class DatiPrenotazioneTest {
     }
 
     /**
+     * UTCn.12a - Denominazione composta solo da punteggiatura o simboli.
+     *
+     * Test items: verifica().
+     * Input: denominazione "...--", altri dati validi.
+     * Oracle: errore sul campo CAMPO_DENOMINAZIONE.
+     */
+    @Test
+    public void testVerificaDenominazioneSoloSimboli() {
+        // Input: denominazione senza lettere.
+        DatiPrenotazione dati = new DatiPrenotazione(docente, aula, "...--",
+                TipoAttivita.LEZIONE, fasciaValida, false, null);
+
+        // Oracle: errore sul campo denominazione.
+        assertTrue(haErrore(dati.verifica(), DatiPrenotazione.CAMPO_DENOMINAZIONE));
+    }
+
+    /**
+     * UTCn.12b - Denominazione composta da sole cifre.
+     *
+     * Test items: verifica().
+     * Input: denominazione "1", altri dati validi.
+     * Oracle: errore sul campo CAMPO_DENOMINAZIONE.
+     */
+    @Test
+    public void testVerificaDenominazioneSoloCifre() {
+        // Input: denominazione senza lettere.
+        DatiPrenotazione dati = new DatiPrenotazione(docente, aula, "1",
+                TipoAttivita.LEZIONE, fasciaValida, false, null);
+
+        // Oracle: errore sul campo denominazione.
+        assertTrue(haErrore(dati.verifica(), DatiPrenotazione.CAMPO_DENOMINAZIONE));
+    }
+
+    /**
+     * UTCn.12c - Denominazione con lettere e cifre attaccate (valida).
+     *
+     * Test items: verifica().
+     * Input: denominazione "esame1", altri dati validi.
+     * Oracle: nessun errore sul campo CAMPO_DENOMINAZIONE.
+     */
+    @Test
+    public void testVerificaDenominazioneLettereECifre() {
+        // Input: denominazione con almeno una lettera e una cifra.
+        DatiPrenotazione dati = new DatiPrenotazione(docente, aula, "esame1",
+                TipoAttivita.ESAME, fasciaValida, false, null);
+
+        // Oracle: nessun errore sul campo denominazione.
+        assertFalse(haErrore(dati.verifica(), DatiPrenotazione.CAMPO_DENOMINAZIONE));
+    }
+
+    /**
+     * UTCn.12d - Denominazione con trattini e cifre (valida).
+     *
+     * Test items: verifica().
+     * Input: denominazione "Esame OOP - I appello 2027", altri dati validi.
+     * Oracle: nessun errore sul campo CAMPO_DENOMINAZIONE.
+     */
+    @Test
+    public void testVerificaDenominazioneConTrattiniECifre() {
+        // Input: denominazione con lettere, cifre, spazi e trattino.
+        DatiPrenotazione dati = new DatiPrenotazione(docente, aula, "Esame OOP - I appello 2027",
+                TipoAttivita.ESAME, fasciaValida, false, null);
+
+        // Oracle: nessun errore sul campo denominazione.
+        assertFalse(haErrore(dati.verifica(), DatiPrenotazione.CAMPO_DENOMINAZIONE));
+    }
+
+    /**
      * UTCn.13 - Tipologia non specificata.
      *
      * Test items: verifica().
@@ -388,10 +445,6 @@ public class DatiPrenotazioneTest {
         // Oracle: errore sul campo data.
         assertTrue(haErrore(dati.verifica(), DatiPrenotazione.CAMPO_DATA));
     }
-
-    // ------------------------------------------------------------------
-    // verifica(): data e orari della fascia
-    // ------------------------------------------------------------------
 
     /**
      * UTCn.15 - Data della fascia precedente alla data corrente (valore
@@ -524,10 +577,6 @@ public class DatiPrenotazioneTest {
         assertFalse(haErrore(errori, DatiPrenotazione.CAMPO_ORA_INIZIO));
     }
 
-    // ------------------------------------------------------------------
-    // verifica(): serie ricorrente
-    // ------------------------------------------------------------------
-
     /**
      * UTCn.22 - Serie senza data di termine.
      *
@@ -566,12 +615,8 @@ public class DatiPrenotazioneTest {
         assertFalse(haErrore(errori, DatiPrenotazione.CAMPO_DATA));
     }
 
-    // ------------------------------------------------------------------
-    // verifica(): piu' errori e postcondizione
-    // ------------------------------------------------------------------
-
     /**
-     * UTCn.24 - Piu' campi non validi: un errore per ciascun campo.
+     * UTCn.24 - Più campi non validi: un errore per ciascun campo.
      *
      * Test items: verifica().
      * Input: docente null, denominazione "", tipologia null, fascia
@@ -612,7 +657,7 @@ public class DatiPrenotazioneTest {
      */
     @Test
     public void testVerificaNonModificaDati() {
-        // Input: dati con piu' valori non validi, poi chiamata a verifica().
+        // Input: dati con più valori non validi, poi chiamata a verifica().
         FasciaOraria fasciaIeri = new FasciaOraria(ieri, LocalTime.of(9, 0), LocalTime.of(11, 0));
         DatiPrenotazione dati = new DatiPrenotazione(docente, aula, "",
                 TipoAttivita.ESAME, fasciaIeri, true, null);

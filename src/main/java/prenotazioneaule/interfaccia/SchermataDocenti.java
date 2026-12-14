@@ -13,6 +13,7 @@
 package prenotazioneaule.interfaccia;
 
 import java.util.List;
+import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.collections.FXCollections;
@@ -79,6 +80,10 @@ public class SchermataDocenti extends VBox {
             + "-fx-background-radius: 10; -fx-padding: 10 24 10 24; -fx-font-weight: bold; -fx-font-size: 13px;";
     private static final String STILE_CONFERMA_DISABILITATO = "-fx-background-color: #93c5fd; -fx-text-fill: white; "
             + "-fx-background-radius: 10; -fx-padding: 10 24 10 24; -fx-font-weight: bold; -fx-font-size: 13px;";
+
+    // Un testo valido contiene almeno una lettera o una cifra (non solo simboli o punteggiatura)
+    private static final String TESTO_VALIDO = ".*[\\p{L}\\p{N}].*";
+    private static final String ERR_TESTO = "Inserire almeno una lettera o una cifra.";
 
     private ServizioDocenti servizioDocenti;
     private BarraStato barraStato;
@@ -291,15 +296,11 @@ public class SchermataDocenti extends VBox {
             campoCognome.setPromptText("Es. Rossi");
             TextField campoEmail = new TextField();
             campoEmail.setPromptText("nome@unisa.it");
-            // Errore sotto l'e-mail solo se il formato non e' valido (per i campi vuoti basta l'asterisco)
-            Label errEmail = new Label();
-            errEmail.setStyle(STILE_ERRORE);
-            errEmail.setVisible(false);
-            errEmail.setManaged(false);
-
-            // Ogni campo: etichetta con asterisco rosso e casella di testo
+            // Ogni campo: etichetta con asterisco rosso, casella di testo e messaggio di errore,
+            // nascosto finche' il valore scritto non e' valido (per i campi vuoti basta l'asterisco)
             String[] titoli = {"Nome ", "Cognome ", "E-mail Istituzionale (@unisa.it) "};
             TextField[] campi = {campoNome, campoCognome, campoEmail};
+            Label[] errori = new Label[campi.length];
             VBox corpo = new VBox(16);
             for (int i = 0; i < campi.length; i++) {
                 Text titolo = new Text(titoli[i]);
@@ -307,11 +308,11 @@ public class SchermataDocenti extends VBox {
                 Text asterisco = new Text("*");
                 asterisco.setStyle("-fx-fill: #e11d48; -fx-font-weight: bold; -fx-font-size: 13px;");
                 campi[i].setStyle(STILE_INPUT);
-                VBox boxCampo = new VBox(6, new TextFlow(titolo, asterisco), campi[i]);
-                if (i == 2) {
-                    boxCampo.getChildren().add(errEmail);
-                }
-                corpo.getChildren().add(boxCampo);
+                errori[i] = new Label();
+                errori[i].setStyle(STILE_ERRORE);
+                errori[i].setVisible(false);
+                errori[i].setManaged(false);
+                corpo.getChildren().add(new VBox(6, new TextFlow(titolo, asterisco), campi[i], errori[i]));
             }
             corpo.setPadding(new Insets(20, 24, 24, 24));
             corpo.setStyle("-fx-background-color: white;");
@@ -333,18 +334,34 @@ public class SchermataDocenti extends VBox {
                 String n = campoNome.getText().trim();
                 String c = campoCognome.getText().trim();
                 String em = campoEmail.getText().trim();
-                String msgEmail = null;
-                if (!em.isEmpty()) {
-                    // Si controlla solo l'e-mail: nome e cognome vuoti sono sostituiti da valori validi
-                    ErroriValidazione err = Docente.verificaDati(em, n.isEmpty() ? "Mario" : n, c.isEmpty() ? "Rossi" : c);
-                    msgEmail = err.isVuoto() ? null : err.getMessaggio();
+                // Controlli del modello (Docente.verificaDati), messaggio sotto il proprio campo
+                ErroriValidazione err = Docente.verificaDati(em, n, c);
+                String[] messaggi = {err.getMessaggio(Docente.CAMPO_NOME), err.getMessaggio(Docente.CAMPO_COGNOME),
+                        err.getMessaggio(Docente.CAMPO_EMAIL)};
+                // Prima dell'@ ci deve essere almeno una lettera o una cifra
+                if (messaggi[2] == null && !em.substring(0, Math.max(em.indexOf('@'), 0)).matches(TESTO_VALIDO)) {
+                    messaggi[2] = "L'e-mail deve avere almeno una lettera o una cifra prima di @.";
                 }
-                errEmail.setText(msgEmail == null ? "" : msgEmail);
-                errEmail.setVisible(msgEmail != null);
-                errEmail.setManaged(msgEmail != null);
-                boolean valido = !n.isEmpty() && !c.isEmpty() && !em.isEmpty() && msgEmail == null;
+                // Nome e cognome scritti con soli simboli
+                if (messaggi[0] == null && !n.matches(TESTO_VALIDO)) {
+                    messaggi[0] = ERR_TESTO;
+                }
+                if (messaggi[1] == null && !c.matches(TESTO_VALIDO)) {
+                    messaggi[1] = ERR_TESTO;
+                }
+                boolean valido = true;
+                for (int i = 0; i < errori.length; i++) {
+                    valido = valido && messaggi[i] == null;
+                    // Un campo vuoto non mostra messaggi: basta l'asterisco
+                    String testo = campi[i].getText().trim().isEmpty() ? null : messaggi[i];
+                    errori[i].setText(testo == null ? "" : testo);
+                    errori[i].setVisible(testo != null);
+                    errori[i].setManaged(testo != null);
+                }
                 btnConferma.setDisable(!valido);
                 btnConferma.setStyle(valido ? STILE_CONFERMA : STILE_CONFERMA_DISABILITATO);
+                // La finestra si adatta all'altezza dei messaggi di errore
+                Platform.runLater(() -> dialogo.getDialogPane().getScene().getWindow().sizeToScene());
             };
             for (TextField campo : campi) {
                 campo.textProperty().addListener(validazione);
@@ -399,6 +416,8 @@ public class SchermataDocenti extends VBox {
 
             String[] titoli = {"Nome ", "Cognome ", "E-mail Istituzionale (@unisa.it) "};
             TextField[] campi = {campoNome, campoCognome, campoEmail};
+            // Sotto nome e cognome: messaggio di errore nascosto; sotto l'e-mail: la nota
+            Label[] sottoCampo = {new Label(), new Label(), notaEmail};
             VBox corpo = new VBox(16);
             for (int i = 0; i < campi.length; i++) {
                 Text titolo = new Text(titoli[i]);
@@ -406,11 +425,12 @@ public class SchermataDocenti extends VBox {
                 Text asterisco = new Text("*");
                 asterisco.setStyle("-fx-fill: #e11d48; -fx-font-weight: bold; -fx-font-size: 13px;");
                 campi[i].setStyle(campi[i] == campoEmail ? STILE_INPUT_DISABILITATO : STILE_INPUT);
-                VBox boxCampo = new VBox(6, new TextFlow(titolo, asterisco), campi[i]);
-                if (campi[i] == campoEmail) {
-                    boxCampo.getChildren().add(notaEmail);
+                if (i < 2) {
+                    sottoCampo[i].setStyle(STILE_ERRORE);
+                    sottoCampo[i].setVisible(false);
+                    sottoCampo[i].setManaged(false);
                 }
-                corpo.getChildren().add(boxCampo);
+                corpo.getChildren().add(new VBox(6, new TextFlow(titolo, asterisco), campi[i], sottoCampo[i]));
             }
             corpo.setPadding(new Insets(20, 24, 24, 24));
             corpo.setStyle("-fx-background-color: white;");
@@ -429,10 +449,28 @@ public class SchermataDocenti extends VBox {
             ChangeListener<String> validazione = (obs, vecchio, nuovo) -> {
                 String n = campoNome.getText().trim();
                 String c = campoCognome.getText().trim();
-                boolean valido = !n.isEmpty() && !c.isEmpty()
-                        && Docente.verificaDati(daModificare.getEmail(), n, c).isVuoto();
+                // L'e-mail non e' modificabile: si controllano nome e cognome (Docente.verificaDati)
+                ErroriValidazione err = Docente.verificaDati(daModificare.getEmail(), n, c);
+                String[] messaggi = {err.getMessaggio(Docente.CAMPO_NOME), err.getMessaggio(Docente.CAMPO_COGNOME)};
+                // Nome e cognome scritti con soli simboli
+                if (messaggi[0] == null && !n.matches(TESTO_VALIDO)) {
+                    messaggi[0] = ERR_TESTO;
+                }
+                if (messaggi[1] == null && !c.matches(TESTO_VALIDO)) {
+                    messaggi[1] = ERR_TESTO;
+                }
+                boolean valido = err.isVuoto() && messaggi[0] == null && messaggi[1] == null;
+                for (int i = 0; i < 2; i++) {
+                    // Un campo vuoto non mostra messaggi: basta l'asterisco
+                    String testo = campi[i].getText().trim().isEmpty() ? null : messaggi[i];
+                    sottoCampo[i].setText(testo == null ? "" : testo);
+                    sottoCampo[i].setVisible(testo != null);
+                    sottoCampo[i].setManaged(testo != null);
+                }
                 btnConferma.setDisable(!valido);
                 btnConferma.setStyle(valido ? STILE_CONFERMA : STILE_CONFERMA_DISABILITATO);
+                // La finestra si adatta all'altezza dei messaggi di errore
+                Platform.runLater(() -> dialogo.getDialogPane().getScene().getWindow().sizeToScene());
             };
             campoNome.textProperty().addListener(validazione);
             campoCognome.textProperty().addListener(validazione);

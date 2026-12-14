@@ -1,14 +1,12 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
-
-
 /**
+ * @file CriteriDisponibilitaTest.java
+ * @brief Test di unità della classe CriteriDisponibilita.
  *
- * @author rizzi
+ * @author Gruppo 21 (Piro, Salerno, Rizzi, Viggiano)
+ * @date 04/12/2026
+ * @version 1.0
  */
+
 package prenotazioneaule.logica;
 
 import java.time.LocalDate;
@@ -19,7 +17,7 @@ import prenotazioneaule.modello.Docente;
 import prenotazioneaule.modello.ErroriValidazione;
 
 /**
- * @brief Test di unita' della classe CriteriDisponibilita.
+ * @brief Test di unità della classe CriteriDisponibilita.
  *
  * Casi di test black-box ricavati dal contratto:
  * - costruttore (nessuna precondizione): i getter restituiscono i valori
@@ -38,7 +36,7 @@ import prenotazioneaule.modello.ErroriValidazione;
  * - orari senza data (non valido);
  * - capienza minima: null, 1 (limite) (validi) / 0 (limite, non valido).
  *
- * Le date sono calcolate rispetto al giorno di esecuzione, perchè la
+ * Le date sono calcolate rispetto al giorno di esecuzione, perché la
  * specifica confronta la data con la data corrente.
  *
  * @see CriteriDisponibilita
@@ -58,7 +56,7 @@ public class CriteriDisponibilitaTest {
      * @brief Fixture: prima di ogni test crea un docente valido e calcola le
      *        date di riferimento rispetto al giorno di esecuzione.
      *
-     * Le date sono ricalcolate a ogni test, cosi' i casi restano corretti
+     * Le date sono ricalcolate a ogni test, così i casi restano corretti
      * in qualunque giorno vengano eseguiti.
      */
     @BeforeEach
@@ -94,10 +92,6 @@ public class CriteriDisponibilitaTest {
     private CriteriDisponibilita criteriConOrario(LocalDate data, LocalTime inizio, LocalTime fine) {
         return new CriteriDisponibilita(docente, data, inizio, fine, null);
     }
-
-    // ------------------------------------------------------------------
-    // Costruttore e getter
-    // ------------------------------------------------------------------
 
     /**
      * UTCn.1 - Costruttore con tutti i valori specificati.
@@ -145,10 +139,6 @@ public class CriteriDisponibilitaTest {
         assertNull(criteri.getCapienzaMinima());
     }
 
-    // ------------------------------------------------------------------
-    // verifica(): criteri validi
-    // ------------------------------------------------------------------
-
     /**
      * UTCn.3 - Solo il docente (filtri facoltativi assenti).
      *
@@ -191,7 +181,7 @@ public class CriteriDisponibilitaTest {
      */
     @Test
     public void testVerificaDataOggi() {
-        // Input: data odierna, la piu' vicina ammessa.
+        // Input: data odierna, la più vicina ammessa.
         CriteriDisponibilita criteri = new CriteriDisponibilita(docente, oggi, null, null, null);
 
         // Oracle: nessun errore.
@@ -223,16 +213,12 @@ public class CriteriDisponibilitaTest {
      */
     @Test
     public void testVerificaCapienzaUno() {
-        // Input: capienza minima piu' piccola ammessa.
+        // Input: capienza minima più piccola ammessa.
         CriteriDisponibilita criteri = new CriteriDisponibilita(docente, null, null, null, 1);
 
         // Oracle: nessun errore.
         assertTrue(criteri.verifica().isVuoto());
     }
-
-    // ------------------------------------------------------------------
-    // verifica(): docente, data e capienza non validi
-    // ------------------------------------------------------------------
 
     /**
      * UTCn.8 - Docente non specificato.
@@ -262,7 +248,7 @@ public class CriteriDisponibilitaTest {
      */
     @Test
     public void testVerificaDataIeri() {
-        // Input: data di ieri, la piu' vicina non ammessa.
+        // Input: data di ieri, la più vicina non ammessa.
         CriteriDisponibilita criteri = new CriteriDisponibilita(docente, ieri, null, null, null);
 
         // Oracle: errore sul campo data.
@@ -275,7 +261,7 @@ public class CriteriDisponibilitaTest {
      * Test items: verifica().
      * Input: docente, data null, 09:00-11:00.
      * Oracle: errore sul campo CAMPO_DATA; nessun errore sui campi
-     *         CAMPO_ORA_INIZIO e CAMPO_ORA_FINE, perchè l'intervallo è
+     *         CAMPO_ORA_INIZIO e CAMPO_ORA_FINE, perché l'intervallo è
      *         valido.
      */
     @Test
@@ -300,16 +286,12 @@ public class CriteriDisponibilitaTest {
      */
     @Test
     public void testVerificaCapienzaZero() {
-        // Input: capienza minima nulla, la piu' grande non ammessa.
+        // Input: capienza minima nulla, la più grande non ammessa.
         CriteriDisponibilita criteri = new CriteriDisponibilita(docente, null, null, null, 0);
 
         // Oracle: errore sul campo capienza minima.
         assertTrue(haErrore(criteri.verifica(), CriteriDisponibilita.CAMPO_CAPIENZA_MINIMA));
     }
-
-    // ------------------------------------------------------------------
-    // verifica(): orari non validi
-    // ------------------------------------------------------------------
 
     /**
      * UTCn.12 - Solo l'ora di inizio specificata.
@@ -490,12 +472,8 @@ public class CriteriDisponibilitaTest {
         assertTrue(haErrore(errori, CriteriDisponibilita.CAMPO_ORA_FINE));
     }
 
-    // ------------------------------------------------------------------
-    // verifica(): piu' errori e postcondizione
-    // ------------------------------------------------------------------
-
     /**
-     * UTCn.21 - Piu' campi non validi: un errore per ciascun campo.
+     * UTCn.21 - Più campi non validi: un errore per ciascun campo.
      *
      * Test items: verifica().
      * Input: docente null, data domani, orari assenti, capienza minima 0.
@@ -529,7 +507,7 @@ public class CriteriDisponibilitaTest {
      */
     @Test
     public void testVerificaNonModificaCriteri() {
-        // Input: criteri con piu' valori non validi, poi chiamata a verifica().
+        // Input: criteri con più valori non validi, poi chiamata a verifica().
         LocalTime inizio = LocalTime.of(11, 0);
         LocalTime fine = LocalTime.of(9, 0);
         Integer capienza = 0;
