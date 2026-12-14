@@ -1,7 +1,6 @@
-
 /**
  * @file DatiPrenotazioneTest.java
- * @brief Test di unita' della classe DatiPrenotazione.
+ * @brief Test di unità della classe DatiPrenotazione.
  *
  * @author Gruppo 21 (Piro, Salerno, Rizzi, Viggiano)
  * @date 04/12/2026
@@ -21,7 +20,7 @@ import prenotazioneaule.modello.FasciaOraria;
 import prenotazioneaule.modello.TipoAttivita;
 
 /**
- * @brief Test di unita' della classe DatiPrenotazione.
+ * @brief Test di unità della classe DatiPrenotazione.
  *
  * Casi di test black-box ricavati dal contratto:
  * - costruttore (nessuna precondizione): i getter restituiscono i valori
@@ -35,7 +34,7 @@ import prenotazioneaule.modello.TipoAttivita;
  * - docente, aula, tipologia: presenti (validi) / null (non validi);
  * - denominazione: testo con almeno una lettera, anche con cifre e
  *   trattini (valido) / null, vuota, solo spazi, solo cifre, solo
- *   simboli (non validi); 
+ *   simboli (non validi);
  * - fascia: presente (valida) / null (non valida);
  * - data della fascia: futura (valida) / ieri (limite, non valida);
  * - orari: 09-11, 08-18 (limiti di apertura e chiusura) (validi) / inizio
@@ -45,10 +44,10 @@ import prenotazioneaule.modello.TipoAttivita;
  *   data della fascia (valide) / null, giorno precedente (limite) (non
  *   valide); per una prenotazione singola la data di termine è ignorata.
  *
- * Le date sono calcolate rispetto al giorno di esecuzione, perchè la
+ * Le date sono calcolate rispetto al giorno di esecuzione, perché la
  * specifica confronta l'inizio della fascia con il momento corrente.
  * Per gli orari non validi si costruiscono FasciaOraria che non rispettano
- * la precondizione del loro costruttore: è necessario, perchè il
+ * la precondizione del loro costruttore: è necessario, perché il
  * costruttore di DatiPrenotazione ammette valori non validi e il compito
  * di verifica() è proprio segnalarli.
  *
@@ -135,10 +134,6 @@ public class DatiPrenotazioneTest {
         return singolaConFascia(new FasciaOraria(domani, inizio, fine));
     }
 
-    // ------------------------------------------------------------------
-    // Costruttore e getter
-    // ------------------------------------------------------------------
-
     /**
      * UTCn.1 - Costruttore con tutti i valori di una prenotazione ricorrente.
      *
@@ -181,10 +176,6 @@ public class DatiPrenotazioneTest {
         assertFalse(dati.isRicorrente());
         assertNull(dati.getDataFineRicorrenza());
     }
-
-    // ------------------------------------------------------------------
-    // verifica(): dati validi
-    // ------------------------------------------------------------------
 
     /**
      * UTCn.3 - Prenotazione singola valida (caso tipico).
@@ -268,10 +259,6 @@ public class DatiPrenotazioneTest {
         // Oracle: nessun errore.
         assertTrue(dati.verifica().isVuoto());
     }
-
-    // ------------------------------------------------------------------
-    // verifica(): campi obbligatori
-    // ------------------------------------------------------------------
 
     /**
      * UTCn.8 - Docente non specificato.
@@ -358,7 +345,6 @@ public class DatiPrenotazioneTest {
         assertTrue(haErrore(dati.verifica(), DatiPrenotazione.CAMPO_DENOMINAZIONE));
     }
 
-    
     /**
      * UTCn.12a - Denominazione composta solo da punteggiatura o simboli.
      *
@@ -426,8 +412,7 @@ public class DatiPrenotazioneTest {
         // Oracle: nessun errore sul campo denominazione.
         assertFalse(haErrore(dati.verifica(), DatiPrenotazione.CAMPO_DENOMINAZIONE));
     }
-    
-    
+
     /**
      * UTCn.13 - Tipologia non specificata.
      *
@@ -460,10 +445,6 @@ public class DatiPrenotazioneTest {
         // Oracle: errore sul campo data.
         assertTrue(haErrore(dati.verifica(), DatiPrenotazione.CAMPO_DATA));
     }
-
-    // ------------------------------------------------------------------
-    // verifica(): data e orari della fascia
-    // ------------------------------------------------------------------
 
     /**
      * UTCn.15 - Data della fascia precedente alla data corrente (valore
@@ -596,10 +577,6 @@ public class DatiPrenotazioneTest {
         assertFalse(haErrore(errori, DatiPrenotazione.CAMPO_ORA_INIZIO));
     }
 
-    // ------------------------------------------------------------------
-    // verifica(): serie ricorrente
-    // ------------------------------------------------------------------
-
     /**
      * UTCn.22 - Serie senza data di termine.
      *
@@ -638,12 +615,8 @@ public class DatiPrenotazioneTest {
         assertFalse(haErrore(errori, DatiPrenotazione.CAMPO_DATA));
     }
 
-    // ------------------------------------------------------------------
-    // verifica(): piu' errori e postcondizione
-    // ------------------------------------------------------------------
-
     /**
-     * UTCn.24 - Piu' campi non validi: un errore per ciascun campo.
+     * UTCn.24 - Più campi non validi: un errore per ciascun campo.
      *
      * Test items: verifica().
      * Input: docente null, denominazione "", tipologia null, fascia
@@ -684,7 +657,7 @@ public class DatiPrenotazioneTest {
      */
     @Test
     public void testVerificaNonModificaDati() {
-        // Input: dati con piu' valori non validi, poi chiamata a verifica().
+        // Input: dati con più valori non validi, poi chiamata a verifica().
         FasciaOraria fasciaIeri = new FasciaOraria(ieri, LocalTime.of(9, 0), LocalTime.of(11, 0));
         DatiPrenotazione dati = new DatiPrenotazione(docente, aula, "",
                 TipoAttivita.ESAME, fasciaIeri, true, null);
