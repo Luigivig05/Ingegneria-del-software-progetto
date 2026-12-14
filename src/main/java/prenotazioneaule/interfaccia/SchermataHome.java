@@ -189,7 +189,7 @@ public class SchermataHome extends VBox {
                 c.getValue().getDocente().getCognome() + " " + c.getValue().getDocente().getNome()));
         colDocente.setCellFactory(celleTesto.apply("-fx-font-size: 12px; -fx-font-weight: 500; -fx-text-fill: #1e293b;"));
 
-        // Attivita': etichetta colorata del tipo (come in SchermataPrenotazioni) e denominazione
+        // Attività: etichetta colorata del tipo (come in SchermataPrenotazioni) e denominazione
         TableColumn<Prenotazione, Prenotazione> colAttivita = new TableColumn<>("ATTIVITÀ & TITOLO");
         colAttivita.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue()));
         colAttivita.setCellFactory(colonna -> new TableCell<Prenotazione, Prenotazione>() {

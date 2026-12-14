@@ -22,7 +22,7 @@ package prenotazioneaule.modello;
  * @see Docente
  */
 public class CriteriRicercaDocente implements Criterio<Docente> {
-    // final perchè i parametri della ricerca non cambiano dopo la creazione dell'oggetto
+    // final perché i parametri della ricerca non cambiano dopo la creazione dell'oggetto
     private final String cognome;
     private final String email;
 

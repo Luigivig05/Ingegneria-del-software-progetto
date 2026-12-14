@@ -25,7 +25,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.BiConsumer;
 import java.util.function.Function;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.SimpleStringProperty;
@@ -99,7 +98,7 @@ public class SchermataPrenotazioni extends VBox {
     // Un testo valido contiene almeno una lettera o una cifra (non solo simboli o punteggiatura)
     private static final String TESTO_VALIDO = ".*[\\p{L}\\p{N}].*";
 
-    // ---------- Stili ricavati dal prototipo HTML (palette Tailwind slate / blue / rose / amber) ----------
+    // ---------- Stili ricavati dal prototipo HTML 
     private static final String STILE_TITOLO =
             "-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #0f172a;";
     private static final String STILE_INTESTAZIONE =
@@ -154,7 +153,7 @@ public class SchermataPrenotazioni extends VBox {
     private VBox vistaPercorsoGuidato;
     private ScrollPane scrollPercorsoGuidato;
 
-    // Visibilita' di package: il pulsante e' attivato da FinestraPrincipale (Home -> "+ Nuova prenotazione")
+    // Visibilità di package: il pulsante è attivato da FinestraPrincipale (Home -> "+ Nuova prenotazione")
     Button btnNuovaPrenotazione;
     private Button btnModifica;
     private Button btnCancella;
@@ -196,13 +195,16 @@ public class SchermataPrenotazioni extends VBox {
 
     private Aula aulaCorrenteDiario;
 
-    // Visibilita' di package: usati da SchermataDiarioSettimanale (settimana, docente,
-    // slot scelto e campi della barra di modifica da aggiornare quando si sceglie uno slot)
+    // Campi della barra di modifica aggiornati da impostaSlot
+    private TextField txtDataModuloAttivo;
+    private TextField txtOraInizioModuloAttivo;
+    private ComboBox<LocalTime> cmbOraFineModuloAttivo;
+    // Diario mostrato in questo momento (serve a impostaSlot per le ore di fine)
+    private DiarioSettimanale diarioCorrente;
+
+    // Visibilità di package: letti da SchermataDiarioSettimanale (settimana, docente e slot scelto)
     Docente docenteCorrenteDiario;
     LocalDate dataRiferimentoDiario;
-    TextField txtDataModuloAttivo;
-    TextField txtOraInizioModuloAttivo;
-    ComboBox<LocalTime> cmbOraFineModuloAttivo;
     LocalDate dataSlotSelezionata;
     LocalTime oraInizioSlotSelezionata;
     LocalTime oraFineSlotSelezionata;
@@ -246,11 +248,6 @@ public class SchermataPrenotazioni extends VBox {
         final DateTimeFormatter fmtOra = DateTimeFormatter.ofPattern(FormatiDataOra.FORMATO_ORA);
         final String[] nomiGiorni = {"Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"};
 
-        // Mostra / nasconde il messaggio di errore sotto un campo (null = nessun errore)
-        final BiConsumer<Label, String> impostaErrore = (etichetta, messaggio) -> {
-            etichetta.setText(messaggio == null ? "" : messaggio);
-            etichetta.setVisible(messaggio != null);
-        };
         // Celle per le tendine degli orari: il valore null corrisponde a "Qualsiasi"
         final Callback<ListView<LocalTime>, ListCell<LocalTime>> celleOrario = lv -> new ListCell<LocalTime>() {
             @Override
@@ -259,7 +256,7 @@ public class SchermataPrenotazioni extends VBox {
                 setText(empty ? null : (item == null ? "Qualsiasi" : item.format(fmtOra)));
             }
         };
-        // Celle per le tendine del tipo di attivita': il valore null corrisponde a "Tutte le attività"
+        // Celle per le tendine del tipo di attività: il valore null corrisponde a "Tutte le attività"
         final Callback<ListView<TipoAttivita>, ListCell<TipoAttivita>> celleTipo = lv -> new ListCell<TipoAttivita>() {
             @Override
             protected void updateItem(TipoAttivita item, boolean empty) {
@@ -278,9 +275,9 @@ public class SchermataPrenotazioni extends VBox {
             oreFine.add(LocalTime.of(h, 0));
         }
 
-        // =====================================================================
+        // ---------------------------------------------------------------------
         // VISTA A: ELENCO E FILTRI PRENOTAZIONI (UC15-UC17)
-        // =====================================================================
+        // ---------------------------------------------------------------------
         Label titoloPagina = new Label("Prenotazioni");
         titoloPagina.setStyle(STILE_TITOLO);
         Region spazioIntestazione = new Region();
@@ -399,7 +396,8 @@ public class SchermataPrenotazioni extends VBox {
 
         this.lblErroreFiltroOrario = new Label();
         this.lblErroreFiltroOrario.setStyle("-fx-text-fill: #e11d48; -fx-font-size: 12px; -fx-font-weight: 500;");
-        impostaErrore.accept(this.lblErroreFiltroOrario, null);
+        this.lblErroreFiltroOrario.setText("");
+        this.lblErroreFiltroOrario.setVisible(false);
 
         VBox pannelloFiltri = new VBox(12, rigaFiltri1, rigaFiltri2, this.lblErroreFiltroOrario);
         pannelloFiltri.setPadding(new Insets(16));
@@ -466,7 +464,7 @@ public class SchermataPrenotazioni extends VBox {
         this.tabellaPrenotazioni.setStyle("-fx-background-color: white; -fx-border-color: #e2e8f0; "
                 + "-fx-border-radius: 16; -fx-background-radius: 16; -fx-padding: 4;");
 
-        // Celle di testo con stile dedicato (es. monospace per codici, date e orari)
+        // Celle di testo 
         final Function<String, Callback<TableColumn<Prenotazione, String>, TableCell<Prenotazione, String>>> celleTesto =
                 stile -> colonna -> new TableCell<Prenotazione, String>() {
                     @Override
@@ -538,7 +536,7 @@ public class SchermataPrenotazioni extends VBox {
                     setGraphic(null);
                     return;
                 }
-                // Badge colorato del tipo di attivita' come nel prototipo
+                // Badge colorato del tipo di attività 
                 String colori;
                 switch (p.getTipo()) {
                     case LEZIONE:
@@ -621,16 +619,17 @@ public class SchermataPrenotazioni extends VBox {
             LocalTime alle = cmbFiltroOraA.getValue();
             // FI5.2e: si rifiuta il filtro orario con un solo estremo o con fine non successiva all'inizio
             if ((dalle == null) != (alle == null)) {
-                impostaErrore.accept(lblErroreFiltroOrario,
-                        "Compilare entrambi gli estremi della fascia oraria (Dalle e Alle).");
+                lblErroreFiltroOrario.setText("Compilare entrambi gli estremi della fascia oraria (Dalle e Alle).");
+                lblErroreFiltroOrario.setVisible(true);
                 return;
             }
             if (dalle != null && !alle.isAfter(dalle)) {
-                impostaErrore.accept(lblErroreFiltroOrario,
-                        "L'ora di fine deve essere successiva all'ora di inizio.");
+                lblErroreFiltroOrario.setText("L'ora di fine deve essere successiva all'ora di inizio.");
+                lblErroreFiltroOrario.setVisible(true);
                 return;
             }
-            impostaErrore.accept(lblErroreFiltroOrario, null);
+            lblErroreFiltroOrario.setText("");
+            lblErroreFiltroOrario.setVisible(false);
             String aula = txtFiltroAula.getText().trim();
             String docente = txtFiltroDocente.getText().trim();
             testoFiltroAula = aula.isEmpty() ? null : aula.toLowerCase();
@@ -648,9 +647,9 @@ public class SchermataPrenotazioni extends VBox {
         this.vistaElenco = new VBox(20, intestazione, pannelloFiltri, this.tabellaPrenotazioni);
         VBox.setVgrow(this.vistaElenco, Priority.ALWAYS);
 
-        // =====================================================================
+        // ---------------------------------------------------------------------
         // VISTA B: PERCORSO GUIDATO NUOVA PRENOTAZIONE / MODIFICA (UC12-UC14, UC19)
-        // =====================================================================
+        // ---------------------------------------------------------------------
         this.lblTitoloPercorso = new Label("Nuova Prenotazione - Percorso Guidato");
         this.lblTitoloPercorso.setStyle(STILE_TITOLO);
         Region spazioPercorso = new Region();
@@ -662,7 +661,7 @@ public class SchermataPrenotazioni extends VBox {
         intestazionePercorso.setAlignment(Pos.CENTER_LEFT);
         intestazionePercorso.setStyle(STILE_INTESTAZIONE);
 
-        // --- Passaggio 1: docente responsabile e filtri di disponibilita' ---
+        // --- Passaggio 1: docente responsabile e filtri di disponibilità ---
         Label lblPassaggio1 = new Label("PASSAGGIO 1 - DOCENTE RESPONSABILE E RICERCA AULE DISPONIBILI");
         lblPassaggio1.setStyle("-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
         Region spazioP1 = new Region();
@@ -719,7 +718,7 @@ public class SchermataPrenotazioni extends VBox {
         cmbDocenteGuidato.getEditor().textProperty().addListener((obs, vecchio, testo) -> {
             Docente scelto = cmbDocenteGuidato.getValue();
             if (scelto != null && cmbDocenteGuidato.getConverter().toString(scelto).equals(testo)) {
-                // Il testo e' quello del docente appena scelto: l'elenco non va filtrato
+                // Il testo è quello del docente appena scelto: l'elenco non va filtrato
                 return;
             }
             final String cercato = testo == null ? "" : testo.trim().toLowerCase();
@@ -743,7 +742,7 @@ public class SchermataPrenotazioni extends VBox {
                 }
             });
         });
-        // Un clic nel campo apre subito la tendina (con tutti i docenti, se il campo e' vuoto)
+        // Un clic nel campo apre subito la tendina (con tutti i docenti, se il campo è vuoto)
         cmbDocenteGuidato.getEditor().setOnMouseClicked(e -> cmbDocenteGuidato.show());
         final Label errDocente = new Label();
         errDocente.setStyle(STILE_ERRORE_CAMPO);
@@ -810,7 +809,8 @@ public class SchermataPrenotazioni extends VBox {
         VBox boxCapP1 = new VBox(4, lblCapP1, rigaCapienza, errCapienza);
 
         for (Label etichetta : new Label[]{errDocente, errData, errOrario, errCapienza}) {
-            impostaErrore.accept(etichetta, null);
+            etichetta.setText("");
+            etichetta.setVisible(false);
         }
 
         GridPane grigliaP1 = new GridPane();
@@ -1021,7 +1021,8 @@ public class SchermataPrenotazioni extends VBox {
             cmbOraFineGuidata.setValue(null);
             txtCapienzaGuidata.clear();
             for (Label etichetta : new Label[]{errDocente, errData, errOrario, errCapienza}) {
-                impostaErrore.accept(etichetta, null);
+                etichetta.setText("");
+                etichetta.setVisible(false);
             }
             contenitoreEdifici.getChildren().clear();
 
@@ -1053,7 +1054,7 @@ public class SchermataPrenotazioni extends VBox {
             LocalDate data = dpDataGuidata.getValue();
             LocalTime oraInizio = cmbOraInizioGuidata.getValue();
             LocalTime oraFine = cmbOraFineGuidata.getValue();
-            // Il docente e' quello che corrisponde al testo del campo (scelto dalla tendina o scritto per intero)
+            // Il docente è quello che corrisponde al testo del campo (scelto dalla tendina o scritto per intero)
             Docente docenteScelto = cmbDocenteGuidato.getConverter().fromString(cmbDocenteGuidato.getEditor().getText());
             CriteriDisponibilita criteri = new CriteriDisponibilita(docenteScelto,
                     data, oraInizio, oraFine, capienzaMinima);
@@ -1076,10 +1077,14 @@ public class SchermataPrenotazioni extends VBox {
             String messaggioDocente = errori.getMessaggio(CriteriDisponibilita.CAMPO_DOCENTE) != null
                     ? "Selezionare obbligatoriamente un docente responsabile." : null;
 
-            impostaErrore.accept(errDocente, messaggioDocente);
-            impostaErrore.accept(errData, messaggioData);
-            impostaErrore.accept(errOrario, messaggioOrario);
-            impostaErrore.accept(errCapienza, messaggioCapienza);
+            errDocente.setText(messaggioDocente == null ? "" : messaggioDocente);
+            errDocente.setVisible(messaggioDocente != null);
+            errData.setText(messaggioData == null ? "" : messaggioData);
+            errData.setVisible(messaggioData != null);
+            errOrario.setText(messaggioOrario == null ? "" : messaggioOrario);
+            errOrario.setVisible(messaggioOrario != null);
+            errCapienza.setText(messaggioCapienza == null ? "" : messaggioCapienza);
+            errCapienza.setVisible(messaggioCapienza != null);
             if (messaggioDocente != null || messaggioData != null || messaggioOrario != null
                     || messaggioCapienza != null) {
                 return;
@@ -1366,7 +1371,7 @@ public class SchermataPrenotazioni extends VBox {
     public List<Aula> cercaAuleDisponibili(CriteriDisponibilita criteri) {
         List<Aula> disponibili = servizioDisponibilita.cercaAuleDisponibili(criteri);
         if (criteri.getData() != null && criteri.getOraInizio() != null && criteri.getOraFine() != null) {
-            // Come nel prototipo, un docente gia' impegnato in un'altra aula non nasconde le aule libere:
+            // Come nel prototipo, un docente già impegnato in un'altra aula non nasconde le aule libere:
             // il conflitto viene mostrato nel Diario Settimanale con la croce gialla (IU2.2a, UC12 9a).
             // Si escludono quindi solo le aule occupate nella fascia indicata.
             FasciaOraria fasciaRichiesta = new FasciaOraria(criteri.getData(), criteri.getOraInizio(), criteri.getOraFine());
@@ -1500,6 +1505,7 @@ public class SchermataPrenotazioni extends VBox {
             escluse = Collections.singletonList(prenotazioneSelezionata);
         }
         DiarioSettimanale diario = servizioDisponibilita.generaDiario(aula, docente, data, escluse);
+        this.diarioCorrente = diario;
         SchermataDiarioSettimanale schermataDiario = new SchermataDiarioSettimanale(this, aula, diario);
         schermataDiario.visualizza();
         contenitoreDiario.getChildren().setAll(schermataDiario);
@@ -1541,7 +1547,11 @@ public class SchermataPrenotazioni extends VBox {
                 Map<LocalDate, String> motivi = new LinkedHashMap<>();
                 for (Conflitto c : esito.getConflitti()) {
                     String motivo = c.getTipo() == TipoConflitto.AULA_OCCUPATA ? "Aula occupata" : "Docente impegnato";
-                    motivi.merge(c.getData(), motivo, (a, b) -> a.equals(b) ? a : "Aula occupata e Docente impegnato");
+                    // Se la stessa data ha entrambi i conflitti si indicano tutti e due
+                    if (motivi.containsKey(c.getData()) && !motivi.get(c.getData()).equals(motivo)) {
+                        motivo = "Aula occupata e Docente impegnato";
+                    }
+                    motivi.put(c.getData(), motivo);
                 }
                 List<String> voci = new ArrayList<>();
                 for (Map.Entry<LocalDate, String> voce : motivi.entrySet()) {
@@ -1626,7 +1636,11 @@ public class SchermataPrenotazioni extends VBox {
                 Map<LocalDate, String> motivi = new LinkedHashMap<>();
                 for (Conflitto c : esito.getConflitti()) {
                     String motivo = c.getTipo() == TipoConflitto.AULA_OCCUPATA ? "Aula occupata" : "Docente impegnato";
-                    motivi.merge(c.getData(), motivo, (a, b) -> a.equals(b) ? a : "Aula occupata e Docente impegnato");
+                    // Se la stessa data ha entrambi i conflitti si indicano tutti e due
+                    if (motivi.containsKey(c.getData()) && !motivi.get(c.getData()).equals(motivo)) {
+                        motivo = "Aula occupata e Docente impegnato";
+                    }
+                    motivi.put(c.getData(), motivo);
                 }
                 List<String> voci = new ArrayList<>();
                 for (Map.Entry<LocalDate, String> voce : motivi.entrySet()) {
@@ -1691,7 +1705,7 @@ public class SchermataPrenotazioni extends VBox {
         if (corrente == null) {
             return null;
         }
-        // Per le prenotazioni ricorrenti la conferma e' gia' data dalla finestra di scelta
+        // Per le prenotazioni ricorrenti la conferma è già data dalla finestra di scelta
         // "solo questa / tutte le future"; per le singole si chiede conferma con i dettagli
         if (!corrente.isRicorrente()) {
             DateTimeFormatter fmtData = DateTimeFormatter.ofPattern(FormatiDataOra.FORMATO_DATA);
@@ -1765,6 +1779,40 @@ public class SchermataPrenotazioni extends VBox {
      */
     public void selezionaDataFineRicorrenza(LocalDate data) {
         this.dataFineRicorrenza = data;
+    }
+
+    /**
+     * @brief Imposta nel modulo lo slot selezionato nel Diario Settimanale (IU2.2a, IU2.2b).
+     *
+     * Compila automaticamente nel modulo di prenotazione il giorno, l'ora di
+     * inizio e l'ora di fine scelti dall'utente nella griglia del diario.
+     *
+     * @param[in] data Giorno dello slot selezionato.
+     * @param[in] oraInizio Ora di inizio della prenotazione.
+     * @param[in] oraFine Ora di fine della prenotazione.
+     * @pre `data != null && oraInizio != null && oraFine != null`, lo slot è LIBERO
+     *      e `oraFine` è tra quelle selezionabili per lo slot scelto.
+     * @post I campi data, ora di inizio e ora di fine del modulo risultano
+     *       compilati con i valori selezionati.
+     */
+    public void impostaSlot(LocalDate data, LocalTime oraInizio, LocalTime oraFine) {
+        this.dataSlotSelezionata = data;
+        this.oraInizioSlotSelezionata = oraInizio;
+        this.oraFineSlotSelezionata = oraFine;
+        if (!modalitaModificaDiario) {
+            // Nuova prenotazione: lo slot resta registrato per la finestra del diario
+            return;
+        }
+        // Modifica (IU2.6b): il nuovo giorno/orario passa nella barra di modifica
+        DateTimeFormatter fmtData = DateTimeFormatter.ofPattern(FormatiDataOra.FORMATO_DATA);
+        DateTimeFormatter fmtOra = DateTimeFormatter.ofPattern(FormatiDataOra.FORMATO_ORA);
+        txtDataModuloAttivo.setText(data.format(fmtData));
+        txtOraInizioModuloAttivo.setText(oraInizio.format(fmtOra));
+        cmbOraFineModuloAttivo.setItems(FXCollections.observableArrayList(
+                diarioCorrente.getOreFineSelezionabili(data, oraInizio)));
+        cmbOraFineModuloAttivo.setValue(oraFine);
+        // Il diario viene ridisegnato (stessa settimana) con il nuovo slot evidenziato
+        visualizzaDiario(aulaCorrenteDiario, docenteCorrenteDiario, dataRiferimentoDiario);
     }
 
     /**

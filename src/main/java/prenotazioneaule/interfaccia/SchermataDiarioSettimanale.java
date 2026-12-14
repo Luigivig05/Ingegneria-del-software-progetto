@@ -4,7 +4,7 @@
  *
  * Modella la schermata che mostra la griglia settimanale delle occupazioni
  * di un'aula e consente all'utente di selezionare data e fascia oraria libera
- * per una nuova prenotazione tramite finestra modale dedicata.
+ * per una nuova prenotazione.
  *
  * @author Gruppo 21 (Piro, Salerno, Rizzi, Viggiano)
  * @date 04/12/2026
@@ -59,6 +59,17 @@ import prenotazioneaule.modello.Prenotazione;
 import prenotazioneaule.modello.StatoSlot;
 import prenotazioneaule.modello.TipoAttivita;
 
+/**
+ * @brief Visualizzazione tabellare della settimana di un'aula, con selezione degli slot liberi (IU1.5, IU2.2a, IU2.2b).
+ *
+ * Mostra lo stato degli slot orari dell'aula nei diversi giorni della settimana e
+ * guida l'utente nella scelta dell'orario di inizio e di fine, comunicando poi
+ * l'intervallo selezionato a SchermataPrenotazioni.
+ *
+ * @see SchermataPrenotazioni
+ * @see DiarioSettimanale
+ * @see Aula
+ */
 public class SchermataDiarioSettimanale extends VBox {
 
     // Un testo valido contiene almeno una lettera o una cifra (non solo simboli o punteggiatura)
@@ -86,13 +97,27 @@ public class SchermataDiarioSettimanale extends VBox {
     private LocalDate dataSelezionata;
     private LocalTime oraInizioSelezionata;
 
+    /**
+     * @brief Costruttore della schermata del diario settimanale.
+     *
+     * Associa alla schermata il riferimento a SchermataPrenotazioni per la
+     * trasmissione dello slot scelto, l'aula di riferimento e il relativo diario
+     * settimanale da visualizzare.
+     *
+     * @param[in] schermataPrenotazioni Schermata a cui comunicare lo slot selezionato (vedi SchermataPrenotazioni#impostaSlot).
+     * @param[in] aula Aula di cui visualizzare la settimana.
+     * @param[in] diario Diario settimanale contenente lo stato degli slot dell'aula.
+     * @pre `schermataPrenotazioni != null && aula != null && diario != null`.
+     * @post La schermata è inizializzata con la schermata delle prenotazioni, l'aula
+     *       e il diario settimanale associati.
+     */
     public SchermataDiarioSettimanale(SchermataPrenotazioni schermataPrenotazioni,
                                       Aula aula, DiarioSettimanale diario) {
         this.schermataPrenotazioni = schermataPrenotazioni;
         this.aula = aula;
         this.diario = diario;
         this.docenteResponsabile = schermataPrenotazioni.docenteCorrenteDiario;
-        // La settimana mostrata e' quella che contiene la data di riferimento del diario
+        // La settimana mostrata è quella che contiene la data di riferimento del diario
         LocalDate riferimento = schermataPrenotazioni.dataRiferimentoDiario != null
                 ? schermataPrenotazioni.dataRiferimentoDiario
                 : LocalDate.now();
@@ -101,6 +126,14 @@ public class SchermataDiarioSettimanale extends VBox {
         this.oraInizioSelezionata = null;
     }
 
+    /**
+     * @brief Visualizza la griglia settimanale (IU1.5).
+     *
+     * Mostra la tabella dei giorni e delle fasce orarie del diario settimanale,
+     * evidenziando gli slot liberi e quelli già occupati.
+     *
+     * @post La griglia settimanale dell'aula è visibile sullo schermo.
+     */
     public void visualizza() {
         DateTimeFormatter fmtData = DateTimeFormatter.ofPattern(FormatiDataOra.FORMATO_DATA);
         DateTimeFormatter fmtGiornoMese = DateTimeFormatter.ofPattern("dd/MM");
@@ -206,7 +239,7 @@ public class SchermataDiarioSettimanale extends VBox {
         cellaFascia.setStyle("-fx-background-color: #f1f5f9; " + BORDO_CELLA);
         griglia.add(cellaFascia, 0, 0);
 
-        // Un giorno e' festivo (o di sospensione) se tutte le sue fasce sono non prenotabili
+        // Un giorno è festivo (o di sospensione) se tutte le sue fasce sono non prenotabili
         // pur non essendo ancora trascorse
         boolean[] giorniFestivi = new boolean[7];
         for (int g = 0; g < 7; g++) {
@@ -236,7 +269,7 @@ public class SchermataDiarioSettimanale extends VBox {
             griglia.add(cellaGiorno, g + 1, 0);
         }
 
-        // Slot gia' scelto nella barra di modifica (evidenziato come "Selezionato")
+        // Slot già scelto nella barra di modifica (evidenziato come "Selezionato")
         boolean modalitaModifica = schermataPrenotazioni.modalitaModificaDiario;
         LocalDate dataScelta = schermataPrenotazioni.dataSlotSelezionata;
         LocalTime inizioScelto = schermataPrenotazioni.oraInizioSlotSelezionata;
@@ -262,7 +295,7 @@ public class SchermataDiarioSettimanale extends VBox {
                 cella.setMinHeight(44);
 
                 if (stato == StatoSlot.AULA_OCCUPATA) {
-                    // Aula gia' occupata: attivita' e docente in rosso
+                    // Aula già occupata: attività e docente in rosso
                     VBox contenuto = new VBox(1);
                     contenuto.setAlignment(Pos.CENTER_LEFT);
                     if (optPrenotazione.isPresent()) {
@@ -482,7 +515,7 @@ public class SchermataDiarioSettimanale extends VBox {
                     TextField txtDenominazione = new TextField();
                     txtDenominazione.setPromptText("Es. Ingegneria del Software");
                     txtDenominazione.setStyle(stileInput);
-                    // Errore se la denominazione e' scritta con soli simboli (nascosto finche' serve)
+                    // Errore se la denominazione è scritta con soli simboli (nascosto finché serve)
                     Label errDenominazione = new Label("Inserire almeno una lettera o una cifra.");
                     errDenominazione.setStyle(stileErrore);
                     errDenominazione.setVisible(false);
@@ -530,7 +563,7 @@ public class SchermataDiarioSettimanale extends VBox {
                     dpTermine.setPromptText("gg/mm/aaaa");
                     dpTermine.setShowWeekNumbers(false);
                     dpTermine.setMaxWidth(Double.MAX_VALUE);
-                    dpTermine.setDisable(true);   // IU2.4: disabilitata finche' non si sceglie la ricorrenza
+                    dpTermine.setDisable(true);   // IU2.4: disabilitata finché non si sceglie la ricorrenza
                     dpTermine.setDayCellFactory(picker -> new DateCell() {
                         @Override
                         public void updateItem(LocalDate item, boolean empty) {
@@ -567,7 +600,7 @@ public class SchermataDiarioSettimanale extends VBox {
                     footerModale.setStyle("-fx-background-color: #f8fafc; -fx-background-radius: 0 0 16 16; "
                             + "-fx-border-color: #e2e8f0 transparent transparent transparent; -fx-border-width: 1 0 0 0;");
 
-                    // Validazione dinamica: "Conferma" resta disabilitato finche' i campi obbligatori non sono validi
+                    // Validazione dinamica: "Conferma" resta disabilitato finché i campi obbligatori non sono validi
                     Runnable aggiornaValidazione = () -> {
                         // Per i campi vuoti basta l'asterisco: in rosso compare solo la data di termine errata
                         boolean termineErrato = chkRicorrente.isSelected() && dpTermine.getValue() != null
@@ -614,7 +647,7 @@ public class SchermataDiarioSettimanale extends VBox {
                                 txtDenominazione.getText().trim(), cmbTipo.getValue(),
                                 new FasciaOraria(data, oraInizio, oraFine), ricorrente, dataTermine);
                         EsitoOperazione esito = schermataPrenotazioni.inserisciPrenotazione(dati);
-                        // Come nel prototipo: la modale si chiude solo se il salvataggio e' andato a buon fine
+                        // Come nel prototipo: la modale si chiude solo se il salvataggio è andato a buon fine
                         if (esito != null) {
                             modale.close();
                         }
@@ -651,31 +684,40 @@ public class SchermataDiarioSettimanale extends VBox {
         getChildren().addAll(intestazione, contenitoreGriglia);
     }
 
+    /**
+     * @brief Seleziona la data e l'ora di inizio della prenotazione (IU2.2a).
+     *
+     * Registra lo slot iniziale scelto dall'utente nella griglia settimanale,
+     * abilitando la successiva selezione delle ore di fine disponibili.
+     *
+     * @param[in] data Giorno dello slot selezionato.
+     * @param[in] oraInizio Ora di inizio dello slot selezionato.
+     * @pre `data != null && oraInizio != null` e lo slot corrispondente è LIBERO
+     *      (vedi DiarioSettimanale#getStato).
+     * @post Lo slot iniziale (`data`, `oraInizio`) risulta selezionato e sono
+     *       determinabili le ore di fine compatibili.
+     */
     public void selezionaSlot(LocalDate data, LocalTime oraInizio) {
         this.dataSelezionata = data;
         this.oraInizioSelezionata = oraInizio;
     }
 
+    /**
+     * @brief Seleziona l'ora di fine della prenotazione e comunica lo slot (IU2.2b).
+     *
+     * Completa la scelta dell'intervallo orario e trasmette data, ora di inizio e
+     * ora di fine a SchermataPrenotazioni tramite SchermataPrenotazioni#impostaSlot.
+     *
+     * @param[in] oraFine Ora di fine della prenotazione.
+     * @pre `oraFine != null` ed è compresa tra le ore selezionabili per lo slot
+     *      iniziale scelto (vedi DiarioSettimanale#getOreFineSelezionabili).
+     * @post L'intervallo selezionato viene comunicato a `schermataPrenotazioni`.
+     */
     public void selezionaOraFine(LocalTime oraFine) {
         if (dataSelezionata == null || oraInizioSelezionata == null || oraFine == null) {
             return;
         }
-        // Lo slot completo (giorno, inizio, fine) viene riportato in SchermataPrenotazioni
-        SchermataPrenotazioni schermata = schermataPrenotazioni;
-        schermata.dataSlotSelezionata = dataSelezionata;
-        schermata.oraInizioSlotSelezionata = oraInizioSelezionata;
-        schermata.oraFineSlotSelezionata = oraFine;
-        if (!schermata.modalitaModificaDiario) {
-            // Nuova prenotazione: lo slot resta registrato per la finestra del diario
-            return;
-        }
-        // Modifica (IU2.6b): il nuovo giorno/orario passa nella barra di modifica
-        schermata.txtDataModuloAttivo.setText(dataSelezionata.format(DateTimeFormatter.ofPattern(FormatiDataOra.FORMATO_DATA)));
-        schermata.txtOraInizioModuloAttivo.setText(oraInizioSelezionata.format(DateTimeFormatter.ofPattern(FormatiDataOra.FORMATO_ORA)));
-        schermata.cmbOraFineModuloAttivo.setItems(FXCollections.observableArrayList(
-                diario.getOreFineSelezionabili(dataSelezionata, oraInizioSelezionata)));
-        schermata.cmbOraFineModuloAttivo.setValue(oraFine);
-        // Il diario viene ridisegnato (stessa settimana) con il nuovo slot evidenziato
-        schermata.cambiaSettimana(schermata.dataRiferimentoDiario);
+        // Lo slot completo (giorno, inizio, fine) viene comunicato a SchermataPrenotazioni
+        schermataPrenotazioni.impostaSlot(dataSelezionata, oraInizioSelezionata, oraFine);
     }
 }

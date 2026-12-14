@@ -71,7 +71,7 @@ public class FiltroPrenotazioniTest {
     }
 
     // -----------------------------------------------------------------
-    //          verifica: coerenza intervallo orario (FI5.2d)
+    //          verifica: coerenza intervallo orario (FI5.2e)
     // -----------------------------------------------------------------
 
     @Test
@@ -156,7 +156,7 @@ public class FiltroPrenotazioniTest {
 
     // Valore limite--> accetta una prenotazione con inizio e fine identici all'intervallo cercato.
     @Test
-    public void testFiltroIntervalloOrarioEstremiInclusi() {
+    public void testFiltroIntervalloOrarioCoincidente() {
         FiltroPrenotazioni filtro = new FiltroPrenotazioni(
                 null, null, null, LocalTime.of(9, 0), LocalTime.of(11, 0), null);
 
@@ -164,16 +164,35 @@ public class FiltroPrenotazioniTest {
         assertFalse(filtro.soddisfattoDa(prenEsame));
     }
 
-    // Valore limite--> una prenotazione che inizia prima di oraDa o finisce dopo oraA viene esclusa. 
+    // FI5.2d: una prenotazione 09:00-11:00 si sovrappone in parte al filtro 10:00-12:00, quindi viene selezionata.
     @Test
-    public void testFiltroIntervalloOrarioFuoriLimite() {
-        FiltroPrenotazioni iniziaPrima = new FiltroPrenotazioni(
-                null, null, null, LocalTime.of(10, 0), null, null);
-        FiltroPrenotazioni finisceDopo = new FiltroPrenotazioni(
-                null, null, null, null, LocalTime.of(10, 0), null);
+    public void testFiltroIntervalloOrarioSovrapposizioneParziale() {
+        FiltroPrenotazioni filtro = new FiltroPrenotazioni(
+                null, null, null, LocalTime.of(10, 0), LocalTime.of(12, 0), null);
 
-        assertFalse(iniziaPrima.soddisfattoDa(prenLezione));
-        assertFalse(finisceDopo.soddisfattoDa(prenLezione));
+        assertTrue(filtro.soddisfattoDa(prenLezione));
+        assertFalse(filtro.soddisfattoDa(prenEsame));
+    }
+
+    // FI5.2d: un filtro 09:00-10:00 tutto interno alla prenotazione 09:00-11:00 la seleziona.
+    @Test
+    public void testFiltroIntervalloOrarioInternoAllaPrenotazione() {
+        FiltroPrenotazioni filtro = new FiltroPrenotazioni(
+                null, null, null, LocalTime.of(9, 0), LocalTime.of(10, 0), null);
+
+        assertTrue(filtro.soddisfattoDa(prenLezione));
+    }
+
+    // Valore limite--> le fasce consecutive non si sovrappongono: 09:00-11:00 è esclusa dai filtri 11:00-13:00 e 08:00-09:00.
+    @Test
+    public void testFiltroIntervalloOrarioFasceConsecutive() {
+        FiltroPrenotazioni dopo = new FiltroPrenotazioni(
+                null, null, null, LocalTime.of(11, 0), LocalTime.of(13, 0), null);
+        FiltroPrenotazioni prima = new FiltroPrenotazioni(
+                null, null, null, LocalTime.of(8, 0), LocalTime.of(9, 0), null);
+
+        assertFalse(dopo.soddisfattoDa(prenLezione));
+        assertFalse(prima.soddisfattoDa(prenLezione));
     }
 
     @Test

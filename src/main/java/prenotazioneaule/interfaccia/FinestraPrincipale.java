@@ -24,7 +24,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-import prenotazioneaule.logica.EsitoSalvataggio;
 import prenotazioneaule.modello.FiltroPrenotazioni;
 
 /**
@@ -61,23 +60,19 @@ public class FinestraPrincipale {
     private SchermataPrenotazioni prenotazioni;
 
     /**
-     * @brief Crea la finestra principale con la barra di stato condivisa e
-     *        le quattro schermate (IU1.1a, IU1.1b).
+     * @brief Costruttore della finestra principale con le componenti dell'interfaccia.
      *
-     * La barra di stato ricevuta e' la stessa istanza passata alle
-     * schermate: in questo modo l'esito di ogni salvataggio da esse
-     * comunicato compare nella barra visibile in fondo alla finestra.
+     * Associa alla finestra principale la barra di stato condivisa e i pannelli delle
+     * quattro sezioni dell'applicazione.
      *
-     * @pre `barraStato != null && home != null && aule != null
-     *      && docenti != null && prenotazioni != null`.
-     * @post La finestra e' associata a `barraStato` e alle quattro
-     *       schermate, ed e' pronta per essere mostrata con #mostra.
-     *
-     * @param[in] barraStato Barra di stato condivisa con le schermate.
-     * @param[in] home Schermata iniziale di riepilogo.
-     * @param[in] aule Schermata di gestione delle aule.
-     * @param[in] docenti Schermata di gestione dei docenti.
-     * @param[in] prenotazioni Schermata di gestione delle prenotazioni.
+     * @param[in] barraStato Barra di stato condivisa creata all'avvio dell'applicazione.
+     * @param[in] home Schermata iniziale di riepilogo e accesso rapido.
+     * @param[in] aule Schermata dedicata alla gestione delle aule.
+     * @param[in] docenti Schermata dedicata alla gestione dei docenti.
+     * @param[in] prenotazioni Schermata dedicata alla gestione delle prenotazioni.
+     * @pre `barraStato != null && home != null && aule != null && docenti != null && prenotazioni != null`.
+     * @post La finestra principale è inizializzata con tutte le schermate e la barra
+     *       di stato associate e pronte per la visualizzazione.
      */
     public FinestraPrincipale(BarraStato barraStato, SchermataHome home,
                               SchermataAule aule, SchermataDocenti docenti,
@@ -103,7 +98,7 @@ public class FinestraPrincipale {
         layoutPrincipale.setStyle("-fx-background-color: white;");
 
         // Barra superiore: titolo dell'applicazione e utente collegato
-        // "DIEM" su sfondo blu, nome dell'applicazione e universita'
+        // "DIEM" su sfondo blu, nome dell'applicazione e università
         Label lblDiem = new Label("DIEM");
         lblDiem.setStyle("-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-size: 11px; "
                 + "-fx-font-weight: bold; -fx-padding: 2 7 2 7; -fx-background-radius: 5;");
@@ -133,7 +128,7 @@ public class FinestraPrincipale {
         Button btnAule = new Button("Aule");
         Button btnDocenti = new Button("Docenti");
         Button[] voci = {btnHome, btnPrenotazioni, btnAule, btnDocenti};
-        // Icona di ogni voce (cartella "immagini"): grigia, oppure blu quando la voce e' selezionata
+        // Icona di ogni voce (cartella "immagini"): grigia, oppure blu quando la voce è selezionata
         String[] nomiIcone = {"home", "prenotazioni", "aule", "docenti"};
         Image[] iconeNormali = new Image[voci.length];
         Image[] iconeAttive = new Image[voci.length];
@@ -223,24 +218,11 @@ public class FinestraPrincipale {
 
         Stage stage = new Stage();
         stage.setTitle(titolo);
-        // Il logo e' anche l'icona della finestra (barra del titolo e barra delle applicazioni)
+        // Il logo è anche l'icona della finestra (barra del titolo e barra delle applicazioni)
         stage.getIcons().add(logo);
         stage.setMinWidth(1050);
         stage.setMinHeight(680);
         stage.setScene(new Scene(layoutPrincipale, 1200, 760));
         stage.show();
-    }
-
-    /**
-     * @brief Aggiorna la barra di stato inferiore con l'esito di un salvataggio (IU1.1b).
-     *
-     * Delega l'aggiornamento visivo alla barra di stato associata alla finestra principale.
-     *
-     * @param[in] esito Esito del salvataggio dell'archivio da visualizzare.
-     * @pre `esito != null`.
-     * @post La barra di stato della finestra principale riflette l'esito fornito.
-     */
-    public void aggiornaBarraStato(EsitoSalvataggio esito) {
-        this.barraStato.aggiorna(esito);
     }
 }

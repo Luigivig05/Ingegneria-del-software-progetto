@@ -48,7 +48,7 @@ public class FinestraConferma {
      *
      * @param[in] messaggio Testo della richiesta di conferma da mostrare all'utente.
      * @pre `messaggio != null && !messaggio.trim().isEmpty()`.
-     * @post La finestra di conferma e' inizializzata con il testo `messaggio`
+     * @post La finestra di conferma è inizializzata con il testo `messaggio`
      *       e non risulta ancora confermata.
      */
     public FinestraConferma(String messaggio) {
@@ -59,7 +59,7 @@ public class FinestraConferma {
     /**
      * @brief Mostra la finestra di dialogo e attende la scelta dell'utente (IU3.4, IU3.5, NF10).
      *
-     * Blocca l'interazione con la finestra sottostante finche' l'utente non
+     * Blocca l'interazione con la finestra sottostante finché l'utente non
      * conferma o annulla l'operazione richiesta, oppure chiude la finestra.
      *
      * @return `true` se l'utente conferma esplicitamente l'operazione, `false` se

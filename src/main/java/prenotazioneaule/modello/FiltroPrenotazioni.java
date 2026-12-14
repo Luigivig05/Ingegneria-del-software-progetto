@@ -27,8 +27,8 @@ import java.time.LocalTime;
 public class FiltroPrenotazioni implements Criterio<Prenotazione> {
     // Identificativo del campo intervallo orario per gli errori di validazione
     public static final String CAMPO_ORARIO = "orario";
-    
-    //final perchè i parametri del filtro non cambiano dopo la creazione dell'oggetto
+
+    // final perché i parametri del filtro non cambiano dopo la creazione dell'oggetto
     private final Aula aula;
     private final Docente docente;
     private final LocalDate data;
@@ -44,8 +44,8 @@ public class FiltroPrenotazioni implements Criterio<Prenotazione> {
      * @param[in] aula Aula da filtrare, oppure null per ignorare il criterio.
      * @param[in] docente Docente responsabile da filtrare, oppure null per ignorare il criterio.
      * @param[in] data Data specifica da filtrare, oppure null per ignorare il criterio.
-     * @param[in] oraDa Ora di inizio minima dell'intervallo orario da filtrare, oppure null per non imporre limite inferiore.
-     * @param[in] oraA Ora di fine massima dell'intervallo orario da filtrare, oppure null per non imporre limite superiore.
+     * @param[in] oraDa Ora di inizio dell'intervallo orario da filtrare (vengono selezionate le prenotazioni che si sovrappongono all'intervallo), oppure null per non imporre limite inferiore.
+     * @param[in] oraA Ora di fine dell'intervallo orario da filtrare (vengono selezionate le prenotazioni che si sovrappongono all'intervallo), oppure null per non imporre limite superiore.
      * @param[in] tipo Tipologia di attivita' da filtrare, oppure null per ignorare il criterio.
      *
      * @see Aula
@@ -65,7 +65,7 @@ public class FiltroPrenotazioni implements Criterio<Prenotazione> {
     /**
      * @brief Verifica la coerenza formale dei criteri di filtraggio impostati.
      *
-     * Controlla in particolare che, qualora siano valorizzati entrambi gli estremi dell'intervallo orario (oraDa e oraA), oraDa sia strettamente precedente a oraA (FI5.2d).
+     * Controlla in particolare che, qualora siano valorizzati entrambi gli estremi dell'intervallo orario (oraDa e oraA), oraDa sia strettamente precedente a oraA (FI5.2e).
      *
      * @post Lo stato del filtro rimane invariato.
      *
@@ -75,8 +75,8 @@ public class FiltroPrenotazioni implements Criterio<Prenotazione> {
      */
     public ErroriValidazione verifica() {
         ErroriValidazione errori = new ErroriValidazione();
-        
-        // Segnala errore solo se entrambi gli estremi sono presenti e l'inizio non precede la fine (FI5.2d)
+
+        // Segnala errore solo se entrambi gli estremi sono presenti e l'inizio non precede la fine (FI5.2e)
         if (oraDa != null && oraA != null && !oraDa.isBefore(oraA)) {
             errori.aggiungi(CAMPO_ORARIO, "L'ora di inizio deve essere precedente all'ora di fine.");
         }
@@ -86,7 +86,7 @@ public class FiltroPrenotazioni implements Criterio<Prenotazione> {
     /**
      * @brief Verifica se la prenotazione specificata soddisfa tutti i criteri di filtraggio impostati.
      *
-     * Controlla in congiunzione logica (AND) che la prenotazione rispetti ciascun criterio non nullo configurato nel filtro (aula, docente, data, fascia oraria e tipologia di attivita').
+     * Controlla in congiunzione logica (AND) che la prenotazione rispetti ciascun criterio non nullo configurato nel filtro (aula, docente, data, fascia oraria e tipologia di attivita'). Per l'intervallo orario passano tutte le prenotazioni che si sovrappongono alla fascia [oraDa, oraA) (FI5.2d); due fasce consecutive non si sovrappongono.
      *
      * @pre prenotazione != null && verifica().isVuoto()
      *
@@ -102,7 +102,7 @@ public class FiltroPrenotazioni implements Criterio<Prenotazione> {
      */
     @Override
     public boolean soddisfattoDa(Prenotazione prenotazione) {
-        
+
         // I criteri impostati a null vengono saltati; basta che uno attivo fallisca per scartare la prenotazione
         if (aula != null && !prenotazione.getAula().haCodice(aula.getCodice())) {
             return false;
@@ -113,10 +113,12 @@ public class FiltroPrenotazioni implements Criterio<Prenotazione> {
         if (data != null && !prenotazione.getFascia().getData().equals(data)) {
             return false;
         }
-        if (oraDa != null && prenotazione.getFascia().getOraInizio().isBefore(oraDa)) {
+        // Intervallo orario: passa ogni prenotazione che si sovrappone alla fascia [oraDa, oraA) (FI5.2d).
+        // Le fasce consecutive non si sovrappongono: con il filtro 11:00-13:00 una lezione 09:00-11:00 è esclusa.
+        if (oraDa != null && !prenotazione.getFascia().getOraFine().isAfter(oraDa)) {
             return false;
         }
-        if (oraA != null && prenotazione.getFascia().getOraFine().isAfter(oraA)) {
+        if (oraA != null && !prenotazione.getFascia().getOraInizio().isBefore(oraA)) {
             return false;
         }
         if (tipo != null && prenotazione.getTipo() != tipo) {

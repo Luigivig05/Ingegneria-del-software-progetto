@@ -323,7 +323,7 @@ public class SchermataDocenti extends VBox {
             TextField campoEmail = new TextField();
             campoEmail.setPromptText("nome@unisa.it");
             // Ogni campo: etichetta con asterisco rosso, casella di testo e messaggio di errore,
-            // nascosto finche' il valore scritto non e' valido (per i campi vuoti basta l'asterisco)
+            // nascosto finché il valore scritto non è valido (per i campi vuoti basta l'asterisco)
             String[] titoli = {"Nome ", "Cognome ", "E-mail Istituzionale (@unisa.it) "};
             TextField[] campi = {campoNome, campoCognome, campoEmail};
             Label[] errori = new Label[campi.length];
@@ -475,7 +475,7 @@ public class SchermataDocenti extends VBox {
             ChangeListener<String> validazione = (obs, vecchio, nuovo) -> {
                 String n = campoNome.getText().trim();
                 String c = campoCognome.getText().trim();
-                // L'e-mail non e' modificabile: si controllano nome e cognome (Docente.verificaDati)
+                // L'e-mail non è modificabile: si controllano nome e cognome (Docente.verificaDati)
                 ErroriValidazione err = Docente.verificaDati(daModificare.getEmail(), n, c);
                 String[] messaggi = {err.getMessaggio(Docente.CAMPO_NOME), err.getMessaggio(Docente.CAMPO_COGNOME)};
                 // Nome e cognome scritti con soli simboli

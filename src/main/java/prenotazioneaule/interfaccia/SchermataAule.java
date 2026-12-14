@@ -88,7 +88,7 @@ public class SchermataAule extends VBox {
     private static final int PIANO_MIN = -2;
     private static final int PIANO_MAX = 5;
     private static final int CAPIENZA_MAX = 400;
-    // Messaggi di errore mostrati sotto i campi quando il valore scritto non e' valido
+    // Messaggi di errore mostrati sotto i campi quando il valore scritto non è valido
     // (per i campi vuoti basta l'asterisco rosso)
     private static final String ERR_TESTO = "Inserire almeno una\nlettera o una cifra.";
     private static final String ERR_PIANO = "Inserire un intero\ntra -2 e 5.";
@@ -404,7 +404,7 @@ public class SchermataAule extends VBox {
         // Il piano accetta solo un eventuale segno meno e una cifra; la capienza solo cifre (al massimo 3)
         txtPiano.setTextFormatter(new TextFormatter<String>(c -> c.getControlNewText().matches("-?\\d?") ? c : null));
         txtCapienza.setTextFormatter(new TextFormatter<String>(c -> c.getControlNewText().matches("\\d{0,3}") ? c : null));
-        // Etichette di errore, vuote finche' non c'e' un valore non valido
+        // Etichette di errore, vuote finché non c'è un valore non valido
         Label lblErrCodice = new Label();
         Label lblErrNome = new Label();
         Label lblErrEdificio = new Label();
@@ -599,7 +599,7 @@ public class SchermataAule extends VBox {
 
         // Stessa validazione dell'inserimento, senza il codice (IU2.5, IU3.1)
         ChangeListener<String> validazione = (obs, vecchio, nuovo) -> {
-            // Posizione 0 = codice, non modificabile e gia' valido
+            // Posizione 0 = codice, non modificabile e già valido
             String[] testi = {aula.getCodice(), txtNome.getText().trim(), txtEdificio.getText().trim()};
             Integer piano = null;
             Integer capienza = null;

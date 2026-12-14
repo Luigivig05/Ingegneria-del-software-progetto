@@ -117,7 +117,7 @@ public class GestoreMessaggi {
     /**
      * @brief Mostra all'utente il messaggio di conferma di invio dell'e-mail (IU3.1-IU3.9).
      *
-     * Viene invocato esclusivamente quando un'e-mail e' stata inviata correttamente,
+     * Viene invocato esclusivamente quando un'e-mail è stata inviata correttamente,
      * mostrando all'utente la notifica di successo «E-mail inviata».
      *
      * @param[in] messaggio Testo di conferma da visualizzare (es. "E-mail inviata").

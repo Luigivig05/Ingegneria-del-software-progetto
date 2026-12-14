@@ -1,9 +1,9 @@
 /**
  * @file CriteriRicercaAula.java
  * @brief Definizione della classe CriteriRicercaAula.
- * 
+ *
  * Modella i criteri combinabili di ricerca e filtraggio delle aule per nome, codice identificativo e capienza minima, implementando l'interfaccia generica Criterio.
- * 
+ *
  * @author Gruppo 21 (Piro, Salerno, Rizzi, Viggiano)
  * @date 04/12/2026
  * @version 1.0
@@ -21,11 +21,11 @@ package prenotazioneaule.modello;
  * @see Aula
  */
 public class CriteriRicercaAula implements Criterio<Aula> {
-    // final perchè i parametri della ricerca non cambiano dopo la creazione dell'oggetto
+    // final perché i parametri della ricerca non cambiano dopo la creazione dell'oggetto
     private final String nome;
     private final String codice;
-    //Integer invece di int così può valere null quando non si filtra per capienza minima
-    private final Integer capienzaMinima; 
+    // Integer invece di int così può valere null quando non si filtra per capienza minima
+    private final Integer capienzaMinima;
 
     /**
      * @brief Costruisce un nuovo insieme di criteri di ricerca per le aule.
@@ -59,22 +59,21 @@ public class CriteriRicercaAula implements Criterio<Aula> {
      */
     @Override
     public boolean soddisfattoDa(Aula aula) {
-
-    //I criteri impostati a null vengono saltati; basta che uno attivo fallisca per scartare l'aula.
+        // I criteri impostati a null vengono saltati; basta che uno attivo fallisca per scartare l'aula.
         if (nome != null) {
             if (!aula.getNome().toLowerCase().contains(nome.toLowerCase())) {
                 return false;
             }
         }
-        
+
         if (codice != null) {
             if (!aula.getCodice().toLowerCase().contains(codice.toLowerCase())) {
                 return false;
             }
         }
-        
+
         if (capienzaMinima != null) {
-            // superano il filtro le aule con capienza >= capienzaMinima (FI1.5d)
+            // superano il filtro le aule con capienza >= capienzaMinima (FI1.5c)
             if (aula.getCapienza() < capienzaMinima) {
                 return false;
             }
