@@ -24,8 +24,8 @@ import prenotazioneaule.modello.TipoConflitto;
  *   "Sovrapposizione con prenotazioni esistenti" e getConflitti()
  *   restituisce il riferimento alla lista ricevuta.
  *
- * Classi di equivalenza sulla lista (non vuota): valore limite, cioe'
- * lista con un solo conflitto, e caso tipico, cioe' lista con piu'
+ * Classi di equivalenza sulla lista (non vuota): valore limite, cioè
+ * lista con un solo conflitto, e caso tipico, cioè lista con piu'
  * conflitti di tipo diverso.
  *
  * @see ConflittiException
@@ -47,7 +47,7 @@ public class ConflittiExceptionTest {
      */
     @BeforeEach
     public void setUp() {
-        // Prenotazione gia' registrata con cui si verificano i conflitti.
+        // Prenotazione già registrata con cui si verificano i conflitti.
         Aula aula = new Aula("A1", "Aula Magna", "Edificio E", 0, 100);
         Docente docente = new Docente("mario.rossi@unisa.it", "Mario", "Rossi");
         LocalDate data = LocalDate.of(2027, 3, 10);

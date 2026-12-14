@@ -61,7 +61,7 @@ import prenotazioneaule.persistenza.ErrorePersistenzaException;
  * persistenza, GestoreNotificheStub al posto delle notifiche e, per elenca,
  * una sottoclasse di FiltroPrenotazioni che accetta le prenotazioni con i
  * codici indicati. Si usano le classi reali GestoreArchivio,
- * VerificatoreConflitti, PianificatoreSerie e CalendarioAccademico, gia'
+ * VerificatoreConflitti, PianificatoreSerie e CalendarioAccademico, già
  * verificate (integrazione bottom-up). Le date sono calcolate rispetto al
  * giorno di esecuzione (dal prossimo lunedi' in poi), cosi' restano future.
  * Le eccezioni attese sono verificate con lo schema try / fail / catch.
@@ -273,7 +273,7 @@ public class ServizioPrenotazioniTest {
      * Test items: elenca.
      * Input: prenotazioni T1, T2, T3; filtro che accetta solo T1 e T3.
      * Oracle: [T1, T3]; l'archivio contiene ancora 3 prenotazioni e non
-     *         e' stato salvato.
+     *         è stato salvato.
      */
     @Test
     public void testElencaFiltrato() {
@@ -424,7 +424,7 @@ public class ServizioPrenotazioniTest {
     }
 
     /**
-     * UTCn.8 - Aula gia' occupata.
+     * UTCn.8 - Aula già occupata.
      *
      * Test items: inserisciSingola.
      * Input: T1 (aula A, Bianchi, lunedi' 10-12); nuova prenotazione aula A,
@@ -452,7 +452,7 @@ public class ServizioPrenotazioniTest {
     }
 
     /**
-     * UTCn.9 - Docente gia' impegnato.
+     * UTCn.9 - Docente già impegnato.
      *
      * Test items: inserisciSingola.
      * Input: T1 (aula B, Rossi, lunedi' 10-12); nuova prenotazione aula A,
@@ -582,7 +582,7 @@ public class ServizioPrenotazioniTest {
      *
      * Test items: inserisciRicorrente.
      * Input: serie dal lunedi' +8 settimane al lunedi' +11 settimane (4 date,
-     *        di cui la terza e' il giorno di sospensione).
+     *        di cui la terza è il giorno di sospensione).
      * Oracle: 3 prenotazioni registrate, nessuna nel giorno di sospensione;
      *         nessun conflitto.
      */
@@ -660,8 +660,8 @@ public class ServizioPrenotazioniTest {
      *
      * Test items: inserisciRicorrente.
      * Input: serie con prima data e data di termine nel giorno di sospensione.
-     * Oracle: OperazioneRifiutataException che non e' ne' ValidazioneException
-     *         ne' ConflittiException; archivio vuoto, nessun salvataggio.
+     * Oracle: OperazioneRifiutataException che non è nè ValidazioneException
+     *         nè ConflittiException; archivio vuoto, nessun salvataggio.
      */
     @Test
     public void testInserisciRicorrenteNessunaDataDidattica() throws ErrorePersistenzaException {
@@ -701,8 +701,8 @@ public class ServizioPrenotazioniTest {
      * Test items: inserisciRicorrente.
      * Input: serie dal lunedi' +11 settimane al lunedi' +41 settimane
      *        (31 date didattiche).
-     * Oracle: OperazioneRifiutataException che non e' ne' ValidazioneException
-     *         ne' ConflittiException; archivio vuoto, nessun salvataggio.
+     * Oracle: OperazioneRifiutataException che non è nè ValidazioneException
+     *         nè ConflittiException; archivio vuoto, nessun salvataggio.
      */
     @Test
     public void testInserisciRicorrenteTrentunoOccorrenze() throws ErrorePersistenzaException {
@@ -826,7 +826,7 @@ public class ServizioPrenotazioniTest {
      * Test items: modificaOccorrenza.
      * Input: T1 (aula A, Rossi, lunedi' 10-12) e T2 (aula B, Bianchi,
      *        lunedi' 14-16); nuovi dati con aula B, Bianchi, lunedi' 14-16.
-     * Oracle: nessuna ConflittiException, perche' T1 resta in aula A con
+     * Oracle: nessuna ConflittiException, perchè T1 resta in aula A con
      *         Rossi; T1 inizia alle 14.
      */
     @Test
@@ -924,8 +924,8 @@ public class ServizioPrenotazioniTest {
      *
      * Test items: modificaOccorrenza.
      * Input: prenotazione futura "T9" non registrata; nuovi dati validi.
-     * Oracle: OperazioneRifiutataException che non e' ne' ValidazioneException
-     *         ne' ConflittiException; nessun salvataggio.
+     * Oracle: OperazioneRifiutataException che non è nè ValidazioneException
+     *         nè ConflittiException; nessun salvataggio.
      */
     @Test
     public void testModificaOccorrenzaNonPresente() throws ErrorePersistenzaException {
@@ -1060,8 +1060,8 @@ public class ServizioPrenotazioniTest {
      *
      * Test items: modificaSerieFutura.
      * Input: serie "TS2" con la sola occorrenza di ieri.
-     * Oracle: OperazioneRifiutataException che non e' ne' ValidazioneException
-     *         ne' ConflittiException; nessun salvataggio.
+     * Oracle: OperazioneRifiutataException che non è nè ValidazioneException
+     *         nè ConflittiException; nessun salvataggio.
      */
     @Test
     public void testModificaSerieFuturaSenzaFuture() throws ErrorePersistenzaException {

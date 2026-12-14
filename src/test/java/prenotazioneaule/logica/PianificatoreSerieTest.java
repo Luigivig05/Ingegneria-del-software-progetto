@@ -52,7 +52,7 @@ import prenotazioneaule.modello.TipoConflitto;
  *   soglia), data con due conflitti (aula e docente) contata una volta;
  * - prenotazioni escluse: vuota, contenente la prenotazione in conflitto.
  *
- * Si usano il VerificatoreConflitti e il CalendarioAccademico reali, gia'
+ * Si usano il VerificatoreConflitti e il CalendarioAccademico reali, già
  * verificati dai rispettivi test (approccio bottom-up). Le date sono fisse
  * e partono da lunedi' 01/03/2027, cosi' nessuna occorrenza cade di
  * domenica, che il calendario considera sempre non didattica.
@@ -143,7 +143,7 @@ public class PianificatoreSerieTest {
     // ------------------------------------------------------------------
 
     /**
-     * UTCn.1 - Serie tipica senza festivita' ne' conflitti, con data di
+     * UTCn.1 - Serie tipica senza festivita' nè conflitti, con data di
      * termine allineata alla cadenza (inclusa).
      *
      * Test items: generaOccorrenze.
@@ -251,7 +251,7 @@ public class PianificatoreSerieTest {
      * Test items: generaOccorrenze.
      * Input: serie di 4 settimane; calendario con l'08/03/2027 festivo.
      * Oracle: 3 occorrenze valide (01, 15, 22 marzo); la data festiva non
-     *         e' ne' un'occorrenza ne' un conflitto; percentuale 0, piano
+     *         è nè un'occorrenza nè un conflitto; percentuale 0, piano
      *         ammissibile.
      */
     @Test
@@ -260,7 +260,7 @@ public class PianificatoreSerieTest {
         PianoSerie piano = pianificatoreConFestivi(settimana(1)).generaOccorrenze(
                 serieFinoA(settimana(3)), archivio, Collections.<Prenotazione>emptyList());
 
-        // Oracle: la data festiva e' saltata senza contare come conflitto.
+        // Oracle: la data festiva è saltata senza contare come conflitto.
         assertEquals(3, piano.getOccorrenzeValide().size());
         assertEquals(INIZIO, piano.getOccorrenzeValide().get(0).getFascia().getData());
         assertEquals(settimana(2), piano.getOccorrenzeValide().get(1).getFascia().getData());
@@ -275,7 +275,7 @@ public class PianificatoreSerieTest {
      *
      * Test items: generaOccorrenze.
      * Input: serie di 2 settimane; calendario con entrambe le date festive.
-     * Oracle: nessuna occorrenza ne' conflitto, percentuale 0, piano non
+     * Oracle: nessuna occorrenza nè conflitto, percentuale 0, piano non
      *         ammissibile (UC13 flusso 9a).
      */
     @Test
@@ -364,7 +364,7 @@ public class PianificatoreSerieTest {
      */
     @Test
     public void testConflittiVentiPerCento() {
-        // Input: una data su cinque e' in conflitto.
+        // Input: una data su cinque è in conflitto.
         Prenotazione esistente = registraEsistente("E1", bianchi, settimana(2));
 
         PianoSerie piano = pianificatore.generaOccorrenze(serieFinoA(settimana(4)), archivio,
@@ -390,7 +390,7 @@ public class PianificatoreSerieTest {
      */
     @Test
     public void testConflittiOltreSoglia() {
-        // Input: una data su quattro e' in conflitto.
+        // Input: una data su quattro è in conflitto.
         registraEsistente("E1", bianchi, settimana(2));
 
         PianoSerie piano = pianificatore.generaOccorrenze(serieFinoA(settimana(3)), archivio,
@@ -460,7 +460,7 @@ public class PianificatoreSerieTest {
      */
     @Test
     public void testPrenotazioneEsclusa() {
-        // Input: la prenotazione in conflitto e' tra quelle da ignorare.
+        // Input: la prenotazione in conflitto è tra quelle da ignorare.
         Prenotazione esistente = registraEsistente("E1", bianchi, settimana(2));
 
         PianoSerie piano = pianificatore.generaOccorrenze(serieFinoA(settimana(3)), archivio,
@@ -505,7 +505,7 @@ public class PianificatoreSerieTest {
      * Test items: generaOccorrenze, Archivio#generaCodicePrenotazione.
      * Input: serie di 4 settimane; poi si genera un nuovo codice di
      *        prenotazione dall'archivio.
-     * Oracle: il nuovo codice e' diverso dai codici delle 4 occorrenze.
+     * Oracle: il nuovo codice è diverso dai codici delle 4 occorrenze.
      */
     @Test
     public void testCodiciSuccessiviUnivoci() {

@@ -14,21 +14,21 @@ import prenotazioneaule.persistenza.ErrorePersistenzaException;
  *
  * Casi di test black-box ricavati dal contratto della classe:
  * - costruttore: nessun salvataggio tentato;
- * - caricaArchivio: l'archivio caricato e' disponibile; un errore di
+ * - caricaArchivio: l'archivio caricato è disponibile; un errore di
  *   caricamento viene propagato;
  * - esegui: applica la modifica, salva, restituisce il risultato e
- *   registra l'esito; se la modifica e' rifiutata o il salvataggio
+ *   registra l'esito; se la modifica è rifiutata o il salvataggio
  *   fallisce ripristina lo stato precedente (FI6.3a) e propaga
  *   l'eccezione.
  *
  * Classi di equivalenza: modifica riuscita e salvataggio riuscito;
  * modifica rifiutata (OperazioneRifiutataException e sottoclasse
  * ValidazioneException); errore imprevisto nella modifica; salvataggio
- * fallito; modifica che altera un'entita' gia' presente (aggiornaDati)
+ * fallito; modifica che altera un'entita' già presente (aggiornaDati)
  * seguita da salvataggio fallito.
  *
- * GestorePersistenza e' sostituito da GestorePersistenzaStub (test stub,
- * Lez. 18), cosi' il test non legge ne' scrive file e puo' simulare gli
+ * GestorePersistenza è sostituito da GestorePersistenzaStub (test stub,
+ * Lez. 18), cosi' il test non legge nè scrive file e può simulare gli
  * errori. Le modifiche sono espresse come espressioni lambda che
  * realizzano ModificaArchivio. Le eccezioni attese sono verificate con lo
  * schema try / fail / catch.
@@ -46,7 +46,7 @@ public class GestoreArchivioTest {
 
     /**
      * @brief Fixture: stub di persistenza con un archivio contenente
-     *        l'aula A1 (capienza 100) e gestore gia' caricato.
+     *        l'aula A1 (capienza 100) e gestore già caricato.
      */
     @BeforeEach
     public void setUp() throws ErrorePersistenzaException {
@@ -88,7 +88,7 @@ public class GestoreArchivioTest {
      * Test items: caricaArchivio, getArchivio, getUltimoSalvataggio.
      * Input: lo stub restituisce un archivio; si invoca caricaArchivio().
      * Oracle: getArchivio() restituisce proprio quell'archivio; il
-     *         caricamento non e' un salvataggio, quindi
+     *         caricamento non è un salvataggio, quindi
      *         getUltimoSalvataggio() resta null.
      */
     @Test
@@ -191,19 +191,19 @@ public class GestoreArchivioTest {
     // ------------------------------------------------------------------
 
     /**
-     * UTCn.6 - Modifica rifiutata dopo aver gia' modificato l'archivio.
+     * UTCn.6 - Modifica rifiutata dopo aver già modificato l'archivio.
      *
      * Test items: esegui, getArchivio, getUltimoSalvataggio.
      * Input: modifica che aggiunge l'aula B1 e poi solleva
      *        OperazioneRifiutataException.
      * Oracle: esegui propaga la stessa eccezione; l'archivio non contiene
-     *         B1 (ripristino); il salvataggio non e' stato tentato e
+     *         B1 (ripristino); il salvataggio non è stato tentato e
      *         getUltimoSalvataggio() resta null.
      */
     @Test
     public void testModificaRifiutata() throws ErrorePersistenzaException {
         // Input: modifica che altera l'archivio e poi viene rifiutata.
-        OperazioneRifiutataException rifiuto = new OperazioneRifiutataException("Codice aula gia' presente");
+        OperazioneRifiutataException rifiuto = new OperazioneRifiutataException("Codice aula già presente");
 
         // Oracle: eccezione propagata, archivio ripristinato, nessun salvataggio.
         try {
@@ -235,7 +235,7 @@ public class GestoreArchivioTest {
         ErroriValidazione errori = new ErroriValidazione();
         errori.aggiungi("capienza", "La capienza deve essere maggiore di zero.");
 
-        // Oracle: la sottoclasse arriva intatta al chiamante e l'archivio e' ripristinato.
+        // Oracle: la sottoclasse arriva intatta al chiamante e l'archivio è ripristinato.
         try {
             gestore.esegui(archivio -> {
                 archivio.aggiungiAula(aulaB);
@@ -267,7 +267,7 @@ public class GestoreArchivioTest {
         });
         EsitoSalvataggio esitoPrecedente = gestore.getUltimoSalvataggio();
 
-        // Oracle: dopo il rifiuto l'esito e' quello precedente.
+        // Oracle: dopo il rifiuto l'esito è quello precedente.
         try {
             gestore.esegui(archivio -> {
                 throw new OperazioneRifiutataException("Operazione non ammessa");
@@ -311,7 +311,7 @@ public class GestoreArchivioTest {
      * Test items: esegui, getArchivio, getUltimoSalvataggio.
      * Input: lo stub fa fallire salva(); modifica che aggiunge B1.
      * Oracle: esegui propaga ErrorePersistenzaException; l'archivio non
-     *         contiene B1 (FI6.3a); l'ultimo esito e' non riuscito, con
+     *         contiene B1 (FI6.3a); l'ultimo esito è non riuscito, con
      *         messaggio non vuoto.
      */
     @Test
@@ -377,7 +377,7 @@ public class GestoreArchivioTest {
      *        dell'aula A1 da 100 a 10 con Aula#aggiornaDati.
      * Oracle: esegui propaga ErrorePersistenzaException e l'aula A1
      *         nell'archivio ha di nuovo capienza 100: l'archivio in memoria
-     *         e' identico a quello precedente alla chiamata (FI6.3a).
+     *         è identico a quello precedente alla chiamata (FI6.3a).
      */
     @Test
     public void testRipristinoEntitaModificata() throws OperazioneRifiutataException {

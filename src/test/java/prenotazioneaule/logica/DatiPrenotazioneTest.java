@@ -41,18 +41,18 @@ import prenotazioneaule.modello.TipoAttivita;
  *   intera, durata nulla, intervallo invertito (non validi);
  * - serie ricorrente: data di termine successiva o uguale (limite) alla
  *   data della fascia (valide) / null, giorno precedente (limite) (non
- *   valide); per una prenotazione singola la data di termine e' ignorata.
+ *   valide); per una prenotazione singola la data di termine è ignorata.
  *
- * Le date sono calcolate rispetto al giorno di esecuzione, perche' la
+ * Le date sono calcolate rispetto al giorno di esecuzione, perchè la
  * specifica confronta l'inizio della fascia con il momento corrente.
  * Per gli orari non validi si costruiscono FasciaOraria che non rispettano
- * la precondizione del loro costruttore: e' necessario, perche' il
+ * la precondizione del loro costruttore: è necessario, perchè il
  * costruttore di DatiPrenotazione ammette valori non validi e il compito
- * di verifica() e' proprio segnalarli.
+ * di verifica() è proprio segnalarli.
  *
- * Non e' verificato il caso "data odierna con ora di inizio gia'
+ * Non è verificato il caso "data odierna con ora di inizio già
  * trascorsa": il suo esito dipende dall'ora in cui si eseguono i test
- * (alle 07:00 nessuna fascia di oggi e' trascorsa, alle 19:00 lo sono
+ * (alle 07:00 nessuna fascia di oggi è trascorsa, alle 19:00 lo sono
  * tutte), quindi non avrebbe un oracolo fisso.
  *
  * @see DatiPrenotazione
@@ -90,7 +90,7 @@ public class DatiPrenotazioneTest {
      *
      * @param[in] errori Risultato di DatiPrenotazione#verifica.
      * @param[in] campo Identificativo del campo (es. CAMPO_DATA).
-     * @return true se per il campo e' presente un messaggio di errore.
+     * @return true se per il campo è presente un messaggio di errore.
      */
     private static boolean haErrore(ErroriValidazione errori, String campo) {
         // ErroriValidazione#getMessaggio(campo) restituisce null se il campo non ha errori.
@@ -550,7 +550,7 @@ public class DatiPrenotazioneTest {
      *
      * Test items: verifica().
      * Input: dati validi, ricorrente, data di termine = giorno prima della
-     *        data della fascia (cioe' oggi).
+     *        data della fascia (cioè oggi).
      * Oracle: errore sul campo CAMPO_DATA_FINE_RICORRENZA; nessun errore
      *         sul campo CAMPO_DATA.
      */

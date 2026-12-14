@@ -42,7 +42,7 @@ import prenotazioneaule.persistenza.ErrorePersistenzaException;
  *
  * Classi di equivalenza principali:
  * - dati del docente: validi / non validi (e-mail fuori dominio, cognome
- *   vuoto); e-mail nuova / gia' presente (anche con maiuscole diverse);
+ *   vuoto); e-mail nuova / già presente (anche con maiuscole diverse);
  *   docente presente / assente;
  * - prenotazioni del docente: nessuna, solo passate, future e passate;
  * - salvataggio: riuscito / fallito; notifica: riuscita / non riuscita.
@@ -50,7 +50,7 @@ import prenotazioneaule.persistenza.ErrorePersistenzaException;
  * Isolamento con test stub (Lez. 18): GestorePersistenzaStub,
  * GestoreNotificheStub e, per cerca, una sottoclasse di
  * CriteriRicercaDocente che accetta le e-mail indicate. Si usa il
- * GestoreArchivio reale, gia' verificato. Le eccezioni attese sono
+ * GestoreArchivio reale, già verificato. Le eccezioni attese sono
  * verificate con lo schema try / fail / catch.
  *
  * @see ServizioDocenti
@@ -264,7 +264,7 @@ public class ServizioDocentiTest {
      *
      * Test items: inserisci.
      * Input: docente Verdi Giulia, e-mail giulia.verdi@unisa.it.
-     * Oracle: il docente e' in archivio; un salvataggio; un evento
+     * Oracle: il docente è in archivio; un salvataggio; un evento
      *         REGISTRAZIONE_DOCENTE con il docente, nessuna prenotazione e
      *         aula null; esito con salvataggio riuscito e con l'esito di
      *         notifica restituito dal gestore delle notifiche.
@@ -317,10 +317,10 @@ public class ServizioDocentiTest {
     }
 
     /**
-     * UTCn.9 - Registrazione con e-mail gia' presente (maiuscole diverse).
+     * UTCn.9 - Registrazione con e-mail già presente (maiuscole diverse).
      *
      * Test items: inserisci.
-     * Input: docente con e-mail MARIO.ROSSI@unisa.it (gia' registrata in
+     * Input: docente con e-mail MARIO.ROSSI@unisa.it (già registrata in
      *        minuscolo).
      * Oracle: OperazioneRifiutataException (non di validazione); 3 docenti in
      *         archivio; nessun salvataggio; nessun evento.
@@ -332,7 +332,7 @@ public class ServizioDocentiTest {
             servizio.inserisci(new Docente("MARIO.ROSSI@unisa.it", "Marco", "Rossi"));
             fail("Era attesa una OperazioneRifiutataException");
         } catch (ValidazioneException e) {
-            fail("L'e-mail duplicata non e' un errore di validazione dei campi");
+            fail("L'e-mail duplicata non è un errore di validazione dei campi");
         } catch (OperazioneRifiutataException e) {
             // Oracle: rifiuto, archivio invariato, nessuna e-mail.
             assertEquals(3, gestoreArchivio.getArchivio().getDocenti().size());
@@ -346,7 +346,7 @@ public class ServizioDocentiTest {
      *
      * Test items: inserisci.
      * Input: lo stub fa fallire il salvataggio; docente valido.
-     * Oracle: ErrorePersistenzaException; il docente non e' in archivio;
+     * Oracle: ErrorePersistenzaException; il docente non è in archivio;
      *         nessun evento (l'e-mail segue solo un salvataggio riuscito).
      */
     @Test
@@ -377,7 +377,7 @@ public class ServizioDocentiTest {
     public void testInserisciNotificaNonRiuscita() throws Exception {
         // Input: e-mail che non viene registrata.
         notifiche.setEsitoDaRestituire(new EsitoNotifica(false,
-                "Docente registrato correttamente, ma l'e-mail non e' stata inviata"));
+                "Docente registrato correttamente, ma l'e-mail non è stata inviata"));
 
         EsitoOperazione esito = servizio.inserisci(new Docente("giulia.verdi@unisa.it", "Giulia", "Verdi"));
 
@@ -466,7 +466,7 @@ public class ServizioDocentiTest {
      * Test items: modifica.
      * Input: lo stub fa fallire il salvataggio; nuovi nome e cognome.
      * Oracle: ErrorePersistenzaException propagata. Il ripristino dei dati
-     *         del docente e' verificato in GestoreArchivioTest.
+     *         del docente è verificato in GestoreArchivioTest.
      */
     @Test
     public void testModificaSalvataggioFallito() throws OperazioneRifiutataException {
@@ -492,8 +492,8 @@ public class ServizioDocentiTest {
      * Test items: elimina.
      * Input: Rossi Mario con una prenotazione futura e una passata; Bianchi
      *        con una prenotazione futura.
-     * Oracle: Rossi Mario non e' piu' tra i docenti attivi; la sua
-     *         prenotazione futura e' rimossa, quella passata resta (con il
+     * Oracle: Rossi Mario non è piu' tra i docenti attivi; la sua
+     *         prenotazione futura è rimossa, quella passata resta (con il
      *         riferimento al docente); la prenotazione di Bianchi resta;
      *         nessun evento ed esito di notifica null (UC9).
      */

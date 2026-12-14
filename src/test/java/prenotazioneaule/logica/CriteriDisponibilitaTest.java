@@ -38,7 +38,7 @@ import prenotazioneaule.modello.ErroriValidazione;
  * - orari senza data (non valido);
  * - capienza minima: null, 1 (limite) (validi) / 0 (limite, non valido).
  *
- * Le date sono calcolate rispetto al giorno di esecuzione, perche' la
+ * Le date sono calcolate rispetto al giorno di esecuzione, perchè la
  * specifica confronta la data con la data corrente.
  *
  * @see CriteriDisponibilita
@@ -75,7 +75,7 @@ public class CriteriDisponibilitaTest {
      *
      * @param[in] errori Risultato di CriteriDisponibilita#verifica.
      * @param[in] campo Identificativo del campo (es. CAMPO_DATA).
-     * @return true se per il campo e' presente un messaggio di errore.
+     * @return true se per il campo è presente un messaggio di errore.
      */
     private static boolean haErrore(ErroriValidazione errori, String campo) {
         // ErroriValidazione#getMessaggio(campo) restituisce null se il campo non ha errori.
@@ -275,7 +275,7 @@ public class CriteriDisponibilitaTest {
      * Test items: verifica().
      * Input: docente, data null, 09:00-11:00.
      * Oracle: errore sul campo CAMPO_DATA; nessun errore sui campi
-     *         CAMPO_ORA_INIZIO e CAMPO_ORA_FINE, perche' l'intervallo e'
+     *         CAMPO_ORA_INIZIO e CAMPO_ORA_FINE, perchè l'intervallo è
      *         valido.
      */
     @Test

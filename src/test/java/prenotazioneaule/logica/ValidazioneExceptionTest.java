@@ -23,8 +23,8 @@ import prenotazioneaule.modello.ErroriValidazione;
  * - postcondizioni (oracolo): getErrori() restituisce gli errori forniti;
  *   getMessage() restituisce il messaggio generico "Dati non validi".
  *
- * Classi di equivalenza sugli errori (non vuoti): valore limite, cioe'
- * errori su un solo campo, e caso tipico, cioe' errori su piu' campi.
+ * Classi di equivalenza sugli errori (non vuoti): valore limite, cioè
+ * errori su un solo campo, e caso tipico, cioè errori su piu' campi.
  *
  * @see ValidazioneException
  */
@@ -45,10 +45,10 @@ public class ValidazioneExceptionTest {
     @BeforeEach
     public void setUp() {
         erroreSingolo = new ErroriValidazione();
-        erroreSingolo.aggiungi("codice", "Il codice identificativo e' obbligatorio.");
+        erroreSingolo.aggiungi("codice", "Il codice identificativo è obbligatorio.");
 
         erroriMultipli = new ErroriValidazione();
-        erroriMultipli.aggiungi("nome", "Il nome e' obbligatorio.");
+        erroriMultipli.aggiungi("nome", "Il nome è obbligatorio.");
         erroriMultipli.aggiungi("capienza", "La capienza deve essere maggiore di zero.");
     }
 
@@ -104,7 +104,7 @@ public class ValidazioneExceptionTest {
         assertEquals(MESSAGGIO_ATTESO, e.getMessage());
         assertTrue(e.getErrori() == erroriMultipli);
         assertFalse(e.getErrori().isVuoto());
-        assertEquals("Il nome e' obbligatorio.", e.getErrori().getMessaggio("nome"));
+        assertEquals("Il nome è obbligatorio.", e.getErrori().getMessaggio("nome"));
         assertEquals("La capienza deve essere maggiore di zero.",
                 e.getErrori().getMessaggio("capienza"));
     }

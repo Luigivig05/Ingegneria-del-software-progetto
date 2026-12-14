@@ -37,9 +37,9 @@ import prenotazioneaule.persistenza.ErrorePersistenzaException;
  *        isDataSelezionabile, cercaAuleDisponibili e generaDiario).
  *
  * Casi di test black-box ricavati dal contratto:
- * - isDataSelezionabile: true se la data non e' passata ed e' didattica;
+ * - isDataSelezionabile: true se la data non è passata ed è didattica;
  * - cercaAuleDisponibili: aule attive con capienza sufficiente, libere
- *   nella fascia indicata, purche' il docente non sia impegnato; risultato
+ *   nella fascia indicata, purchè il docente non sia impegnato; risultato
  *   ordinato per nome; archivio invariato.
  *
  * Classi di equivalenza e valori limite:
@@ -55,7 +55,7 @@ import prenotazioneaule.persistenza.ErrorePersistenzaException;
  *   giorno festivo, domenica, settimana passata; precedenza dell'aula
  *   occupata; slot ai bordi di una prenotazione.
  *
- * L'archivio e' fornito da un GestoreArchivio reale (gia' verificato)
+ * L'archivio è fornito da un GestoreArchivio reale (già verificato)
  * caricato tramite GestorePersistenzaStub, quindi senza file. Per
  * cercaAuleDisponibili le date sono fisse (mercoledi' 10/03/2027): il
  * metodo non dipende dal momento corrente. Per isDataSelezionabile le date
@@ -138,7 +138,7 @@ public class ServizioDisponibilitaTest {
     }
 
     /**
-     * @brief Metodo di supporto: primo giorno dopo oggi che non e' domenica.
+     * @brief Metodo di supporto: primo giorno dopo oggi che non è domenica.
      *
      * @return Una data futura didattica (in assenza di festivita').
      */
@@ -158,7 +158,7 @@ public class ServizioDisponibilitaTest {
      * UTCn.1 - Data futura didattica.
      *
      * Test items: isDataSelezionabile.
-     * Input: primo giorno dopo oggi che non e' domenica, nessuna festivita'.
+     * Input: primo giorno dopo oggi che non è domenica, nessuna festivita'.
      * Oracle: true.
      */
     @Test
@@ -191,9 +191,9 @@ public class ServizioDisponibilitaTest {
      *
      * Test items: isDataSelezionabile.
      * Input: oggi.
-     * Oracle: la data non e' scartata come passata, quindi il risultato
+     * Oracle: la data non è scartata come passata, quindi il risultato
      *         coincide con il fatto che oggi sia didattico per il calendario
-     *         (gia' verificato da CalendarioAccademicoTest): true, salvo che
+     *         (già verificato da CalendarioAccademicoTest): true, salvo che
      *         oggi sia domenica.
      */
     @Test
@@ -233,7 +233,7 @@ public class ServizioDisponibilitaTest {
      *
      * Test items: isDataSelezionabile.
      * Input: la prima domenica dopo oggi.
-     * Oracle: false (la domenica e' sempre non didattica).
+     * Oracle: false (la domenica è sempre non didattica).
      */
     @Test
     public void testDomenicaFutura() {
@@ -276,7 +276,7 @@ public class ServizioDisponibilitaTest {
      *
      * Test items: cercaAuleDisponibili.
      * Input: capienza minima 50 (aule da 100, 50 e 30 posti).
-     * Oracle: [Aula A, Aula B]: la capienza uguale e' ammessa.
+     * Oracle: [Aula A, Aula B]: la capienza uguale è ammessa.
      */
     @Test
     public void testCapienzaMinimaUguale() {
@@ -326,7 +326,7 @@ public class ServizioDisponibilitaTest {
 
         List<Aula> aule = servizio.cercaAuleDisponibili(criteriFascia(rossi, 9, 11));
 
-        // Oracle: l'aula A non e' disponibile.
+        // Oracle: l'aula A non è disponibile.
         assertEquals(2, aule.size());
         assertTrue(aule.get(0) == aulaB);
         assertTrue(aule.get(1) == aulaC);
@@ -371,17 +371,17 @@ public class ServizioDisponibilitaTest {
     }
 
     /**
-     * UTCn.12 - Docente gia' impegnato nella fascia in un'altra aula.
+     * UTCn.12 - Docente già impegnato nella fascia in un'altra aula.
      *
      * Test items: cercaAuleDisponibili.
      * Input: Rossi ha una prenotazione nell'aula B dalle 09 alle 10;
      *        criteri di Rossi dalle 09 alle 11.
-     * Oracle: lista vuota: con il docente impegnato nessuna aula e'
+     * Oracle: lista vuota: con il docente impegnato nessuna aula è
      *         utilizzabile.
      */
     @Test
     public void testDocenteImpegnato() {
-        // Input: il docente e' gia' impegnato nella fascia.
+        // Input: il docente è già impegnato nella fascia.
         registra("P1", aulaB, rossi, 9, 10);
 
         List<Aula> aule = servizio.cercaAuleDisponibili(criteriFascia(rossi, 9, 11));
@@ -418,7 +418,7 @@ public class ServizioDisponibilitaTest {
      * Test items: cercaAuleDisponibili.
      * Input: aula B occupata da Bianchi dalle 09 alle 11; criteri di Rossi
      *        dalle 09 alle 11 con capienza minima 50.
-     * Oracle: [Aula A]: B e' occupata, C e' troppo piccola.
+     * Oracle: [Aula A]: B è occupata, C è troppo piccola.
      */
     @Test
     public void testCapienzaEFasciaCombinate() {
@@ -440,8 +440,8 @@ public class ServizioDisponibilitaTest {
      * Input: archivio con 3 aule e una prenotazione; ricerca con fascia e
      *        capienza; poi si svuota la lista restituita.
      * Oracle: l'archivio contiene ancora 3 aule nello stesso ordine di
-     *         inserimento e 1 prenotazione: la lista restituita e' nuova e
-     *         non e' collegata all'archivio.
+     *         inserimento e 1 prenotazione: la lista restituita è nuova e
+     *         non è collegata all'archivio.
      */
     @Test
     public void testArchivioNonModificato() {
@@ -463,7 +463,7 @@ public class ServizioDisponibilitaTest {
 
     /**
      * @brief Metodo di supporto: lunedi' di una settimana futura (almeno due
-     *        settimane dopo oggi), in cui nessuno slot e' gia' trascorso.
+     *        settimane dopo oggi), in cui nessuno slot è già trascorso.
      *
      * @return Il lunedi' della settimana futura.
      */
@@ -581,7 +581,7 @@ public class ServizioDisponibilitaTest {
      */
     @Test
     public void testDiarioPrenotazioneEstranea() {
-        // Input: prenotazione che non riguarda ne' l'aula ne' il docente.
+        // Input: prenotazione che non riguarda nè l'aula nè il docente.
         LocalDate martedi = lunediFuturo().plusDays(1);
         registraIl("P1", aulaB, bianchi, martedi, 14, 15);
 
@@ -595,8 +595,8 @@ public class ServizioDisponibilitaTest {
      * UTCn.20 - Aula occupata e docente impegnato nello stesso slot.
      *
      * Test items: generaDiario.
-     * Input: il giovedi' dalle 09 alle 10 l'aula A e' occupata da Bianchi e
-     *        Rossi e' impegnato nell'aula B; diario dell'aula A per Rossi.
+     * Input: il giovedi' dalle 09 alle 10 l'aula A è occupata da Bianchi e
+     *        Rossi è impegnato nell'aula B; diario dell'aula A per Rossi.
      * Oracle: AULA_OCCUPATA con la prenotazione dell'aula (l'occupazione
      *         dell'aula ha la precedenza).
      */
@@ -620,7 +620,7 @@ public class ServizioDisponibilitaTest {
      * Test items: generaDiario.
      * Input: aula A occupata il mercoledi' della settimana dopo, dalle 10
      *        alle 12; diario dell'aula A della settimana futura.
-     * Oracle: lo slot 10:00 del mercoledi' della settimana richiesta e'
+     * Oracle: lo slot 10:00 del mercoledi' della settimana richiesta è
      *         LIBERO.
      */
     @Test
@@ -640,7 +640,7 @@ public class ServizioDisponibilitaTest {
      *
      * Test items: generaDiario.
      * Input: aula A occupata il mercoledi' dalle 10 alle 12; la stessa
-     *        prenotazione e' indicata tra le escluse.
+     *        prenotazione è indicata tra le escluse.
      * Oracle: gli slot 10:00 e 11:00 sono LIBERO.
      */
     @Test
@@ -735,7 +735,7 @@ public class ServizioDisponibilitaTest {
      * Test items: generaDiario.
      * Input: aula A occupata il lunedi' della settimana futura dalle 08 alle
      *        09; diario richiesto con la domenica della stessa settimana.
-     * Oracle: lo slot 08:00 del lunedi' e' AULA_OCCUPATA.
+     * Oracle: lo slot 08:00 del lunedi' è AULA_OCCUPATA.
      */
     @Test
     public void testDiarioDataRiferimentoDomenica() {

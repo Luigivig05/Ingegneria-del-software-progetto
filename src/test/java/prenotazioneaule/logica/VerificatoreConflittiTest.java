@@ -65,7 +65,7 @@ public class VerificatoreConflittiTest {
     private Aula aulaB;
     private Docente rossi;
     private Docente bianchi;
-    /** Prenotazione gia' registrata: aula A, docente Rossi, DATA 09:00-11:00. */
+    /** Prenotazione già registrata: aula A, docente Rossi, DATA 09:00-11:00. */
     private Prenotazione esistente;
 
     /**
@@ -218,7 +218,7 @@ public class VerificatoreConflittiTest {
      */
     @Test
     public void testAulaOccupata() {
-        // Input: aula gia' occupata da un altro docente.
+        // Input: aula già occupata da un altro docente.
         List<Conflitto> conflitti = verificatore.trovaConflitti(
                 dati(aulaA, bianchi, fascia(10, 12)), archivio, null);
 
@@ -238,7 +238,7 @@ public class VerificatoreConflittiTest {
      */
     @Test
     public void testDocenteImpegnato() {
-        // Input: docente gia' impegnato in un'altra aula.
+        // Input: docente già impegnato in un'altra aula.
         List<Conflitto> conflitti = verificatore.trovaConflitti(
                 dati(aulaB, rossi, fascia(10, 12)), archivio, null);
 
@@ -284,7 +284,7 @@ public class VerificatoreConflittiTest {
         List<Conflitto> conflitti = verificatore.trovaConflitti(
                 dati(aulaA, bianchi, fascia(8, 10)), archivio, null);
 
-        // Oracle: c'e' conflitto.
+        // Oracle: c'è conflitto.
         assertEquals(1, conflitti.size());
         assertEquals(TipoConflitto.AULA_OCCUPATA, conflitti.get(0).getTipo());
     }
@@ -302,7 +302,7 @@ public class VerificatoreConflittiTest {
         List<Conflitto> conflitti = verificatore.trovaConflitti(
                 dati(aulaA, bianchi, fascia(9, 10)), archivio, null);
 
-        // Oracle: c'e' conflitto.
+        // Oracle: c'è conflitto.
         assertEquals(1, conflitti.size());
         assertEquals(TipoConflitto.AULA_OCCUPATA, conflitti.get(0).getTipo());
     }
@@ -320,7 +320,7 @@ public class VerificatoreConflittiTest {
         List<Conflitto> conflitti = verificatore.trovaConflitti(
                 dati(aulaB, rossi, fascia(8, 12)), archivio, null);
 
-        // Oracle: c'e' conflitto.
+        // Oracle: c'è conflitto.
         assertEquals(1, conflitti.size());
         assertEquals(TipoConflitto.DOCENTE_IMPEGNATO, conflitti.get(0).getTipo());
     }
@@ -339,7 +339,7 @@ public class VerificatoreConflittiTest {
      */
     @Test
     public void testPrenotazioneEsclusa() {
-        // Input: la prenotazione esistente e' quella in modifica.
+        // Input: la prenotazione esistente è quella in modifica.
         List<Conflitto> conflitti = verificatore.trovaConflitti(
                 dati(aulaA, rossi, fascia(10, 12)), archivio,
                 Collections.singletonList(esistente));
@@ -367,7 +367,7 @@ public class VerificatoreConflittiTest {
                 dati(aulaA, rossi, fascia(10, 12)), archivio,
                 Collections.singletonList(stessaPrenotazione));
 
-        // Oracle: la prenotazione con lo stesso codice e' ignorata.
+        // Oracle: la prenotazione con lo stesso codice è ignorata.
         assertTrue(conflitti.isEmpty());
     }
 
@@ -436,7 +436,7 @@ public class VerificatoreConflittiTest {
         // Input: verifica di una candidata in conflitto.
         verificatore.trovaConflitti(dati(aulaA, rossi, fascia(10, 12)), archivio, null);
 
-        // Oracle: l'archivio e' invariato.
+        // Oracle: l'archivio è invariato.
         assertEquals(1, archivio.getPrenotazioni().size());
         assertTrue(archivio.getPrenotazioni().get(0) == esistente);
     }
