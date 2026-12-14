@@ -1,57 +1,94 @@
-# Prenotazione Aule
+<p align="center">
+  <img src="src/main/resources/prenotazioneaule/interfaccia/immagini/logo.png" alt="Logo DIEM RoomManager" width="110">
+</p>
 
-Applicazione Java con GUI per la gestione e prenotazione di aule universitarie per un dipartimento. Consente di gestire aule, docenti e prenotazioni (singole o ricorrenti) evitando sovrapposizioni, con salvataggio su file. Progetto compilabile con Maven realizzato per il corso di Ingegneria del Software (UNISA).
+<h1 align="center">DIEM RoomManager</h1>
 
-**Gruppo 21:** Serena Piro, Giorgia Salerno, Ayumi Rizzi, Luigi Viggiano
+<p align="center">
+  Sistema di prenotazione delle aule universitarie del DIEM – Università degli Studi di Salerno<br>
+  Progetto del corso di <b>Ingegneria del Software</b> · A.A. 2026/2027 · Gruppo 21
+</p>
+
+---
+
+## Scopo
+
+Applicazione desktop Java con interfaccia grafica (JavaFX) che permette al **Segretario di dipartimento** di gestire aule, docenti e prenotazioni, verificando la disponibilità degli spazi ed **evitando sovrapposizioni** sia per l'aula sia per il docente. I dati sono salvati automaticamente su file locale e il docente responsabile riceve un'e-mail di notifica a ogni inserimento, modifica o cancellazione.
 
 ## Funzionalità principali
 
-- Gestione delle **aule**: inserimento, modifica ed eliminazione. Una riduzione di capienza o l'eliminazione di un'aula avvisa i docenti con prenotazioni future.
-- Gestione dei **docenti**: inserimento, modifica ed eliminazione, con e-mail di conferma della registrazione.
-- **Prenotazioni singole e ricorrenti** (cadenza settimanale) tramite il Diario Settimanale dell'aula, con controllo delle sovrapposizioni per aula e per docente.
-- **Modifica e cancellazione** di una prenotazione o delle occorrenze future di una serie.
-- **Consultazione** delle prenotazioni con filtri per aula, docente, data, orario e tipologia.
-- **Notifiche e-mail simulate**, registrate nel file `notifiche.log`.
+- **Aule**: inserimento, modifica, cancellazione, elenco ordinato per nome e ricerca per nome, codice e capienza minima.
+- **Docenti**: inserimento (e-mail istituzionale `@unisa.it`), modifica, cancellazione, elenco ordinato per cognome e nome e ricerca.
+- **Prenotazioni**: percorso guidato *docente → edificio → aula → Diario Settimanale*, prenotazioni singole o ricorrenti settimanali (08:00–18:00, slot di un'ora), controllo dei conflitti, esclusione di domeniche, festivi e sospensioni didattiche, consultazione con filtri, modifica e cancellazione.
+- **Archivio**: salvataggio automatico su file binario dopo ogni operazione, con l'esito sempre visibile nella barra di stato.
 
-## Requisiti
+## Requisiti ed esecuzione
 
-- **JDK 8 con JavaFX incluso**, consigliato. Con JDK 11 o successivo, Maven scarica automaticamente JavaFX 17.
-- **Apache NetBeans 12.4** o successivo, con Maven incluso.
+- **Java 8** (con JavaFX incluso) oppure **JDK 11 o superiore**: in quest'ultimo caso Maven aggiunge JavaFX automaticamente tramite il profilo `javafx-da-jdk11`.
+- **Maven 3**.
 
-## Avvio
+```bash
+mvn clean compile        # compilazione
+mvn test                 # esecuzione dei test JUnit 5
+mvn compile exec:java    # avvio dell'applicazione
+```
 
-Da NetBeans: *File → Open Project* sulla cartella del repository, poi **Run** (F6).
+In alternativa si può aprire il progetto in NetBeans ed eseguirlo con *Run Project*. Al primo avvio l'archivio è vuoto; i file `archivio.dat` (dati) e `notifiche.log` (registro delle e-mail inviate) vengono creati nella cartella del progetto.
 
-Al primo avvio l'archivio è vuoto. I dati vengono salvati nel file `archivio.dat` nella cartella del progetto.
+## Architettura
 
-## Test
+L'applicazione segue un'architettura **MVC** suddivisa in cinque package, con dipendenze in un solo verso:
 
-I test di unità (JUnit 5) coprono i package `logica`, `modello`, `persistenza` e `notifiche`.
-
-- **Da NetBeans:** tasto destro sul progetto, poi **Test** (Alt+F6).
-- **Da riga di comando:** `mvn test`
-
-## Struttura del codice
-
-| Package | Contenuto |
+| Package | Ruolo |
 |---|---|
-| `prenotazioneaule` | `Main`: avvio e collegamento dei moduli |
-| `prenotazioneaule.interfaccia` | Finestra principale, schermate (Home, Aule, Docenti, Prenotazioni, Diario Settimanale), barra di stato e messaggi |
-| `prenotazioneaule.logica` | Servizi applicativi, verifica dei conflitti, pianificazione delle serie, gestione dell'archivio e delle notifiche |
-| `prenotazioneaule.modello` | Entità del dominio (Aula, Docente, Prenotazione, FasciaOraria, …) e criteri di ricerca |
-| `prenotazioneaule.persistenza` | Salvataggio e caricamento dell'archivio su file binario |
-| `prenotazioneaule.notifiche` | E-mail e registro delle notifiche su file di log |
+| `interfaccia` | Schermate JavaFX, Diario Settimanale, barra di stato e messaggi (vista) |
+| `logica` | Servizi applicativi, verifica dei conflitti, serie ricorrenti, notifiche (controllo) |
+| `modello` | Entità del dominio e regole intrinseche: aule, docenti, prenotazioni, fasce orarie, archivio |
+| `persistenza` | Salvataggio e caricamento dell'archivio tramite serializzazione |
+| `notifiche` | Composizione e registrazione delle e-mail destinate ai docenti |
 
-## File generati dall'applicazione
+## Struttura del repository
 
-| File | Contenuto |
-|---|---|
-| `archivio.dat` | Archivio di aule, docenti e prenotazioni |
-| `notifiche.log` | E-mail inviate ai docenti (invio simulato) |
-
-Questi file non fanno parte del repository.
+```
+├── docs/
+│   ├── Documento di Progettazione/
+│   │   ├── Documento_di_Progettazione.pdf
+│   │   └── Diagrammi/                          # ogni figura in formato .png e .svg
+│   │       ├── Diagramma dei Package/          # Figura 1
+│   │       ├── Diagramma delle Classi/         # Figure 2.1–2.6 (generale e un diagramma per package)
+│   │       ├── Diagrammi di Sequenza/          # Figure 3.1–3.6
+│   │       ├── Diagrammi delle attività/       # Figure 3.7–3.9
+│   │       └── Design interfaccia utente/      # Figure 4.1–4.6 (schermate dell'applicazione)
+│   ├── Documento di Specifica dei Requisiti/   # documento dei requisiti (tutte le versioni)
+│   ├── html/                                   # documentazione Doxygen generata (GitHub Pages)
+│   └── .nojekyll                               # pubblica la cartella html così com'è su GitHub Pages
+├── src/
+│   ├── main/
+│   │   ├── java/prenotazioneaule/              # codice sorgente: Main + 5 package
+│   │   │   ├── modello/
+│   │   │   ├── logica/
+│   │   │   ├── persistenza/
+│   │   │   ├── notifiche/
+│   │   │   └── interfaccia/
+│   │   └── resources/prenotazioneaule/interfaccia/immagini/
+│   │       ├── logo.png                        # logo nella barra laterale e icona della finestra
+│   │       ├── home.png, home_attiva.png       # icone del menu laterale (normale / voce selezionata)
+│   │       ├── prenotazioni.png, prenotazioni_attiva.png
+│   │       ├── aule.png, aule_attiva.png
+│   │       ├── docenti.png, docenti_attiva.png
+│   │       └── aule_scheda.png, docenti_scheda.png, prenotazioni_scheda.png   # icone delle schede riepilogo della Home
+│   └── test/java/prenotazioneaule/             # test JUnit, uno per ogni classe esclusa l'interfaccia
+├── .gitignore                                  # esclude target/, file di NetBeans, archivio.dat e notifiche.log
+├── Doxyfile                                    # configurazione di Doxygen
+├── README.md
+└── pom.xml                                     # configurazione Maven
+```
 
 ## Documentazione
 
-- **Documentazione Doxygen (HTML):** [Consulta la documentazione delle classi e dei package](https://luigivig05.github.io/Ingegneria-del-software-progetto/html/index.html)
-- **Documenti di progetto** (specifica dei requisiti, documento di progettazione, diagrammi): cartella [`docs`](docs)
+- **Documento di Specifica dei Requisiti** e **Documento di Progettazione**: cartella [`docs/`](docs/).
+- **Documentazione delle classi (Doxygen)**: [consultabile online](https://luigivig05.github.io/Ingegneria-del-software-progetto/html/index.html).
+
+## Gruppo 21
+
+Piro Serena · Salerno Giorgia · Rizzi Ayumi · Viggiano Luigi
