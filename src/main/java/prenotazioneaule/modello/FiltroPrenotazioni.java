@@ -25,7 +25,7 @@ import java.time.LocalTime;
  * @see ErroriValidazione
  */
 public class FiltroPrenotazioni implements Criterio<Prenotazione> {
-    // Identificativo del campo intervallo orario per gli errori di validazione
+    /** Identificativo del campo intervallo orario negli errori di validazione (ErroriValidazione). */
     public static final String CAMPO_ORARIO = "orario";
 
     // final perché i parametri del filtro non cambiano dopo la creazione dell'oggetto

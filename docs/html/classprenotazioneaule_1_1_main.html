@@ -115,7 +115,18 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classprenotazi
 
 <p>Classe di avvio che assembla i moduli del sistema e apre la finestra principale (UC1).  
  <a href="#details">More...</a></p>
+<div class="dynheader">
+Inheritance diagram for prenotazioneaule.Main:</div>
+<div class="dyncontent">
+ <div class="center">
+  <img src="classprenotazioneaule_1_1_main.png" alt=""/>
+ </div></div>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
+Public Member Functions</h2></td></tr>
+<tr class="memitem:a23a215cb8eaf28e98e0532c7602ad871" id="r_a23a215cb8eaf28e98e0532c7602ad871"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a23a215cb8eaf28e98e0532c7602ad871">start</a> (Stage primaryStage)</td></tr>
+<tr class="memdesc:a23a215cb8eaf28e98e0532c7602ad871"><td class="mdescLeft">&#160;</td><td class="mdescRight">Inizializza i servizi, carica l'archivio e apre <a class="el" href="classprenotazioneaule_1_1interfaccia_1_1_finestra_principale.html" title="Contenitore grafico principale con le sezioni Home, Aule, Docenti e Prenotazioni e la barra di stato ...">FinestraPrincipale</a> (UC1).  <br /></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:a28546d9e045ede91765146a218ba0d40" id="r_a28546d9e045ede91765146a218ba0d40"><td class="memItemLeft">static void&#160;</td><td class="memItemRight"><a class="el" href="#a28546d9e045ede91765146a218ba0d40">main</a> (String[] args)</td></tr>
@@ -160,11 +171,37 @@ Static Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Punto di ingresso dell'applicazione (UC1). </p>
-<p>Istanzia <a class="el" href="classprenotazioneaule_1_1persistenza_1_1_gestore_persistenza.html" title="Gestore della persistenza dell&#39;archivio su file binario locale (FI6.1a, FI6.1b, FI6....">GestorePersistenza</a> e <a class="el" href="classprenotazioneaule_1_1notifiche_1_1_registro_email.html" title="Gestore del recapito simulato delle e-mail su file di log locale (IS2.1, NF2, NF13,...">RegistroEmail</a>, inizializza <a class="el" href="classprenotazioneaule_1_1modello_1_1_calendario_accademico.html" title="Insieme delle date non prenotabili (domeniche, festivita&#39; e periodi di sospensione didattica),...">CalendarioAccademico</a> e li collega ai gestori e ai servizi di logica. Avvia il caricamento iniziale dell'archivio, crea la <a class="el" href="classprenotazioneaule_1_1interfaccia_1_1_barra_stato.html" title="Componente grafico permanente che mostra l&#39;esito dell&#39;ultimo salvataggio (FI6.1d, IU1....">BarraStato</a> e le quattro schermate passando a ciascuna i servizi necessari e la <a class="el" href="classprenotazioneaule_1_1interfaccia_1_1_barra_stato.html" title="Componente grafico permanente che mostra l&#39;esito dell&#39;ultimo salvataggio (FI6.1d, IU1....">BarraStato</a> condivisa, e infine apre <a class="el" href="classprenotazioneaule_1_1interfaccia_1_1_finestra_principale.html" title="Contenitore grafico principale con le sezioni Home, Aule, Docenti e Prenotazioni e la barra di stato ...">FinestraPrincipale</a>.</p>
+<p>Avvia il runtime grafico JavaFX delegando l'inizializzazione dei moduli e l'apertura dell'interfaccia a <code><a class="el" href="#a23a215cb8eaf28e98e0532c7602ad871">start(Stage)</a></code>.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">args</td><td>Argomenti da riga di comando (non utilizzati). </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a23a215cb8eaf28e98e0532c7602ad871" name="a23a215cb8eaf28e98e0532c7602ad871"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a23a215cb8eaf28e98e0532c7602ad871">&#9670;&#160;</a></span>start()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void prenotazioneaule.Main.start </td>
+          <td>(</td>
+          <td class="paramtype">Stage</td>          <td class="paramname"><span class="paramname"><em>primaryStage</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Inizializza i servizi, carica l'archivio e apre <a class="el" href="classprenotazioneaule_1_1interfaccia_1_1_finestra_principale.html" title="Contenitore grafico principale con le sezioni Home, Aule, Docenti e Prenotazioni e la barra di stato ...">FinestraPrincipale</a> (UC1). </p>
+<p>Istanzia <a class="el" href="classprenotazioneaule_1_1persistenza_1_1_gestore_persistenza.html" title="Gestore della persistenza dell&#39;archivio su file binario locale (FI6.1a, FI6.1b, FI6....">GestorePersistenza</a> e <a class="el" href="classprenotazioneaule_1_1notifiche_1_1_registro_email.html" title="Gestore del recapito simulato delle e-mail su file di log locale (IS2.1, NF2, NF13,...">RegistroEmail</a>, inizializza <a class="el" href="classprenotazioneaule_1_1modello_1_1_calendario_accademico.html" title="Insieme delle date non prenotabili (domeniche, festivita&#39; e periodi di sospensione didattica),...">CalendarioAccademico</a> con le festivita' e le sospensioni didattiche UNISA e li collega ai gestori e ai servizi di logica. Avvia il caricamento iniziale dell'archivio, crea la <a class="el" href="classprenotazioneaule_1_1interfaccia_1_1_barra_stato.html" title="Componente grafico permanente che mostra l&#39;esito dell&#39;ultimo salvataggio (FI6.1d, IU1....">BarraStato</a> e le quattro schermate passando a ciascuna i servizi necessari e la <a class="el" href="classprenotazioneaule_1_1interfaccia_1_1_barra_stato.html" title="Componente grafico permanente che mostra l&#39;esito dell&#39;ultimo salvataggio (FI6.1d, IU1....">BarraStato</a> condivisa, e infine apre <a class="el" href="classprenotazioneaule_1_1interfaccia_1_1_finestra_principale.html" title="Contenitore grafico principale con le sezioni Home, Aule, Docenti e Prenotazioni e la barra di stato ...">FinestraPrincipale</a>.</p>
 <dl class="section post"><dt>Postcondition</dt><dd>Se il caricamento riesce, o al primo avvio con archivio vuoto, <a class="el" href="classprenotazioneaule_1_1interfaccia_1_1_finestra_principale.html" title="Contenitore grafico principale con le sezioni Home, Aule, Docenti e Prenotazioni e la barra di stato ...">FinestraPrincipale</a> e' visibile; se il file e' corrotto, non leggibile o incoerente, viene mostrato un messaggio di errore, l'avvio viene interrotto e il file non viene modificato.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">args</td><td>Argomenti da riga di comando (non utilizzati).</td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">primaryStage</td><td>Finestra primaria fornita dal runtime JavaFX.</td></tr>
   </table>
   </dd>
 </dl>
@@ -173,8 +210,6 @@ Static Public Member Functions</h2></td></tr>
 <a class="el" href="classprenotazioneaule_1_1notifiche_1_1_registro_email.html" title="Gestore del recapito simulato delle e-mail su file di log locale (IS2.1, NF2, NF13,...">RegistroEmail</a> </dd>
 <dd>
 <a class="el" href="classprenotazioneaule_1_1modello_1_1_calendario_accademico.html" title="Insieme delle date non prenotabili (domeniche, festivita&#39; e periodi di sospensione didattica),...">CalendarioAccademico</a> </dd>
-<dd>
-<a class="el" href="classprenotazioneaule_1_1logica_1_1_gestore_archivio.html" title="Coordina l&#39;accesso all&#39;archivio in memoria e la sua persistenza su file (UC1, UC19,...">GestoreArchivio</a> </dd>
 <dd>
 <a class="el" href="classprenotazioneaule_1_1interfaccia_1_1_barra_stato.html" title="Componente grafico permanente che mostra l&#39;esito dell&#39;ultimo salvataggio (FI6.1d, IU1....">BarraStato</a> </dd>
 <dd>

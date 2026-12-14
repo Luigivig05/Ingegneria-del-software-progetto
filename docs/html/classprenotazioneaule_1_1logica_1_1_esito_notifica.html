@@ -127,11 +127,11 @@ Public Member Functions</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Esito immutabile della registrazione delle notifiche e-mail destinate ai docenti (UC17). </p>
-<p>Un esito negativo indica che la registrazione sul file di log non e' andata a buon fine (<a class="el" href="classprenotazioneaule_1_1notifiche_1_1_registro_email.html" title="Gestore del recapito simulato delle e-mail su file di log locale (IS2.1, NF2, NF13,...">RegistroEmail</a> ha sollevato <a class="el" href="classprenotazioneaule_1_1notifiche_1_1_errore_registrazione_email_exception.html" title="Eccezione controllata per errori di scrittura sul file di log delle notifiche (UC17,...">ErroreRegistrazioneEmailException</a>). Non annulla l'operazione, che e' gia' stata salvata su file prima della notifica, e non comporta un nuovo tentativo di invio: l'interfaccia mostra al Segretario, tramite GestoreMessaggi, un avviso che comunica il completamento dell'operazione e il mancato invio dell'e-mail (UC17 flusso 4c; FI3.6b, FI4.4b, FI7.4b; IU3.9).</p>
+<p>Un esito negativo indica che la registrazione sul file di log non è andata a buon fine (<a class="el" href="classprenotazioneaule_1_1notifiche_1_1_registro_email.html" title="Gestore del recapito simulato delle e-mail su file di log locale (IS2.1, NF2, NF13,...">RegistroEmail</a> ha sollevato <a class="el" href="classprenotazioneaule_1_1notifiche_1_1_errore_registrazione_email_exception.html" title="Eccezione controllata per errori di scrittura sul file di log delle notifiche (UC17,...">ErroreRegistrazioneEmailException</a>). Non annulla l'operazione, che è già stata salvata su file prima della notifica, e non comporta un nuovo tentativo di invio: l'interfaccia mostra al Segretario, tramite GestoreMessaggi, un avviso che comunica il completamento dell'operazione e il mancato invio dell'e-mail (UC17 flusso 4c; FI3.6b, FI4.4b, FI7.4b; IU3.9).</p>
 <p>Viene creato solo per le operazioni che prevedono l'invio di e-mail; per le altre <a class="el" href="classprenotazioneaule_1_1logica_1_1_esito_operazione.html#ad3f1705a266bc0147af8fb6d2f8be5d6" title="Restituisce l&#39;esito delle notifiche e-mail.">EsitoOperazione.getEsitoNotifica</a> restituisce null.</p>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="classprenotazioneaule_1_1logica_1_1_gestore_notifiche.html#a628cbfd31ae5ed1708c036d98803b777" title="Compone e registra le e-mail relative a un evento (UC17).">GestoreNotifiche.generaERegistra</a> </dd>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="classprenotazioneaule_1_1logica_1_1_gestore_notifiche.html" title="Coordina la composizione delle e-mail (GeneratoreNotifiche) e il loro recapito (RegistroEmail),...">GestoreNotifiche</a> </dd>
 <dd>
-<a class="el" href="classprenotazioneaule_1_1logica_1_1_esito_operazione.html#ad3f1705a266bc0147af8fb6d2f8be5d6" title="Restituisce l&#39;esito delle notifiche e-mail.">EsitoOperazione.getEsitoNotifica</a> </dd></dl>
+<a class="el" href="classprenotazioneaule_1_1logica_1_1_esito_operazione.html" title="Esito immutabile di un&#39;operazione completata e salvata su file, restituito all&#39;interfaccia grafica.">EsitoOperazione</a> </dd></dl>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a0ab15cadd2013f9b9be2618e2ec36a73" name="a0ab15cadd2013f9b9be2618e2ec36a73"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0ab15cadd2013f9b9be2618e2ec36a73">&#9670;&#160;</a></span>EsitoNotifica()</h2>
@@ -154,12 +154,12 @@ Public Member Functions</h2></td></tr>
 
 <p>Crea l'esito della registrazione delle notifiche. </p>
 <dl class="section pre"><dt>Precondition</dt><dd><span class="tt">messaggio != null</span> e non vuoto. </dd></dl>
-<dl class="section post"><dt>Postcondition</dt><dd><a class="el" href="#ab109795b93fa1df7a6dedd3e220a6a59" title="Indica se le notifiche sono state registrate.">isRiuscita</a> restituisce <span class="tt">riuscita</span> e <a class="el" href="#af80cc32646f0c836dda9fcbbdaf1f04d" title="Restituisce il messaggio per il Segretario.">getMessaggio</a> restituisce <span class="tt">messaggio</span>; l'esito non puo' piu' essere modificato.</dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd><a class="el" href="#ab109795b93fa1df7a6dedd3e220a6a59" title="Indica se le notifiche sono state registrate.">isRiuscita</a> restituisce <span class="tt">riuscita</span> e <a class="el" href="#af80cc32646f0c836dda9fcbbdaf1f04d" title="Restituisce il messaggio per il Segretario.">getMessaggio</a> restituisce <span class="tt">messaggio</span>; l'esito non può piu' essere modificato.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">riuscita</td><td>true se tutte le e-mail dell'evento sono state registrate; false se la registrazione non e' andata a buon fine. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">riuscita</td><td>true se tutte le e-mail dell'evento sono state registrate; false se la registrazione non è andata a buon fine. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">messaggio</td><td>Messaggio da mostrare al Segretario, comprensibile e privo di dettagli tecnici (NF14): ad esempio "E-mail inviata" (IU3.9) oppure "Prenotazione
-           salvata correttamente, ma l'e-mail di conferma non e'
+           salvata correttamente, ma l'e-mail di conferma non è
            stata inviata" (UC12 flusso 9a). </td></tr>
   </table>
   </dd>
@@ -204,7 +204,7 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Indica se le notifiche sono state registrate. </p>
-<dl class="section return"><dt>Returns</dt><dd>true se tutte le e-mail dell'evento sono state registrate; false se la registrazione non e' andata a buon fine, nel qual caso il Segretario deve essere avvisato (UC17 4c). </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>true se tutte le e-mail dell'evento sono state registrate; false se la registrazione non è andata a buon fine, nel qual caso il Segretario deve essere avvisato (UC17 4c). </dd></dl>
 
 </div>
 </div>

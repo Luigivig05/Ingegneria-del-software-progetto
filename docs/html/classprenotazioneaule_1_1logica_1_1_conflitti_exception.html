@@ -138,11 +138,11 @@ Public Member Functions</h2></td></tr>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Segnala che una prenotazione singola si sovrappone a prenotazioni esistenti dell'aula o del docente. </p>
 <p>Viene sollevata da:</p><ul>
-<li><a class="el" href="classprenotazioneaule_1_1logica_1_1_servizio_prenotazioni.html#aa199b51527c94295a8a7c41e64270641" title="Inserisce una prenotazione singola (UC12).">ServizioPrenotazioni.inserisciSingola</a>, se nella fascia richiesta l'aula e' gia' occupata (FI3.4a) o il docente e' gia' impegnato in un'altra aula (FI3.4b);</li>
+<li><a class="el" href="classprenotazioneaule_1_1logica_1_1_servizio_prenotazioni.html#aa199b51527c94295a8a7c41e64270641" title="Inserisce una prenotazione singola (UC12).">ServizioPrenotazioni.inserisciSingola</a>, se nella fascia richiesta l'aula è già occupata (FI3.4a) o il docente è già impegnato in un'altra aula (FI3.4b);</li>
 <li><a class="el" href="classprenotazioneaule_1_1logica_1_1_servizio_prenotazioni.html#aa88803935e35a1649a8b49c99cd3412d" title="Modifica una singola occorrenza futura di una prenotazione (UC18).">ServizioPrenotazioni.modificaOccorrenza</a>, se la nuova fascia si sovrappone ad altre prenotazioni, esclusa quella in modifica (FI7.3a).</li>
 </ul>
-<p>Nel normale utilizzo dell'interfaccia questa eccezione non si verifica: il Diario Settimanale non consente di selezionare slot gia' occupati dall'aula o in cui il docente e' impegnato (IU2.2a, IU2.2b). Il servizio ripete comunque il controllo prima della registrazione, cosi' che i vincoli FI3.4a e FI3.4b siano garantiti dalla logica applicativa indipendentemente dall'interfaccia che la utilizza.</p>
-<p>Non viene sollevata per le serie ricorrenti: le date in conflitto vengono saltate e riportate in <a class="el" href="classprenotazioneaule_1_1logica_1_1_esito_operazione.html#a26e6a1c9591d516411196063eb19fcc2" title="Restituisce le date saltate per conflitto in una serie ricorrente.">EsitoOperazione.getConflitti</a> (FI3.4e); se i conflitti superano il 20% delle occorrenze generate, la serie e' rifiutata con una <a class="el" href="classprenotazioneaule_1_1logica_1_1_operazione_rifiutata_exception.html" title="Segnala che un&#39;operazione richiesta dall&#39;utente viola un vincolo applicativo e quindi non viene esegu...">OperazioneRifiutataException</a> (FI3.4d).</p>
+<p>Nel normale utilizzo dell'interfaccia questa eccezione non si verifica: il Diario Settimanale non consente di selezionare slot già occupati dall'aula o in cui il docente è impegnato (IU2.2a, IU2.2b). Il servizio ripete comunque il controllo prima della registrazione, cosi' che i vincoli FI3.4a e FI3.4b siano garantiti dalla logica applicativa indipendentemente dall'interfaccia che la utilizza.</p>
+<p>Non viene sollevata per le serie ricorrenti: le date in conflitto vengono saltate e riportate in <a class="el" href="classprenotazioneaule_1_1logica_1_1_esito_operazione.html#a26e6a1c9591d516411196063eb19fcc2" title="Restituisce le date saltate per conflitto in una serie ricorrente.">EsitoOperazione.getConflitti</a> (FI3.4e); se i conflitti superano il 20% delle occorrenze generate, la serie è rifiutata con una <a class="el" href="classprenotazioneaule_1_1logica_1_1_operazione_rifiutata_exception.html" title="Segnala che un&#39;operazione richiesta dall&#39;utente viola un vincolo applicativo e quindi non viene esegu...">OperazioneRifiutataException</a> (FI3.4d).</p>
 <p>Quando viene sollevata, l'archivio in memoria non viene modificato (vedi GestoreArchivio#esegui) e non viene inviata alcuna e-mail. Due fasce consecutive non costituiscono un conflitto (vedi <a class="el" href="classprenotazioneaule_1_1modello_1_1_fascia_oraria.html#adaa74b77e1da8d8748dd09c0bb4c85f9" title="Verifica se questa fascia oraria si sovrappone temporalmente a un&#39;altra fascia.">FasciaOraria.siSovrapponeA</a>).</p>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="classprenotazioneaule_1_1logica_1_1_operazione_rifiutata_exception.html" title="Segnala che un&#39;operazione richiesta dall&#39;utente viola un vincolo applicativo e quindi non viene esegu...">OperazioneRifiutataException</a> </dd>
 <dd>
@@ -166,12 +166,12 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Crea un'eccezione a partire dai conflitti rilevati. </p>
-<p>Il messaggio dell'eccezione e' fisso, in italiano e privo di dettagli tecnici (NF14); i dettagli delle singole sovrapposizioni sono accessibili attraverso <a class="el" href="#a25cb69dc0d036229042bdbfda41fc48a" title="Restituisce l&#39;elenco dei conflitti che hanno causato il rifiuto dell&#39;operazione.">getConflitti</a>.</p>
+<p>Il messaggio dell'eccezione è fisso, in italiano e privo di dettagli tecnici (NF14); i dettagli delle singole sovrapposizioni sono accessibili attraverso <a class="el" href="#a25cb69dc0d036229042bdbfda41fc48a" title="Restituisce l&#39;elenco dei conflitti che hanno causato il rifiuto dell&#39;operazione.">getConflitti</a>.</p>
 <dl class="section pre"><dt>Precondition</dt><dd><span class="tt">conflitti != null</span>. </dd>
 <dd>
-<span class="tt">conflitti</span> non e' vuota. </dd>
+<span class="tt">conflitti</span> non è vuota. </dd>
 <dd>
-Nessun elemento di <span class="tt">conflitti</span> e' null. </dd></dl>
+Nessun elemento di <span class="tt">conflitti</span> è null. </dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd><span class="tt">getMessage()</span> restituisce "Sovrapposizione con prenotazioni esistenti". </dd>
 <dd>
 <span class="tt"><a class="el" href="#a25cb69dc0d036229042bdbfda41fc48a" title="Restituisce l&#39;elenco dei conflitti che hanno causato il rifiuto dell&#39;operazione.">getConflitti()</a></span> restituisce il riferimento alla lista ricevuta come parametro.</dd></dl>

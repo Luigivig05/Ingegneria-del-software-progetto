@@ -167,9 +167,9 @@ static final Comparator&lt; <a class="el" href="#a86ba86e98dc906f5385c6d43cefb66
 <p>Raccoglie i dati identificativi e logistici di un'aula (codice univoco, nome, edificio, piano e capienza) e mette a disposizione le costanti per la segnalazione degli errori di validazione e il comparatore per l'ordinamento alfabetico.</p>
 <dl class="section invariant"><dt>Invariant</dt><dd>Il codice identificativo dell'aula non e' nullo ne' vuoto e non cambia dopo la creazione. </dd>
 <dd>
-La capienza dell'aula e' strettamente positiva (&gt; 0). </dd>
+La capienza dell'aula e' compresa tra 1 e 400. </dd>
 <dd>
-Il piano dell'aula e' maggiore o uguale a zero (0 indica il piano terra).</dd></dl>
+Il piano dell'aula e' compreso tra -2 e 5 (0 = piano terra).</dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="classprenotazioneaule_1_1modello_1_1_errori_validazione.html" title="Raccoglie i messaggi di errore associati ai singoli campi di un modulo (IU2.5, IU3....">ErroriValidazione</a> </dd>
 <dd>
 <a class="el" href="classprenotazioneaule_1_1modello_1_1_archivio.html" title="Contenitore in memoria di aule, docenti e prenotazioni; costituisce l&#39;unita&#39; logica salvata su file (...">Archivio</a> </dd></dl>
@@ -209,7 +209,7 @@ Il piano dell'aula e' maggiore o uguale a zero (0 indica il piano terra).</dd></
 </div><div class="memdoc">
 
 <p>Costruisce una nuova istanza di <a class="el" href="classprenotazioneaule_1_1modello_1_1_aula.html" title="Un&#39;aula universitaria del dipartimento (ED1.1).">Aula</a> con i dati anagrafici specificati. </p>
-<dl class="section pre"><dt>Precondition</dt><dd>I dati forniti sono formalmente validi secondo <a class="el" href="#a54ef82b91ec5b5bcd2a160a67f6d7a5c" title="Verifica la validita&#39; formale dei dati anagrafici di un&#39;aula.">verificaDati</a> (campi testuali non nulli ne' vuoti, piano &gt;= 0 e capienza &gt; 0).</dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>I dati forniti sono formalmente validi secondo <a class="el" href="#a54ef82b91ec5b5bcd2a160a67f6d7a5c" title="Verifica la validita&#39; formale dei dati anagrafici di un&#39;aula.">verificaDati</a> (campi testuali non nulli ne' vuoti con almeno una lettera o cifra, -2 &lt;= piano &lt;= 5 e 1 &lt;= capienza &lt;= 400).</dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>L'aula e' inizializzata con i valori passati come argomenti e soddisfa gli invarianti della classe.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -256,7 +256,7 @@ Il piano dell'aula e' maggiore o uguale a zero (0 indica il piano terra).</dd></
 </div><div class="memdoc">
 
 <p>Aggiorna i dati anagrafici modificabili dell'aula. </p>
-<dl class="section pre"><dt>Precondition</dt><dd>I nuovi dati forniti sono formalmente validi secondo <a class="el" href="#a54ef82b91ec5b5bcd2a160a67f6d7a5c" title="Verifica la validita&#39; formale dei dati anagrafici di un&#39;aula.">verificaDati</a> (campi testuali non nulli ne' vuoti, piano &gt;= 0 e capienza &gt; 0).</dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>I nuovi dati forniti sono formalmente validi secondo <a class="el" href="#a54ef82b91ec5b5bcd2a160a67f6d7a5c" title="Verifica la validita&#39; formale dei dati anagrafici di un&#39;aula.">verificaDati</a> (campi testuali non nulli ne' vuoti con almeno una lettera o cifra, -2 &lt;= piano &lt;= 5 e 1 &lt;= capienza &lt;= 400).</dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>Il codice identificativo dell'aula (<a class="el" href="#a42302eced5a4cf4eb555a6863ee76e68" title="Restituisce il codice identificativo univoco dell&#39;aula.">getCodice</a>) resta invariato, mentre nome, edificio, piano e capienza sono aggiornati ai nuovi valori e soddisfano gli invarianti della classe.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -449,7 +449,7 @@ Il piano dell'aula e' maggiore o uguale a zero (0 indica il piano terra).</dd></
 </div><div class="memdoc">
 
 <p>Verifica la validita' formale dei dati anagrafici di un'aula. </p>
-<p>Controlla l'obbligatorieta' dei campi testuali (codice, nome ed edificio non nulli ne' costituiti da soli spazi), verifica che il piano sia maggiore o uguale a zero e che la capienza sia strettamente positiva (FI1.1a-FI1.1d, ED1.1).</p>
+<p>Controlla l'obbligatorieta' dei campi testuali (codice, nome ed edificio non nulli ne' costituiti da soli spazi e che contengono almeno una lettera o una cifra), verifica che il piano sia compreso tra -2 e 5 e che la capienza sia compresa tra 1 e 400 (FI1.1a-FI1.1d, ED1.1).</p>
 <dl class="section post"><dt>Postcondition</dt><dd>Lo stato del sistema rimane invariato (metodo statico privo di effetti collaterali).</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">

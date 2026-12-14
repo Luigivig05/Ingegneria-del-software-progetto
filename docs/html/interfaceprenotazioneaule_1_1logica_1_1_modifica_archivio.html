@@ -124,7 +124,7 @@ Public Member Functions</h2></td></tr>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Operazione di modifica dell'archivio, eseguita da GestoreArchivio#esegui con salvataggio automatico e ripristino in caso di errore (UC19, FI6.1b, FI6.3a). </p>
 <p>Astrae qualsiasi operazione di scrittura sull'archivio, cosi' che GestoreArchivio#esegui possa centralizzare in un unico punto la copia di sicurezza, il salvataggio su file e il ripristino. Le sole consultazioni, come quelle di <a class="el" href="classprenotazioneaule_1_1logica_1_1_servizio_disponibilita.html" title="Calcola le aule disponibili e prepara i dati del Diario Settimanale (FI3.1a-FI3.1e).">ServizioDisponibilita</a>, non passano da questa interfaccia.</p>
-<p>Un'implementazione raccoglie in un unico passo i controlli che dipendono dall'archivio e la modifica vera e propria: ad esempio il controllo di univocita' del codice di un'aula e il suo inserimento (FI1.1b), oppure la generazione del codice e la registrazione di una prenotazione (FI3.5a). In questo modo l'archivio viene salvato su file solo se la modifica e' andata a buon fine.</p>
+<p>Un'implementazione raccoglie in un unico passo i controlli che dipendono dall'archivio e la modifica vera e propria: ad esempio il controllo di univocita' del codice di un'aula e il suo inserimento (FI1.1b), oppure la generazione del codice e la registrazione di una prenotazione (FI3.5a). In questo modo l'archivio viene salvato su file solo se la modifica è andata a buon fine.</p>
 <p>Un'implementazione deve:</p><ul>
 <li>modificare soltanto l'archivio ricevuto come parametro;</li>
 <li>segnalare il rifiuto dell'operazione sollevando <a class="el" href="classprenotazioneaule_1_1logica_1_1_operazione_rifiutata_exception.html" title="Segnala che un&#39;operazione richiesta dall&#39;utente viola un vincolo applicativo e quindi non viene esegu...">OperazioneRifiutataException</a> (o una sua sottoclasse).</li>
@@ -134,7 +134,7 @@ Public Member Functions</h2></td></tr>
 <li>registrare notifiche e-mail, che il servizio genera solo dopo il salvataggio riuscito (UC17, precondizioni);</li>
 <li>invocare a sua volta GestoreArchivio#esegui.</li>
 </ul>
-<p>Il parametro di tipo <span class="tt">R</span> e' il tipo del risultato restituito al servizio: ad esempio la prenotazione registrata o l'elenco delle prenotazioni rimosse, usato poi per le notifiche.</p>
+<p>Il parametro di tipo <span class="tt">R</span> è il tipo del risultato restituito al servizio: ad esempio la prenotazione registrata o l'elenco delle prenotazioni rimosse, usato poi per le notifiche.</p>
 <dl class="section see"><dt>See also</dt><dd>GestoreArchivio#esegui </dd></dl>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="a2d174faa42138ebc09e9db5528a68c2f" name="a2d174faa42138ebc09e9db5528a68c2f"></a>
@@ -154,10 +154,10 @@ Public Member Functions</h2></td></tr>
 
 <p>Applica la modifica all'archivio. </p>
 <p>Invocato esclusivamente da GestoreArchivio#esegui, dopo aver creato una copia di sicurezza dell'archivio.</p>
-<dl class="section pre"><dt>Precondition</dt><dd><span class="tt">archivio != null</span> ed e' l'archivio corrente fornito da GestoreArchivio#esegui. </dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd><span class="tt">archivio != null</span> ed è l'archivio corrente fornito da GestoreArchivio#esegui. </dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>Se termina normalmente, l'archivio contiene la modifica completa. </dd>
 <dd>
-Se solleva <a class="el" href="classprenotazioneaule_1_1logica_1_1_operazione_rifiutata_exception.html" title="Segnala che un&#39;operazione richiesta dall&#39;utente viola un vincolo applicativo e quindi non viene esegu...">OperazioneRifiutataException</a>, l'archivio puo' essere stato modificato solo in parte: GestoreArchivio#esegui ripristina la copia di sicurezza e propaga l'eccezione.</dd></dl>
+Se solleva <a class="el" href="classprenotazioneaule_1_1logica_1_1_operazione_rifiutata_exception.html" title="Segnala che un&#39;operazione richiesta dall&#39;utente viola un vincolo applicativo e quindi non viene esegu...">OperazioneRifiutataException</a>, l'archivio può essere stato modificato solo in parte: GestoreArchivio#esegui ripristina la copia di sicurezza e propaga l'eccezione.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in,out]</td><td class="paramname">archivio</td><td>L'archivio in memoria da modificare: in ingresso contiene lo stato corrente, in uscita lo stato dopo la modifica. </td></tr>

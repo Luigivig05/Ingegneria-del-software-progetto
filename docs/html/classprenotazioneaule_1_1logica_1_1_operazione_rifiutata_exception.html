@@ -134,16 +134,16 @@ Public Member Functions</h2></td></tr>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Segnala che un'operazione richiesta dall'utente viola un vincolo applicativo e quindi non viene eseguita. </p>
 <p>Esempi di rifiuto:</p><ul>
-<li>codice di un'aula gia' presente nell'archivio (FI1.1b);</li>
-<li>e-mail di un docente gia' registrata (FI2.1b);</li>
-<li>cancellazione o modifica di una prenotazione gia' iniziata o passata (FI4.1b, FI7.1b);</li>
-<li>serie ricorrente non ammissibile: nessuna occorrenza generata nei giorni didattici, piu' di 30 occorrenze generate o conflitti oltre il 20% (vedi <a class="el" href="classprenotazioneaule_1_1logica_1_1_piano_serie.html#a6c35958a0a781fcd5871aca0591e120c" title="Indica se la serie e&#39; ammissibile.">PianoSerie.isValido</a>; UC13 flusso 9a, FI3.4c, FI3.4d, FI7.3a, FI7.3b);</li>
+<li>codice di un'aula già presente nell'archivio (FI1.1b);</li>
+<li>e-mail di un docente già registrata (FI2.1b);</li>
+<li>cancellazione o modifica di una prenotazione già iniziata o passata (FI4.1b, FI7.1b);</li>
+<li>serie ricorrente non ammissibile: nessuna occorrenza generata nei giorni didattici, piu' di 30 occorrenze generate o conflitti oltre il 20% (vedi <a class="el" href="classprenotazioneaule_1_1logica_1_1_piano_serie.html#a6c35958a0a781fcd5871aca0591e120c" title="Indica se la serie è ammissibile.">PianoSerie.isValido</a>; UC13 flusso 9a, FI3.4c, FI3.4d, FI7.3a, FI7.3b);</li>
 <li>cancellazione delle occorrenze future di una serie che non ne ha, con il messaggio informativo "Nessuna prenotazione futura da
   cancellare per questa serie" (UC16 flusso 2a, IU3.8).</li>
 </ul>
-<p>Alcuni di questi casi sono gia' impediti dall'interfaccia grafica (ad esempio, i comandi Modifica e Cancella sono disabilitati per le prenotazioni gia' iniziate, IU4.1): la logica applicativa ripete comunque il controllo, cosi' che il vincolo sia garantito indipendentemente dall'interfaccia che la utilizza.</p>
-<p>Se l'eccezione viene sollevata durante GestoreArchivio#esegui, l'archivio in memoria viene ripristinato e non viene inviata alcuna e-mail: per il chiamante l'operazione non e' avvenuta.</p>
-<p>Il messaggio e' destinato all'utente: deve essere in italiano (NF10), comprensibile e privo di dettagli tecnici come stack trace o nomi di classi (NF14).</p>
+<p>Alcuni di questi casi sono già impediti dall'interfaccia grafica (ad esempio, i comandi Modifica e Cancella sono disabilitati per le prenotazioni già iniziate, IU4.1): la logica applicativa ripete comunque il controllo, cosi' che il vincolo sia garantito indipendentemente dall'interfaccia che la utilizza.</p>
+<p>Se l'eccezione viene sollevata durante GestoreArchivio#esegui, l'archivio in memoria viene ripristinato e non viene inviata alcuna e-mail: per il chiamante l'operazione non è avvenuta.</p>
+<p>Il messaggio è destinato all'utente: deve essere in italiano (NF10), comprensibile e privo di dettagli tecnici come stack trace o nomi di classi (NF14).</p>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="classprenotazioneaule_1_1logica_1_1_validazione_exception.html" title="Eccezione sollevata quando i dati inseriti non superano la validazione (IU3.1).">ValidazioneException</a> </dd>
 <dd>
 <a class="el" href="classprenotazioneaule_1_1logica_1_1_conflitti_exception.html" title="Segnala che una prenotazione singola si sovrappone a prenotazioni esistenti dell&#39;aula o del docente.">ConflittiException</a> </dd></dl>
@@ -164,12 +164,12 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Crea l'eccezione con il motivo del rifiuto. </p>
-<p>Il messaggio viene mostrato all'utente cosi' com'e', come esito dell'operazione non riuscita (IU3.6; vedi GestoreMessaggi).</p>
+<p>Il messaggio viene mostrato all'utente cosi' com'è, come esito dell'operazione non riuscita (IU3.6; vedi GestoreMessaggi).</p>
 <dl class="section pre"><dt>Precondition</dt><dd><span class="tt">messaggio != null</span> e non vuoto. </dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd><span class="tt">getMessage()</span> restituisce <span class="tt">messaggio</span>.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">messaggio</td><td>Motivo del rifiuto, comprensibile per l'utente (es. "Codice aula gia' presente"). </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">messaggio</td><td>Motivo del rifiuto, comprensibile per l'utente (es. "Codice aula già presente"). </td></tr>
   </table>
   </dd>
 </dl>

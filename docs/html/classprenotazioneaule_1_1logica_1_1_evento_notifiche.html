@@ -136,11 +136,11 @@ Public Member Functions</h2></td></tr>
 <li><a class="el" href="enumprenotazioneaule_1_1logica_1_1_tipo_evento_notifica.html#aca0dbbed44515518263f255a6c1bb576" title="Inserimento di una serie ricorrente.">TipoEventoNotifica.SERIE_RICORRENTE</a>: <span class="tt">prenotazioni</span> contiene le occorrenze salvate della serie (FI3.6a, UC17 2b);</li>
 <li><a class="el" href="enumprenotazioneaule_1_1logica_1_1_tipo_evento_notifica.html#a2ae70d0adce7bb6d7e971080753d1f5a" title="Modifica di una prenotazione.">TipoEventoNotifica.MODIFICA_PRENOTAZIONE</a>: <span class="tt">prenotazioni</span> contiene la prenotazione modificata o le occorrenze future modificate della serie (FI7.4a, UC17 2a-2b);</li>
 <li><a class="el" href="enumprenotazioneaule_1_1logica_1_1_tipo_evento_notifica.html#a9425c3e5562c533716af4a1c99257855" title="Cancellazione di una prenotazione.">TipoEventoNotifica.CANCELLAZIONE_PRENOTAZIONE</a>: <span class="tt">prenotazioni</span> contiene la prenotazione cancellata o le occorrenze future cancellate della serie (FI4.4a, UC17 2a-2b);</li>
-<li><a class="el" href="enumprenotazioneaule_1_1logica_1_1_tipo_evento_notifica.html#a999bcdb5d2915edf568c890290e19c9b" title="Riduzione della capienza di un&#39;aula.">TipoEventoNotifica.RIDUZIONE_CAPIENZA</a>: <span class="tt">aula</span> e' l'aula con i dati aggiornati e <span class="tt">prenotazioni</span> contiene le sue prenotazioni future (FI1.2b, UC17 2c);</li>
-<li><a class="el" href="enumprenotazioneaule_1_1logica_1_1_tipo_evento_notifica.html#a0c0fa2b460f801c6212747ed1973dcb1" title="Cancellazione di un&#39;aula.">TipoEventoNotifica.CANCELLAZIONE_AULA</a>: <span class="tt">aula</span> e' l'aula cancellata e <span class="tt">prenotazioni</span> contiene le prenotazioni future rimosse (FI1.3c, UC17 2d);</li>
-<li><a class="el" href="enumprenotazioneaule_1_1logica_1_1_tipo_evento_notifica.html#a746cd22217eca808de5bcecaba431998" title="Registrazione di un nuovo docente.">TipoEventoNotifica.REGISTRAZIONE_DOCENTE</a>: <span class="tt">docente</span> e' il docente registrato, <span class="tt">prenotazioni</span> e' vuota e <span class="tt">aula</span> e' null (FI2.1a, UC17 2e).</li>
+<li><a class="el" href="enumprenotazioneaule_1_1logica_1_1_tipo_evento_notifica.html#a999bcdb5d2915edf568c890290e19c9b" title="Riduzione della capienza di un&#39;aula.">TipoEventoNotifica.RIDUZIONE_CAPIENZA</a>: <span class="tt">aula</span> è l'aula con i dati aggiornati e <span class="tt">prenotazioni</span> contiene le sue prenotazioni future (FI1.2b, UC17 2c);</li>
+<li><a class="el" href="enumprenotazioneaule_1_1logica_1_1_tipo_evento_notifica.html#a0c0fa2b460f801c6212747ed1973dcb1" title="Cancellazione di un&#39;aula.">TipoEventoNotifica.CANCELLAZIONE_AULA</a>: <span class="tt">aula</span> è l'aula cancellata e <span class="tt">prenotazioni</span> contiene le prenotazioni future rimosse (FI1.3c, UC17 2d);</li>
+<li><a class="el" href="enumprenotazioneaule_1_1logica_1_1_tipo_evento_notifica.html#a746cd22217eca808de5bcecaba431998" title="Registrazione di un nuovo docente.">TipoEventoNotifica.REGISTRAZIONE_DOCENTE</a>: <span class="tt">docente</span> è il docente registrato, <span class="tt">prenotazioni</span> è vuota e <span class="tt">aula</span> è null (FI2.1a, UC17 2e).</li>
 </ul>
-<p>Negli eventi che riguardano prenotazioni, <span class="tt">docente</span> e' null: il docente responsabile e l'aula si ricavano da ciascuna prenotazione. Gli eventi RIDUZIONE_CAPIENZA e CANCELLAZIONE_AULA si creano solo se l'aula ha prenotazioni future (UC3 flusso 6a, UC4 flusso 8a).</p>
+<p>Negli eventi che riguardano prenotazioni, <span class="tt">docente</span> è null: il docente responsabile e l'aula si ricavano da ciascuna prenotazione. Gli eventi RIDUZIONE_CAPIENZA e CANCELLAZIONE_AULA si creano solo se l'aula ha prenotazioni future (UC3 flusso 6a, UC4 flusso 8a).</p>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="enumprenotazioneaule_1_1logica_1_1_tipo_evento_notifica.html" title="Tipologie di evento che richiedono una notifica e-mail ai docenti (UC17).">TipoEventoNotifica</a> </dd>
 <dd>
 <a class="el" href="classprenotazioneaule_1_1logica_1_1_generatore_notifiche.html" title="Stabilisce destinatari e contenuto delle e-mail di notifica a partire da un EventoNotifiche (UC17).">GeneratoreNotifiche</a> </dd>
@@ -179,10 +179,10 @@ Public Member Functions</h2></td></tr>
 <p>Crea un evento da notificare. </p>
 <dl class="section pre"><dt>Precondition</dt><dd><span class="tt">tipo != null</span> e <span class="tt">prenotazioni != null</span>. </dd>
 <dd>
-I campi sono compilati come indicato nella descrizione della classe per il tipo <span class="tt">tipo</span>; in particolare <span class="tt">prenotazioni</span> non e' vuota per tutti i tipi tranne REGISTRAZIONE_DOCENTE. </dd>
+I campi sono compilati come indicato nella descrizione della classe per il tipo <span class="tt">tipo</span>; in particolare <span class="tt">prenotazioni</span> non è vuota per tutti i tipi tranne REGISTRAZIONE_DOCENTE. </dd>
 <dd>
-L'operazione che ha generato l'evento e' gia' stata salvata su file (UC17, precondizioni). </dd></dl>
-<dl class="section post"><dt>Postcondition</dt><dd>I getter restituiscono i valori ricevuti; l'evento non puo' piu' essere modificato.</dd></dl>
+L'operazione che ha generato l'evento è già stata salvata su file (UC17, precondizioni). </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>I getter restituiscono i valori ricevuti; l'evento non può piu' essere modificato.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">tipo</td><td>Tipologia dell'evento. </td></tr>

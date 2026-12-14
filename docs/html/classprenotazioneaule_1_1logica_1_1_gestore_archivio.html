@@ -130,7 +130,7 @@ Public Member Functions</h2></td></tr>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Coordina l'accesso all'archivio in memoria e la sua persistenza su file (UC1, UC19, FI6.1b, FI6.1d, FI6.3a). </p>
 <p>Ogni modifica alle aule, ai docenti e alle prenotazioni deve avvenire tramite GestoreArchivio#esegui, che la applica, salva l'archivio su file e, in caso di errore, ripristina lo stato precedente: in questo modo l'archivio in memoria e quello su file restano allineati (FI6.1b, NF3) e una modifica non salvata non resta in memoria (FI6.3a). L'archivio restituito da <a class="el" href="#ad98a8ac7b5de041a91fc300c7236e442" title="Restituisce l&#39;archivio in memoria.">getArchivio</a> va usato per le consultazioni e, durante la pianificazione di una serie, per la sola generazione dei codici (vedi <a class="el" href="#ad98a8ac7b5de041a91fc300c7236e442" title="Restituisce l&#39;archivio in memoria.">getArchivio</a>).</p>
-<p>Il servizio che ha richiesto la modifica registra le notifiche e-mail solo dopo che GestoreArchivio#esegui e' terminato con successo (UC17, precondizioni).</p>
+<p>Il servizio che ha richiesto la modifica registra le notifiche e-mail solo dopo che GestoreArchivio#esegui è terminato con successo (UC17, precondizioni).</p>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="interfaceprenotazioneaule_1_1logica_1_1_modifica_archivio.html" title="Operazione di modifica dell&#39;archivio, eseguita da GestoreArchivio.esegui con salvataggio automatico e...">ModificaArchivio</a> </dd>
 <dd>
 <a class="el" href="classprenotazioneaule_1_1persistenza_1_1_gestore_persistenza.html" title="Gestore della persistenza dell&#39;archivio su file binario locale (FI6.1a, FI6.1b, FI6....">GestorePersistenza</a> </dd></dl>
@@ -151,9 +151,9 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Crea il gestore collegandolo al componente di persistenza. </p>
-<p>L'archivio non e' ancora disponibile: va caricato con <a class="el" href="#adfaedb4b1ab7e2ad0901b6dad73e16cb" title="Carica l&#39;archivio dal file all&#39;avvio dell&#39;applicazione (UC1, FI6.2a, IS1.1).">caricaArchivio</a> all'avvio dell'applicazione.</p>
+<p>L'archivio non è ancora disponibile: va caricato con <a class="el" href="#adfaedb4b1ab7e2ad0901b6dad73e16cb" title="Carica l&#39;archivio dal file all&#39;avvio dell&#39;applicazione (UC1, FI6.2a, IS1.1).">caricaArchivio</a> all'avvio dell'applicazione.</p>
 <dl class="section pre"><dt>Precondition</dt><dd><span class="tt">gestorePersistenza != null</span>. </dd></dl>
-<dl class="section post"><dt>Postcondition</dt><dd>Nessun archivio e' caricato e <a class="el" href="#ab0dcc623e29931287912cc57ecaa9ca2" title="Restituisce l&#39;esito dell&#39;ultimo tentativo di salvataggio.">getUltimoSalvataggio</a> restituisce null.</dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>Nessun archivio è caricato e <a class="el" href="#ab0dcc623e29931287912cc57ecaa9ca2" title="Restituisce l&#39;esito dell&#39;ultimo tentativo di salvataggio.">getUltimoSalvataggio</a> restituisce null.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">gestorePersistenza</td><td>Il componente che legge e scrive il file di archivio. </td></tr>
@@ -182,10 +182,10 @@ Public Member Functions</h2></td></tr>
 <p>Carica l'archivio dal file all'avvio dell'applicazione (UC1, FI6.2a, IS1.1). </p>
 <p>Delega la lettura a <a class="el" href="classprenotazioneaule_1_1persistenza_1_1_gestore_persistenza.html#a0955e59b7c956ab09c771b86835cd147" title="Carica l&#39;archivio dal file binario locale (UC1, FI6.2a, FI6.2b, FI6.2c, IS1.1, IS1....">GestorePersistenza.carica</a>:</p><ul>
 <li>se il file non esiste (primo avvio, UC1 flusso 2a), inizializza un archivio vuoto; il file verra' creato al primo salvataggio (FI6.2b, IS1.2);</li>
-<li>se il file non e' leggibile, e' corrotto o contiene riferimenti incoerenti tra prenotazioni, aule e docenti (vedi <a class="el" href="classprenotazioneaule_1_1modello_1_1_archivio.html#a0c5da7ba832f8ef8d99adb3ff51df994" title="Verifica la coerenza dei riferimenti tra le entita&#39; (FI6.2a).">Archivio.isCoerente</a>), solleva <a class="el" href="classprenotazioneaule_1_1persistenza_1_1_errore_persistenza_exception.html" title="Eccezione controllata per errori di lettura o scrittura dell&#39;archivio su file (UC1,...">ErrorePersistenzaException</a> e non modifica ne' sovrascrive il file (FI6.2c, UC1 flussi 3a, 4a, 4b). In questo caso <a class="el" href="classprenotazioneaule_1_1_main.html" title="Classe di avvio che assembla i moduli del sistema e apre la finestra principale (UC1).">Main</a> mostra un messaggio di errore e interrompe l'avvio.</li>
+<li>se il file non è leggibile, è corrotto o contiene riferimenti incoerenti tra prenotazioni, aule e docenti (vedi <a class="el" href="classprenotazioneaule_1_1modello_1_1_archivio.html#a0c5da7ba832f8ef8d99adb3ff51df994" title="Verifica la coerenza dei riferimenti tra le entita&#39; (FI6.2a).">Archivio.isCoerente</a>), solleva <a class="el" href="classprenotazioneaule_1_1persistenza_1_1_errore_persistenza_exception.html" title="Eccezione controllata per errori di lettura o scrittura dell&#39;archivio su file (UC1,...">ErrorePersistenzaException</a> e non modifica nè sovrascrive il file (FI6.2c, UC1 flussi 3a, 4a, 4b). In questo caso <a class="el" href="classprenotazioneaule_1_1_main.html" title="Classe di avvio che assembla i moduli del sistema e apre la finestra principale (UC1).">Main</a> mostra un messaggio di errore e interrompe l'avvio.</li>
 </ul>
 <dl class="section pre"><dt>Precondition</dt><dd>E' invocato una sola volta, all'avvio, prima di qualsiasi altra operazione (vedi <a class="el" href="classprenotazioneaule_1_1_main.html#a28546d9e045ede91765146a218ba0d40" title="Punto di ingresso dell&#39;applicazione (UC1).">Main.main</a>). </dd></dl>
-<dl class="section post"><dt>Postcondition</dt><dd>In caso di successo l'archivio caricato e' disponibile tramite <a class="el" href="#ad98a8ac7b5de041a91fc300c7236e442" title="Restituisce l&#39;archivio in memoria.">getArchivio</a>; in caso di errore nessun archivio e' disponibile e l'avvio deve essere interrotto. </dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>In caso di successo l'archivio caricato è disponibile tramite <a class="el" href="#ad98a8ac7b5de041a91fc300c7236e442" title="Restituisce l&#39;archivio in memoria.">getArchivio</a>; in caso di errore nessun archivio è disponibile e l'avvio deve essere interrotto. </dd></dl>
 
 </div>
 </div>
@@ -205,8 +205,8 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Restituisce l'archivio in memoria. </p>
-<p>L'archivio restituito non deve essere modificato direttamente: ogni modifica alle aule, ai docenti e alle prenotazioni va eseguita tramite GestoreArchivio#esegui, altrimenti non viene salvata su file. Fa eccezione la generazione dei codici durante la pianificazione di una serie (vedi <a class="el" href="classprenotazioneaule_1_1logica_1_1_pianificatore_serie.html#a04fce164d9ce5efc6dd389b9fd055b2c" title="Genera le occorrenze di una serie ricorrente e ne valuta l&#39;ammissibilita&#39;.">PianificatoreSerie.generaOccorrenze</a>), che fa solo avanzare i contatori. Dopo un ripristino l'archivio in memoria puo' essere un oggetto diverso, quindi il chiamante non deve conservarne il riferimento tra un'operazione e l'altra.</p>
-<dl class="section pre"><dt>Precondition</dt><dd>L'archivio e' stato caricato (vedi <a class="el" href="#adfaedb4b1ab7e2ad0901b6dad73e16cb" title="Carica l&#39;archivio dal file all&#39;avvio dell&#39;applicazione (UC1, FI6.2a, IS1.1).">caricaArchivio</a>).</dd></dl>
+<p>L'archivio restituito non deve essere modificato direttamente: ogni modifica alle aule, ai docenti e alle prenotazioni va eseguita tramite GestoreArchivio#esegui, altrimenti non viene salvata su file. Fa eccezione la generazione dei codici durante la pianificazione di una serie (vedi <a class="el" href="classprenotazioneaule_1_1logica_1_1_pianificatore_serie.html#a04fce164d9ce5efc6dd389b9fd055b2c" title="Genera le occorrenze di una serie ricorrente e ne valuta l&#39;ammissibilita&#39;.">PianificatoreSerie.generaOccorrenze</a>), che fa solo avanzare i contatori. Dopo un ripristino l'archivio in memoria può essere un oggetto diverso, quindi il chiamante non deve conservarne il riferimento tra un'operazione e l'altra.</p>
+<dl class="section pre"><dt>Precondition</dt><dd>L'archivio è stato caricato (vedi <a class="el" href="#adfaedb4b1ab7e2ad0901b6dad73e16cb" title="Carica l&#39;archivio dal file all&#39;avvio dell&#39;applicazione (UC1, FI6.2a, IS1.1).">caricaArchivio</a>).</dd></dl>
 <dl class="section return"><dt>Returns</dt><dd>L'archivio corrente; mai null. </dd></dl>
 
 </div>
@@ -228,7 +228,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Restituisce l'esito dell'ultimo tentativo di salvataggio. </p>
 <p>Usato dai servizi per costruire l'<a class="el" href="classprenotazioneaule_1_1logica_1_1_esito_operazione.html" title="Esito immutabile di un&#39;operazione completata e salvata su file, restituito all&#39;interfaccia grafica.">EsitoOperazione</a> restituito all'interfaccia, che lo mostra nella barra di stato (FI6.1d, IU1.1b).</p>
-<dl class="section return"><dt>Returns</dt><dd>L'esito dell'ultimo salvataggio, oppure null se non e' ancora stato tentato alcun salvataggio. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>L'esito dell'ultimo salvataggio, oppure null se non è ancora stato tentato alcun salvataggio. </dd></dl>
 
 </div>
 </div>

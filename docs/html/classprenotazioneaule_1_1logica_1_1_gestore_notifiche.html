@@ -125,7 +125,7 @@ Public Member Functions</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Coordina la composizione delle e-mail (<a class="el" href="classprenotazioneaule_1_1logica_1_1_generatore_notifiche.html" title="Stabilisce destinatari e contenuto delle e-mail di notifica a partire da un EventoNotifiche (UC17).">GeneratoreNotifiche</a>) e il loro recapito (<a class="el" href="classprenotazioneaule_1_1notifiche_1_1_registro_email.html" title="Gestore del recapito simulato delle e-mail su file di log locale (IS2.1, NF2, NF13,...">RegistroEmail</a>), restituendone l'esito (UC17; FI3.6b, FI4.4b, FI7.4b). </p>
-<p>Un errore di recapito non annulla l'operazione che ha generato la notifica, gia' salvata su file, e non comporta un nuovo tentativo di invio: viene soltanto riportato nell'esito, cosi' che l'interfaccia possa avvisare il Segretario (UC17 flusso 4c; UC3 flusso 7b, UC4 flusso 8b).</p>
+<p>Un errore di recapito non annulla l'operazione che ha generato la notifica, già salvata su file, e non comporta un nuovo tentativo di invio: viene soltanto riportato nell'esito, cosi' che l'interfaccia possa avvisare il Segretario (UC17 flusso 4c; UC3 flusso 7b, UC4 flusso 8b).</p>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="classprenotazioneaule_1_1logica_1_1_generatore_notifiche.html" title="Stabilisce destinatari e contenuto delle e-mail di notifica a partire da un EventoNotifiche (UC17).">GeneratoreNotifiche</a> </dd>
 <dd>
 <a class="el" href="classprenotazioneaule_1_1notifiche_1_1_registro_email.html" title="Gestore del recapito simulato delle e-mail su file di log locale (IS2.1, NF2, NF13,...">RegistroEmail</a> </dd>
@@ -155,7 +155,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Crea il gestore collegandolo al generatore e al registro delle e-mail. </p>
 <dl class="section pre"><dt>Precondition</dt><dd><span class="tt">generatore != null</span> e <span class="tt">registroEmail != null</span>. </dd></dl>
-<dl class="section post"><dt>Postcondition</dt><dd>Il gestore e' pronto a ricevere eventi tramite <a class="el" href="#a628cbfd31ae5ed1708c036d98803b777" title="Compone e registra le e-mail relative a un evento (UC17).">generaERegistra</a>.</dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>Il gestore è pronto a ricevere eventi tramite <a class="el" href="#a628cbfd31ae5ed1708c036d98803b777" title="Compone e registra le e-mail relative a un evento (UC17).">generaERegistra</a>.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">generatore</td><td>Il componente che compone le e-mail a partire dagli eventi. </td></tr>
@@ -183,10 +183,10 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Compone e registra le e-mail relative a un evento (UC17). </p>
-<p>In base a <a class="el" href="classprenotazioneaule_1_1logica_1_1_evento_notifiche.html#a3d5ecaa54166533f94bd53fe35a2119a" title="Restituisce la tipologia dell&#39;evento.">EventoNotifiche.getTipo</a> invoca il metodo corrispondente di <a class="el" href="classprenotazioneaule_1_1logica_1_1_generatore_notifiche.html" title="Stabilisce destinatari e contenuto delle e-mail di notifica a partire da un EventoNotifiche (UC17).">GeneratoreNotifiche</a> (es. <a class="el" href="classprenotazioneaule_1_1logica_1_1_generatore_notifiche.html#a55e07ec4ccce7c26c76d25e648b2c72e" title="Compone l&#39;e-mail di conferma di una nuova prenotazione singola (FI3.6a, UC12 passo 9).">GeneratoreNotifiche.prenotazione</a> per <a class="el" href="enumprenotazioneaule_1_1logica_1_1_tipo_evento_notifica.html#ae2c680260079e31e9b3f8d3993631790" title="Inserimento di una prenotazione singola.">TipoEventoNotifica.NUOVA_PRENOTAZIONE</a>), poi passa le e-mail ottenute a <a class="el" href="classprenotazioneaule_1_1notifiche_1_1_registro_email.html#a0df93407d58e45b6c150511c3ef9fc7c" title="Registra sul file di log tutte le e-mail indicate.">RegistroEmail.registraTutte</a>. Se la registrazione solleva <a class="el" href="classprenotazioneaule_1_1notifiche_1_1_errore_registrazione_email_exception.html" title="Eccezione controllata per errori di scrittura sul file di log delle notifiche (UC17,...">ErroreRegistrazioneEmailException</a>, l'eccezione non viene propagata: l'errore e' riportato nell'esito restituito.</p>
+<p>In base a <a class="el" href="classprenotazioneaule_1_1logica_1_1_evento_notifiche.html#a3d5ecaa54166533f94bd53fe35a2119a" title="Restituisce la tipologia dell&#39;evento.">EventoNotifiche.getTipo</a> invoca il metodo corrispondente di <a class="el" href="classprenotazioneaule_1_1logica_1_1_generatore_notifiche.html" title="Stabilisce destinatari e contenuto delle e-mail di notifica a partire da un EventoNotifiche (UC17).">GeneratoreNotifiche</a> (es. <a class="el" href="classprenotazioneaule_1_1logica_1_1_generatore_notifiche.html#a55e07ec4ccce7c26c76d25e648b2c72e" title="Compone l&#39;e-mail di conferma di una nuova prenotazione singola (FI3.6a, UC12 passo 9).">GeneratoreNotifiche.prenotazione</a> per <a class="el" href="enumprenotazioneaule_1_1logica_1_1_tipo_evento_notifica.html#ae2c680260079e31e9b3f8d3993631790" title="Inserimento di una prenotazione singola.">TipoEventoNotifica.NUOVA_PRENOTAZIONE</a>), poi passa le e-mail ottenute a <a class="el" href="classprenotazioneaule_1_1notifiche_1_1_registro_email.html#a0df93407d58e45b6c150511c3ef9fc7c" title="Registra sul file di log tutte le e-mail indicate.">RegistroEmail.registraTutte</a>. Se la registrazione solleva <a class="el" href="classprenotazioneaule_1_1notifiche_1_1_errore_registrazione_email_exception.html" title="Eccezione controllata per errori di scrittura sul file di log delle notifiche (UC17,...">ErroreRegistrazioneEmailException</a>, l'eccezione non viene propagata: l'errore è riportato nell'esito restituito.</p>
 <dl class="section pre"><dt>Precondition</dt><dd><span class="tt">evento != null</span>, con i campi compilati come indicato in <a class="el" href="classprenotazioneaule_1_1logica_1_1_evento_notifiche.html" title="Oggetto immutabile con i dati di un evento da notificare ai docenti via e-mail (UC17).">EventoNotifiche</a> per il suo tipo. </dd>
 <dd>
-L'operazione che ha generato l'evento e' gia' stata salvata su file (UC17, precondizioni; vedi GestoreArchivio#esegui). </dd></dl>
+L'operazione che ha generato l'evento è già stata salvata su file (UC17, precondizioni; vedi GestoreArchivio#esegui). </dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>Non solleva eccezioni e non ritenta l'invio. </dd>
 <dd>
 L'archivio non viene modificato.</dd></dl>
@@ -198,8 +198,8 @@ L'archivio non viene modificato.</dd></dl>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>L'esito della registrazione, mai null:<ul>
 <li>riuscito, con il messaggio di conferma da mostrare al Segretario (es. "E-mail inviata", UC17 passo 5, IU3.9), se tutte le e-mail sono state registrate;</li>
-<li>non riuscito, con un messaggio di avviso privo di dettagli tecnici (NF14), se la registrazione non e' andata a buon fine (es. "Prenotazione salvata correttamente, ma
-          l'e-mail di conferma non e' stata inviata", UC17 flusso 4c).</li>
+<li>non riuscito, con un messaggio di avviso privo di dettagli tecnici (NF14), se la registrazione non è andata a buon fine (es. "Prenotazione salvata correttamente, ma
+          l'e-mail di conferma non è stata inviata", UC17 flusso 4c).</li>
 </ul>
 </dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="classprenotazioneaule_1_1logica_1_1_generatore_notifiche.html" title="Stabilisce destinatari e contenuto delle e-mail di notifica a partire da un EventoNotifiche (UC17).">GeneratoreNotifiche</a> </dd>

@@ -64,6 +64,6 @@ var annotated_dup =
         [ "ErrorePersistenzaException", "classprenotazioneaule_1_1persistenza_1_1_errore_persistenza_exception.html", "classprenotazioneaule_1_1persistenza_1_1_errore_persistenza_exception" ],
         [ "GestorePersistenza", "classprenotazioneaule_1_1persistenza_1_1_gestore_persistenza.html", "classprenotazioneaule_1_1persistenza_1_1_gestore_persistenza" ]
       ] ],
-      [ "Main", "classprenotazioneaule_1_1_main.html", null ]
+      [ "Main", "classprenotazioneaule_1_1_main.html", "classprenotazioneaule_1_1_main" ]
     ] ]
 ];

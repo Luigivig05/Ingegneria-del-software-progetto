@@ -209,7 +209,7 @@ Public Member Functions</h2></td></tr>
 <dl class="section pre"><dt>Precondition</dt><dd><span class="tt">criteri != null</span>. </dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>L'archivio delle aule resta invariato. </dd>
 <dd>
-La lista contiene le sole aule attive per cui <a class="el" href="classprenotazioneaule_1_1modello_1_1_criteri_ricerca_aula.html#a6b68aa27a02535ceb66465d62748acf9" title="Verifica se l&#39;aula specificata soddisfa tutti i criteri di ricerca impostati.">CriteriRicercaAula.soddisfattoDa</a> restituisce true; e' nuova e ordinata per nome (<a class="el" href="classprenotazioneaule_1_1modello_1_1_aula.html#a0ebadb7eb5c44628cf537eef487dd23e" title="Comparatore per l&#39;ordinamento alfabetico crescente delle aule in base al nome (senza distinzione tra ...">Aula.ORDINE_PER_NOME</a>). </dd></dl>
+La lista contiene le sole aule attive per cui <a class="el" href="classprenotazioneaule_1_1modello_1_1_criteri_ricerca_aula.html#a6b68aa27a02535ceb66465d62748acf9" title="Verifica se l&#39;aula specificata soddisfa tutti i criteri di ricerca impostati.">CriteriRicercaAula.soddisfattoDa</a> restituisce true; è nuova e ordinata per nome (<a class="el" href="classprenotazioneaule_1_1modello_1_1_aula.html#a0ebadb7eb5c44628cf537eef487dd23e" title="Comparatore per l&#39;ordinamento alfabetico crescente delle aule in base al nome (senza distinzione tra ...">Aula.ORDINE_PER_NOME</a>). </dd></dl>
 
 </div>
 </div>
@@ -239,7 +239,7 @@ La lista contiene le sole aule attive per cui <a class="el" href="classprenotazi
 <dl class="section return"><dt>Returns</dt><dd>Numero di prenotazioni future dell'aula. </dd></dl>
 <dl class="section pre"><dt>Precondition</dt><dd><span class="tt">aula != null</span>. </dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>Lo stato dell'archivio resta invariato.</dd></dl>
-<p>Una prenotazione e' futura se non e' ancora iniziata (<a class="el" href="classprenotazioneaule_1_1modello_1_1_prenotazione.html#a9d0ed79fad318cb5d71f49bf1c4747d8" title="Indica se la prenotazione non e&#39; ancora iniziata rispetto all&#39;istante di riferimento indicato.">Prenotazione.isFutura</a> rispetto al momento corrente); l'aula e' confrontata tramite il codice. </p>
+<p>Una prenotazione è futura se non è ancora iniziata (<a class="el" href="classprenotazioneaule_1_1modello_1_1_prenotazione.html#a9d0ed79fad318cb5d71f49bf1c4747d8" title="Indica se la prenotazione non e&#39; ancora iniziata rispetto all&#39;istante di riferimento indicato.">Prenotazione.isFutura</a> rispetto al momento corrente); l'aula è confrontata tramite il codice. </p>
 
 </div>
 </div>
@@ -263,7 +263,7 @@ La lista contiene le sole aule attive per cui <a class="el" href="classprenotazi
 <dl class="section return"><dt>Returns</dt><dd>Lista delle aule attive ordinate per nome. </dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>L'archivio delle aule resta invariato. </dd>
 <dd>
-La lista restituita e' nuova: il chiamante puo' modificarla senza alterare l'archivio. </dd></dl>
+La lista restituita è nuova: il chiamante può modificarla senza alterare l'archivio. </dd></dl>
 
 </div>
 </div>
@@ -301,8 +301,8 @@ La lista restituita e' nuova: il chiamante puo' modificarla senza alterare l'arc
 <dl class="section pre"><dt>Precondition</dt><dd><span class="tt">aula != null</span>. </dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>L'aula non è più attiva in archivio e le prenotazioni future sono rimosse; le prenotazioni passate restano nello storico. </dd>
 <dd>
-Se sono state rimosse prenotazioni future, viene generato l'evento CANCELLAZIONE_AULA (aula e prenotazioni rimosse) e il suo esito e' riportato in <a class="el" href="classprenotazioneaule_1_1logica_1_1_esito_operazione.html#ad3f1705a266bc0147af8fb6d2f8be5d6" title="Restituisce l&#39;esito delle notifiche e-mail.">EsitoOperazione.getEsitoNotifica</a>; altrimenti l'esito di notifica e' null (UC4 flusso 8a).</dd></dl>
-<p>Se nessuna aula ha il codice di <span class="tt">aula</span> l'operazione e' rifiutata con <a class="el" href="classprenotazioneaule_1_1logica_1_1_operazione_rifiutata_exception.html" title="Segnala che un&#39;operazione richiesta dall&#39;utente viola un vincolo applicativo e quindi non viene esegu...">OperazioneRifiutataException</a>. Rimozione dell'aula e delle prenotazioni future avvengono nella stessa <a class="el" href="interfaceprenotazioneaule_1_1logica_1_1_modifica_archivio.html" title="Operazione di modifica dell&#39;archivio, eseguita da GestoreArchivio.esegui con salvataggio automatico e...">ModificaArchivio</a>. </p>
+Se sono state rimosse prenotazioni future, viene generato l'evento CANCELLAZIONE_AULA (aula e prenotazioni rimosse) e il suo esito è riportato in <a class="el" href="classprenotazioneaule_1_1logica_1_1_esito_operazione.html#ad3f1705a266bc0147af8fb6d2f8be5d6" title="Restituisce l&#39;esito delle notifiche e-mail.">EsitoOperazione.getEsitoNotifica</a>; altrimenti l'esito di notifica è null (UC4 flusso 8a).</dd></dl>
+<p>Se nessuna aula ha il codice di <span class="tt">aula</span> l'operazione è rifiutata con <a class="el" href="classprenotazioneaule_1_1logica_1_1_operazione_rifiutata_exception.html" title="Segnala che un&#39;operazione richiesta dall&#39;utente viola un vincolo applicativo e quindi non viene esegu...">OperazioneRifiutataException</a>. Rimozione dell'aula e delle prenotazioni future avvengono nella stessa <a class="el" href="interfaceprenotazioneaule_1_1logica_1_1_modifica_archivio.html" title="Operazione di modifica dell&#39;archivio, eseguita da GestoreArchivio.esegui con salvataggio automatico e...">ModificaArchivio</a>. </p>
 
 </div>
 </div>
@@ -380,8 +380,8 @@ L'esito restituito contiene il messaggio di conferma, l'esito riuscito del salva
 <dl class="section pre"><dt>Precondition</dt><dd><span class="tt">aula != null</span>. </dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>I dati dell'aula sono aggiornati in archivio e salvati su file; il codice dell'aula resta invariato. </dd>
 <dd>
-Se la capienza e' stata ridotta e l'aula ha prenotazioni future, viene generato l'evento RIDUZIONE_CAPIENZA (aula aggiornata e sue prenotazioni future) e il suo esito e' riportato in <a class="el" href="classprenotazioneaule_1_1logica_1_1_esito_operazione.html#ad3f1705a266bc0147af8fb6d2f8be5d6" title="Restituisce l&#39;esito delle notifiche e-mail.">EsitoOperazione.getEsitoNotifica</a>; altrimenti l'esito di notifica e' null.</dd></dl>
-<p>L'aula da modificare e' individuata in archivio tramite il codice di <span class="tt">aula</span> e aggiornata con <a class="el" href="classprenotazioneaule_1_1modello_1_1_aula.html#ad3dfcb5c8ab05b61c00bc5db1665a488" title="Aggiorna i dati anagrafici modificabili dell&#39;aula.">Aula.aggiornaDati</a>. I dati sono validati con <a class="el" href="classprenotazioneaule_1_1modello_1_1_aula.html#a54ef82b91ec5b5bcd2a160a67f6d7a5c" title="Verifica la validita&#39; formale dei dati anagrafici di un&#39;aula.">Aula.verificaDati</a> prima di qualsiasi modifica (<a class="el" href="classprenotazioneaule_1_1logica_1_1_validazione_exception.html" title="Eccezione sollevata quando i dati inseriti non superano la validazione (IU3.1).">ValidazioneException</a>); se nessuna aula ha quel codice l'operazione e' rifiutata con <a class="el" href="classprenotazioneaule_1_1logica_1_1_operazione_rifiutata_exception.html" title="Segnala che un&#39;operazione richiesta dall&#39;utente viola un vincolo applicativo e quindi non viene esegu...">OperazioneRifiutataException</a>. La conferma della riduzione di capienza spetta all'interfaccia (vedi <a class="el" href="#ae7a1a1ff0f17a214f79db4b722f308d1" title="Indica se la modifica della capienza richiede conferma preventiva.">richiedeConfermaRiduzioneCapienza</a>). </p>
+Se la capienza è stata ridotta e l'aula ha prenotazioni future, viene generato l'evento RIDUZIONE_CAPIENZA (aula aggiornata e sue prenotazioni future) e il suo esito è riportato in <a class="el" href="classprenotazioneaule_1_1logica_1_1_esito_operazione.html#ad3f1705a266bc0147af8fb6d2f8be5d6" title="Restituisce l&#39;esito delle notifiche e-mail.">EsitoOperazione.getEsitoNotifica</a>; altrimenti l'esito di notifica è null.</dd></dl>
+<p>L'aula da modificare è individuata in archivio tramite il codice di <span class="tt">aula</span> e aggiornata con <a class="el" href="classprenotazioneaule_1_1modello_1_1_aula.html#ad3dfcb5c8ab05b61c00bc5db1665a488" title="Aggiorna i dati anagrafici modificabili dell&#39;aula.">Aula.aggiornaDati</a>. I dati sono validati con <a class="el" href="classprenotazioneaule_1_1modello_1_1_aula.html#a54ef82b91ec5b5bcd2a160a67f6d7a5c" title="Verifica la validita&#39; formale dei dati anagrafici di un&#39;aula.">Aula.verificaDati</a> prima di qualsiasi modifica (<a class="el" href="classprenotazioneaule_1_1logica_1_1_validazione_exception.html" title="Eccezione sollevata quando i dati inseriti non superano la validazione (IU3.1).">ValidazioneException</a>); se nessuna aula ha quel codice l'operazione è rifiutata con <a class="el" href="classprenotazioneaule_1_1logica_1_1_operazione_rifiutata_exception.html" title="Segnala che un&#39;operazione richiesta dall&#39;utente viola un vincolo applicativo e quindi non viene esegu...">OperazioneRifiutataException</a>. La conferma della riduzione di capienza spetta all'interfaccia (vedi <a class="el" href="#ae7a1a1ff0f17a214f79db4b722f308d1" title="Indica se la modifica della capienza richiede conferma preventiva.">richiedeConfermaRiduzioneCapienza</a>). </p>
 
 </div>
 </div>
@@ -416,7 +416,7 @@ Se la capienza e' stata ridotta e l'aula ha prenotazioni future, viene generato 
 <dl class="section return"><dt>Returns</dt><dd><span class="tt">true</span> se la capienza viene ridotta e l'aula ha prenotazioni future, <span class="tt">false</span> altrimenti. </dd></dl>
 <dl class="section pre"><dt>Precondition</dt><dd><span class="tt">aula != null</span>. </dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>Lo stato dell'aula e dell'archivio resta invariato.</dd></dl>
-<p>La capienza attuale e' quella dell'aula registrata in archivio con lo stesso codice (se presente); una capienza uguale non e' una riduzione. </p>
+<p>La capienza attuale è quella dell'aula registrata in archivio con lo stesso codice (se presente); una capienza uguale non è una riduzione. </p>
 
 </div>
 </div>

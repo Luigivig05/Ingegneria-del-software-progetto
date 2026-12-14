@@ -30,6 +30,7 @@ var searchData=
   ['servizioprenotazioni_2ejava_27',['ServizioPrenotazioni.java',['../_servizio_prenotazioni_8java.html',1,'']]],
   ['sisovrapponea_28',['siSovrapponeA',['../classprenotazioneaule_1_1modello_1_1_fascia_oraria.html#adaa74b77e1da8d8748dd09c0bb4c85f9',1,'prenotazioneaule::modello::FasciaOraria']]],
   ['soddisfattoda_29',['soddisfattoDa',['../interfaceprenotazioneaule_1_1modello_1_1_criterio.html#a07baef9547692c14da4e521efe3d151a',1,'prenotazioneaule.modello.Criterio.soddisfattoDa()'],['../classprenotazioneaule_1_1modello_1_1_criteri_ricerca_aula.html#a6b68aa27a02535ceb66465d62748acf9',1,'prenotazioneaule.modello.CriteriRicercaAula.soddisfattoDa()'],['../classprenotazioneaule_1_1modello_1_1_criteri_ricerca_docente.html#aae442a69122a804ca223e5b6afba38d4',1,'prenotazioneaule.modello.CriteriRicercaDocente.soddisfattoDa()'],['../classprenotazioneaule_1_1modello_1_1_filtro_prenotazioni.html#a1c3082e0332422d2e87783611fa77593',1,'prenotazioneaule.modello.FiltroPrenotazioni.soddisfattoDa()']]],
-  ['statoslot_30',['StatoSlot',['../enumprenotazioneaule_1_1modello_1_1_stato_slot.html',1,'prenotazioneaule::modello']]],
-  ['statoslot_2ejava_31',['StatoSlot.java',['../_stato_slot_8java.html',1,'']]]
+  ['start_30',['start',['../classprenotazioneaule_1_1_main.html#a23a215cb8eaf28e98e0532c7602ad871',1,'prenotazioneaule::Main']]],
+  ['statoslot_31',['StatoSlot',['../enumprenotazioneaule_1_1modello_1_1_stato_slot.html',1,'prenotazioneaule::modello']]],
+  ['statoslot_2ejava_32',['StatoSlot.java',['../_stato_slot_8java.html',1,'']]]
 ];

@@ -164,7 +164,7 @@ static final Comparator&lt; <a class="el" href="#aedb7081b804377e88be8174d135ebf
 <p>Raccoglie i dati identificativi e anagrafici di un docente (e-mail istituzionale univoca, nome e cognome) e mette a disposizione le costanti per la validazione dei campi e il comparatore per l'ordinamento alfabetico.</p>
 <dl class="section invariant"><dt>Invariant</dt><dd>L'e-mail istituzionale del docente non e' nulla, rispetta il dominio istituzionale unisa.it e non cambia dopo la registrazione. </dd>
 <dd>
-Il nome e il cognome del docente non sono nulli ne' costituiti da soli spazi.</dd></dl>
+Il nome e il cognome del docente non sono nulli ne' costituiti da soli spazi e contenenti almeno una lettera.</dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="classprenotazioneaule_1_1modello_1_1_errori_validazione.html" title="Raccoglie i messaggi di errore associati ai singoli campi di un modulo (IU2.5, IU3....">ErroriValidazione</a> </dd>
 <dd>
 <a class="el" href="classprenotazioneaule_1_1modello_1_1_archivio.html" title="Contenitore in memoria di aule, docenti e prenotazioni; costituisce l&#39;unita&#39; logica salvata su file (...">Archivio</a> </dd></dl>
@@ -194,7 +194,7 @@ Il nome e il cognome del docente non sono nulli ne' costituiti da soli spazi.</d
 </div><div class="memdoc">
 
 <p>Costruisce una nuova istanza di <a class="el" href="classprenotazioneaule_1_1modello_1_1_docente.html" title="Un docente titolare di attivita&#39; didattiche (ED2.1).">Docente</a> con i dati anagrafici specificati. </p>
-<dl class="section pre"><dt>Precondition</dt><dd>I dati forniti sono formalmente validi secondo <a class="el" href="#aa992d9b34e6db8713fc6d5af6ac3132d" title="Verifica la validita&#39; formale dei dati anagrafici di un docente.">verificaDati</a> (e-mail istituzionale valida, nome e cognome non nulli ne' costituiti da soli spazi).</dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>I dati forniti sono formalmente validi secondo <a class="el" href="#aa992d9b34e6db8713fc6d5af6ac3132d" title="Verifica la validita&#39; formale dei dati anagrafici di un docente.">verificaDati</a> (e-mail istituzionale valida, nome e cognome non nulli ne' costituiti da soli spazi e contenenti almeno una lettera).</dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>Il docente e' inizializzato con i valori passati come argomenti e soddisfa gli invarianti della classe.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -229,7 +229,7 @@ Il nome e il cognome del docente non sono nulli ne' costituiti da soli spazi.</d
 </div><div class="memdoc">
 
 <p>Aggiorna i dati anagrafici modificabili del docente. </p>
-<dl class="section pre"><dt>Precondition</dt><dd>I nuovi dati forniti sono formalmente validi secondo <a class="el" href="#aa992d9b34e6db8713fc6d5af6ac3132d" title="Verifica la validita&#39; formale dei dati anagrafici di un docente.">verificaDati</a> (nome e cognome non nulli ne' costituiti da soli spazi).</dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>I nuovi dati forniti sono formalmente validi secondo <a class="el" href="#aa992d9b34e6db8713fc6d5af6ac3132d" title="Verifica la validita&#39; formale dei dati anagrafici di un docente.">verificaDati</a> (nome e cognome non nulli ne' costituiti da soli spazi e contenenti almeno una lettera).</dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>L'indirizzo e-mail istituzionale del docente (<a class="el" href="#a06c037b6ce5bd927c4eae5c0d1d8f19a" title="Restituisce l&#39;indirizzo e-mail istituzionale del docente.">getEmail</a>) resta invariato, mentre nome e cognome sono aggiornati ai nuovi valori e soddisfano gli invarianti della classe.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -359,7 +359,7 @@ Il nome e il cognome del docente non sono nulli ne' costituiti da soli spazi.</d
 </div><div class="memdoc">
 
 <p>Verifica che un indirizzo e-mail sia formalmente valido e appartenga al dominio istituzionale. </p>
-<p>Controlla che l'indirizzo non sia nullo, non contenga spazi, contenga un solo carattere "@", presenti una parte locale non vuota e che il dominio coincida esattamente con <a class="el" href="#ad4319af01da79422ae9a73dff78f6466" title="Dominio obbligatorio dell&#39;e-mail istituzionale dei docenti (unisa.it).">DOMINIO_ISTITUZIONALE</a> (senza distinzione tra maiuscole e minuscole).</p>
+<p>Controlla che l'indirizzo non sia nullo, non contenga spazi, contenga un solo carattere "@", presenti una parte locale (prima della "@") che contiene almeno una lettera e che il dominio coincida esattamente con <a class="el" href="#ad4319af01da79422ae9a73dff78f6466" title="Dominio obbligatorio dell&#39;e-mail istituzionale dei docenti (unisa.it).">DOMINIO_ISTITUZIONALE</a> (senza distinzione tra maiuscole e minuscole).</p>
 <dl class="section post"><dt>Postcondition</dt><dd>Lo stato del sistema rimane invariato (metodo statico privo di effetti collaterali).</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -405,7 +405,7 @@ Il nome e il cognome del docente non sono nulli ne' costituiti da soli spazi.</d
 </div><div class="memdoc">
 
 <p>Verifica la validita' formale dei dati anagrafici di un docente. </p>
-<p>Controlla l'obbligatorieta' e il formato istituzionale dell'indirizzo e-mail tramite <a class="el" href="#ada6a620f997f734e0b5dcdea3c78b218" title="Verifica che un indirizzo e-mail sia formalmente valido e appartenga al dominio istituzionale.">isEmailValida</a> e verifica che nome e cognome non siano nulli ne' costituiti da soli spazi (FI2.1a-FI2.1c).</p>
+<p>Controlla l'obbligatorieta' e il formato istituzionale dell'indirizzo e-mail tramite <a class="el" href="#ada6a620f997f734e0b5dcdea3c78b218" title="Verifica che un indirizzo e-mail sia formalmente valido e appartenga al dominio istituzionale.">isEmailValida</a> e verifica che nome e cognome non siano nulli ne' costituiti da soli spazi e contenenti almeno una lettera (FI2.1a-FI2.1c).</p>
 <dl class="section post"><dt>Postcondition</dt><dd>Lo stato del sistema rimane invariato (metodo statico privo di effetti collaterali).</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">

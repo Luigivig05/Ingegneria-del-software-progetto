@@ -141,8 +141,7 @@ Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
-<tr class="memitem:aafa82e27864d34555be4ad3da19ad34c" id="r_aafa82e27864d34555be4ad3da19ad34c"><td class="memItemLeft"><a id="aafa82e27864d34555be4ad3da19ad34c" name="aafa82e27864d34555be4ad3da19ad34c"></a>
-static final String&#160;</td><td class="memItemRight"><b>CAMPO_ORARIO</b> = &quot;orario&quot;</td></tr>
+<tr class="memitem:aafa82e27864d34555be4ad3da19ad34c" id="r_aafa82e27864d34555be4ad3da19ad34c"><td class="memItemLeft">static final String&#160;</td><td class="memItemRight"><a class="el" href="#aafa82e27864d34555be4ad3da19ad34c">CAMPO_ORARIO</a> = &quot;orario&quot;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Filtro delle prenotazioni per aula, docente, data, intervallo orario e tipologia di attivita' (FI5.1a-FI5.2i). </p>
@@ -200,8 +199,8 @@ static final String&#160;</td><td class="memItemRight"><b>CAMPO_ORARIO</b> = &qu
     <tr><td class="paramdir">[in]</td><td class="paramname">aula</td><td><a class="el" href="classprenotazioneaule_1_1modello_1_1_aula.html" title="Un&#39;aula universitaria del dipartimento (ED1.1).">Aula</a> da filtrare, oppure null per ignorare il criterio. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">docente</td><td><a class="el" href="classprenotazioneaule_1_1modello_1_1_docente.html" title="Un docente titolare di attivita&#39; didattiche (ED2.1).">Docente</a> responsabile da filtrare, oppure null per ignorare il criterio. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">data</td><td>Data specifica da filtrare, oppure null per ignorare il criterio. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">oraDa</td><td>Ora di inizio minima dell'intervallo orario da filtrare, oppure null per non imporre limite inferiore. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">oraA</td><td>Ora di fine massima dell'intervallo orario da filtrare, oppure null per non imporre limite superiore. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">oraDa</td><td>Ora di inizio dell'intervallo orario da filtrare (vengono selezionate le prenotazioni che si sovrappongono all'intervallo), oppure null per non imporre limite inferiore. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">oraA</td><td>Ora di fine dell'intervallo orario da filtrare (vengono selezionate le prenotazioni che si sovrappongono all'intervallo), oppure null per non imporre limite superiore. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">tipo</td><td>Tipologia di attivita' da filtrare, oppure null per ignorare il criterio.</td></tr>
   </table>
   </dd>
@@ -252,7 +251,7 @@ static final String&#160;</td><td class="memItemRight"><b>CAMPO_ORARIO</b> = &qu
 </div><div class="memdoc">
 
 <p>Verifica se la prenotazione specificata soddisfa tutti i criteri di filtraggio impostati. </p>
-<p>Controlla in congiunzione logica (AND) che la prenotazione rispetti ciascun criterio non nullo configurato nel filtro (aula, docente, data, fascia oraria e tipologia di attivita').</p>
+<p>Controlla in congiunzione logica (AND) che la prenotazione rispetti ciascun criterio non nullo configurato nel filtro (aula, docente, data, fascia oraria e tipologia di attivita'). Per l'intervallo orario passano tutte le prenotazioni che si sovrappongono alla fascia [oraDa, oraA) (FI5.2d); due fasce consecutive non si sovrappongono.</p>
 <dl class="section pre"><dt>Precondition</dt><dd>prenotazione != null &amp;&amp; <a class="el" href="#a4aabacf90e58b83060d3283880863325" title="Verifica la coerenza formale dei criteri di filtraggio impostati.">verifica()</a>.<a class="el" href="#a0aba0bc380e8c6026cd356a795df67ea" title="Indica se nessun criterio di filtraggio e&#39; attualmente impostato.">isVuoto()</a></dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>Lo stato dell'oggetto <a class="el" href="classprenotazioneaule_1_1modello_1_1_filtro_prenotazioni.html" title="Filtro delle prenotazioni per aula, docente, data, intervallo orario e tipologia di attivita&#39; (FI5....">FiltroPrenotazioni</a> e quello della prenotazione verificata rimangono invariati.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
@@ -286,10 +285,34 @@ static final String&#160;</td><td class="memItemRight"><b>CAMPO_ORARIO</b> = &qu
 </div><div class="memdoc">
 
 <p>Verifica la coerenza formale dei criteri di filtraggio impostati. </p>
-<p>Controlla in particolare che, qualora siano valorizzati entrambi gli estremi dell'intervallo orario (oraDa e oraA), oraDa sia strettamente precedente a oraA (FI5.2d).</p>
+<p>Controlla in particolare che, qualora siano valorizzati entrambi gli estremi dell'intervallo orario (oraDa e oraA), oraDa sia strettamente precedente a oraA (FI5.2e).</p>
 <dl class="section post"><dt>Postcondition</dt><dd>Lo stato del filtro rimane invariato.</dd></dl>
 <dl class="section return"><dt>Returns</dt><dd>Un oggetto <a class="el" href="classprenotazioneaule_1_1modello_1_1_errori_validazione.html" title="Raccoglie i messaggi di errore associati ai singoli campi di un modulo (IU2.5, IU3....">ErroriValidazione</a> contenente gli eventuali errori rilevati (risulta vuoto se tutti i criteri sono coerenti).</dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="classprenotazioneaule_1_1modello_1_1_errori_validazione.html" title="Raccoglie i messaggi di errore associati ai singoli campi di un modulo (IU2.5, IU3....">ErroriValidazione</a> </dd></dl>
+
+</div>
+</div>
+<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="aafa82e27864d34555be4ad3da19ad34c" name="aafa82e27864d34555be4ad3da19ad34c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aafa82e27864d34555be4ad3da19ad34c">&#9670;&#160;</a></span>CAMPO_ORARIO</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">final String prenotazioneaule.modello.FiltroPrenotazioni.CAMPO_ORARIO = &quot;orario&quot;</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Identificativo del campo intervallo orario negli errori di validazione (<a class="el" href="classprenotazioneaule_1_1modello_1_1_errori_validazione.html" title="Raccoglie i messaggi di errore associati ai singoli campi di un modulo (IU2.5, IU3....">ErroriValidazione</a>). </p>
 
 </div>
 </div>

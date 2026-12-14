@@ -130,8 +130,6 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:ac97df2945b1751cc4872cb2678b0e569"><td class="mdescLeft">&#160;</td><td class="mdescRight">Aggiorna la barra di stato in base all'esito di un salvataggio (IU1.1b, UC19).  <br /></td></tr>
 <tr class="memitem:a46ba019446983b47552ee1d27863da34" id="r_a46ba019446983b47552ee1d27863da34"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a46ba019446983b47552ee1d27863da34">mostraMessaggio</a> (String messaggio)</td></tr>
 <tr class="memdesc:a46ba019446983b47552ee1d27863da34"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mostra un messaggio testuale operativo nella barra di stato.  <br /></td></tr>
-<tr class="memitem:a9e9ecef50772e713e6f899d85dba297b" id="r_a9e9ecef50772e713e6f899d85dba297b"><td class="memItemLeft">LocalDateTime&#160;</td><td class="memItemRight"><a class="el" href="#a9e9ecef50772e713e6f899d85dba297b">getDataOraUltimoSalvataggio</a> ()</td></tr>
-<tr class="memdesc:a9e9ecef50772e713e6f899d85dba297b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Restituisce data e ora dell'ultimo salvataggio riuscito (FI6.1d, IU1.1b).  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Componente grafico permanente che mostra l'esito dell'ultimo salvataggio (FI6.1d, IU1.1b). </p>
@@ -156,8 +154,8 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Costruttore della barra di stato (IU1.1b). </p>
-<p>Inizializza il componente grafico con un indicatore neutro e l'etichetta iniziale prima che venga effettuato il primo salvataggio nella sessione.</p>
-<dl class="section post"><dt>Postcondition</dt><dd><span class="tt"><a class="el" href="#a9e9ecef50772e713e6f899d85dba297b" title="Restituisce data e ora dell&#39;ultimo salvataggio riuscito (FI6.1d, IU1.1b).">getDataOraUltimoSalvataggio()</a></span> restituisce <span class="tt">null</span>. </dd></dl>
+<p>Inizializza il componente grafico con un indicatore neutro e l'etichetta iniziale. Se il file dell'archivio esiste già, mostra subito la conferma dell'ultimo salvataggio con la data e l'ora della sua ultima modifica.</p>
+<dl class="section post"><dt>Postcondition</dt><dd><span class="tt">dataOraUltimoSalvataggio</span> contiene data e ora dell'ultimo salvataggio dell'archivio, oppure null se l'archivio non esiste ancora. </dd></dl>
 
 </div>
 </div>
@@ -186,34 +184,10 @@ Public Member Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section pre"><dt>Precondition</dt><dd><span class="tt">esito != null</span>. </dd></dl>
-<dl class="section post"><dt>Postcondition</dt><dd>Se <span class="tt">esito.isRiuscito()</span> è true, <span class="tt"><a class="el" href="#a9e9ecef50772e713e6f899d85dba297b" title="Restituisce data e ora dell&#39;ultimo salvataggio riuscito (FI6.1d, IU1.1b).">getDataOraUltimoSalvataggio()</a></span> restituisce <span class="tt">esito.getDataOra()</span> e il testo della barra riporta la conferma. </dd>
+<dl class="section post"><dt>Postcondition</dt><dd>Se <span class="tt">esito.isRiuscito()</span> è true, <span class="tt">dataOraUltimoSalvataggio</span> vale <span class="tt">esito.getDataOra()</span> e il testo della barra riporta la conferma. </dd>
 <dd>
-Se <span class="tt">esito.isRiuscito()</span> è false, il testo della barra segnala il mancato salvataggio mantenendo invariato <span class="tt"><a class="el" href="#a9e9ecef50772e713e6f899d85dba297b" title="Restituisce data e ora dell&#39;ultimo salvataggio riuscito (FI6.1d, IU1.1b).">getDataOraUltimoSalvataggio()</a></span>. </dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="classprenotazioneaule_1_1logica_1_1_esito_salvataggio.html" title="Esito immutabile di un tentativo di salvataggio dell&#39;archivio su file (UC19).">EsitoSalvataggio</a> </dd>
-<dd>
-<a class="el" href="#a9e9ecef50772e713e6f899d85dba297b" title="Restituisce data e ora dell&#39;ultimo salvataggio riuscito (FI6.1d, IU1.1b).">getDataOraUltimoSalvataggio()</a> </dd></dl>
-
-</div>
-</div>
-<a id="a9e9ecef50772e713e6f899d85dba297b" name="a9e9ecef50772e713e6f899d85dba297b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9e9ecef50772e713e6f899d85dba297b">&#9670;&#160;</a></span>getDataOraUltimoSalvataggio()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">LocalDateTime prenotazioneaule.interfaccia.BarraStato.getDataOraUltimoSalvataggio </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Restituisce data e ora dell'ultimo salvataggio riuscito (FI6.1d, IU1.1b). </p>
-<dl class="section return"><dt>Returns</dt><dd>Data e ora (<span class="tt">LocalDateTime</span>) dell'ultimo salvataggio completato con successo, oppure <span class="tt">null</span> se nella sessione corrente non è ancora stato effettuato alcun salvataggio riuscito. </dd></dl>
-<dl class="section post"><dt>Postcondition</dt><dd>Lo stato interno della barra di stato non viene modificato. </dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#ac97df2945b1751cc4872cb2678b0e569" title="Aggiorna la barra di stato in base all&#39;esito di un salvataggio (IU1.1b, UC19).">aggiorna(EsitoSalvataggio)</a> </dd></dl>
+Se <span class="tt">esito.isRiuscito()</span> è false, il testo della barra segnala il mancato salvataggio mantenendo invariato <span class="tt">dataOraUltimoSalvataggio</span>.</dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="classprenotazioneaule_1_1logica_1_1_esito_salvataggio.html" title="Esito immutabile di un tentativo di salvataggio dell&#39;archivio su file (UC19).">EsitoSalvataggio</a> </dd></dl>
 
 </div>
 </div>
@@ -243,7 +217,7 @@ Se <span class="tt">esito.isRiuscito()</span> è false, il testo della barra seg
 <dl class="section pre"><dt>Precondition</dt><dd><span class="tt">messaggio != null &amp;&amp; !messaggio.trim().isEmpty()</span>. </dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>Il messaggio operativo è visualizzato nella barra di stato. </dd>
 <dd>
-<span class="tt"><a class="el" href="#a9e9ecef50772e713e6f899d85dba297b" title="Restituisce data e ora dell&#39;ultimo salvataggio riuscito (FI6.1d, IU1.1b).">getDataOraUltimoSalvataggio()</a></span> resta invariato. </dd></dl>
+<span class="tt">dataOraUltimoSalvataggio</span> resta invariato. </dd></dl>
 
 </div>
 </div>

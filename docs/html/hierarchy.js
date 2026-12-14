@@ -1,5 +1,8 @@
 var hierarchy =
 [
+    [ "Application", null, [
+      [ "prenotazioneaule.Main", "classprenotazioneaule_1_1_main.html", null ]
+    ] ],
     [ "prenotazioneaule.modello.CalendarioAccademico", "classprenotazioneaule_1_1modello_1_1_calendario_accademico.html", null ],
     [ "prenotazioneaule.modello.Conflitto", "classprenotazioneaule_1_1modello_1_1_conflitto.html", null ],
     [ "prenotazioneaule.logica.CriteriDisponibilita", "classprenotazioneaule_1_1logica_1_1_criteri_disponibilita.html", null ],
@@ -40,12 +43,10 @@ var hierarchy =
     [ "HBox", null, [
       [ "prenotazioneaule.interfaccia.BarraStato", "classprenotazioneaule_1_1interfaccia_1_1_barra_stato.html", null ]
     ] ],
-    [ "prenotazioneaule.Main", "classprenotazioneaule_1_1_main.html", null ],
     [ "prenotazioneaule.logica.ModificaArchivio&lt; R &gt;", "interfaceprenotazioneaule_1_1logica_1_1_modifica_archivio.html", null ],
     [ "prenotazioneaule.logica.PianificatoreSerie", "classprenotazioneaule_1_1logica_1_1_pianificatore_serie.html", null ],
     [ "prenotazioneaule.logica.PianoSerie", "classprenotazioneaule_1_1logica_1_1_piano_serie.html", null ],
     [ "prenotazioneaule.notifiche.RegistroEmail", "classprenotazioneaule_1_1notifiche_1_1_registro_email.html", null ],
-    [ "prenotazioneaule.interfaccia.SchermataDiarioSettimanale", "classprenotazioneaule_1_1interfaccia_1_1_schermata_diario_settimanale.html", null ],
     [ "Serializable", null, [
       [ "prenotazioneaule.modello.Archivio", "classprenotazioneaule_1_1modello_1_1_archivio.html", null ],
       [ "prenotazioneaule.modello.Aula", "classprenotazioneaule_1_1modello_1_1_aula.html", null ],
@@ -64,6 +65,7 @@ var hierarchy =
     [ "prenotazioneaule.logica.TipoEventoNotifica", "enumprenotazioneaule_1_1logica_1_1_tipo_evento_notifica.html", null ],
     [ "VBox", null, [
       [ "prenotazioneaule.interfaccia.SchermataAule", "classprenotazioneaule_1_1interfaccia_1_1_schermata_aule.html", null ],
+      [ "prenotazioneaule.interfaccia.SchermataDiarioSettimanale", "classprenotazioneaule_1_1interfaccia_1_1_schermata_diario_settimanale.html", null ],
       [ "prenotazioneaule.interfaccia.SchermataDocenti", "classprenotazioneaule_1_1interfaccia_1_1_schermata_docenti.html", null ],
       [ "prenotazioneaule.interfaccia.SchermataHome", "classprenotazioneaule_1_1interfaccia_1_1_schermata_home.html", null ],
       [ "prenotazioneaule.interfaccia.SchermataPrenotazioni", "classprenotazioneaule_1_1interfaccia_1_1_schermata_prenotazioni.html", null ]

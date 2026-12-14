@@ -116,26 +116,32 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('_schermata_doc
 <p>Definizione della classe SchermataDocenti.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>import java.util.List;</code><br />
+<code>import java.util.function.Function;</code><br />
+<code>import javafx.application.Platform;</code><br />
 <code>import javafx.beans.property.SimpleStringProperty;</code><br />
-<code>import javafx.event.ActionEvent;</code><br />
+<code>import javafx.beans.value.ChangeListener;</code><br />
+<code>import javafx.collections.FXCollections;</code><br />
 <code>import javafx.geometry.Insets;</code><br />
 <code>import javafx.geometry.Pos;</code><br />
 <code>import javafx.geometry.Side;</code><br />
-<code>import javafx.scene.Node;</code><br />
 <code>import javafx.scene.control.Button;</code><br />
-<code>import javafx.scene.control.ButtonBar.ButtonData;</code><br />
 <code>import javafx.scene.control.ButtonType;</code><br />
 <code>import javafx.scene.control.ContextMenu;</code><br />
 <code>import javafx.scene.control.Dialog;</code><br />
 <code>import javafx.scene.control.Label;</code><br />
 <code>import javafx.scene.control.MenuItem;</code><br />
+<code>import javafx.scene.control.RadioButton;</code><br />
+<code>import javafx.scene.control.TableCell;</code><br />
 <code>import javafx.scene.control.TableColumn;</code><br />
 <code>import javafx.scene.control.TableView;</code><br />
 <code>import javafx.scene.control.TextField;</code><br />
-<code>import javafx.scene.layout.GridPane;</code><br />
 <code>import javafx.scene.layout.HBox;</code><br />
 <code>import javafx.scene.layout.Priority;</code><br />
+<code>import javafx.scene.layout.Region;</code><br />
 <code>import javafx.scene.layout.VBox;</code><br />
+<code>import javafx.scene.text.Text;</code><br />
+<code>import javafx.scene.text.TextFlow;</code><br />
+<code>import javafx.util.Callback;</code><br />
 <code>import prenotazioneaule.logica.EsitoOperazione;</code><br />
 <code>import prenotazioneaule.logica.OperazioneRifiutataException;</code><br />
 <code>import prenotazioneaule.logica.ServizioDocenti;</code><br />
