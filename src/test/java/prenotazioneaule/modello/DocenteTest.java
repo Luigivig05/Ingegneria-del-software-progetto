@@ -108,6 +108,27 @@ public class DocenteTest {
         assertFalse(Docente.isEmailValida(" mrossi@unisa.it"));
     }
 
+    /** Condizione speciale: parte locale di sole cifre (nessuna lettera). */
+    @Test
+    public void testEmailParteLocaleSoloCifre() {
+        assertFalse(Docente.isEmailValida("1@unisa.it"));
+        assertFalse(Docente.isEmailValida("123@unisa.it"));
+    }
+
+    /** Condizione speciale: parte locale di soli simboli (nessuna lettera). */
+    @Test
+    public void testEmailParteLocaleSoloSimboli() {
+        assertFalse(Docente.isEmailValida("...@unisa.it"));
+        assertFalse(Docente.isEmailValida("-_.@unisa.it"));
+    }
+
+    /** Lettere insieme a cifre, punti e trattini sono ammesse nella parte locale. */
+    @Test
+    public void testEmailParteLocaleLettereECifre() {
+        assertTrue(Docente.isEmailValida("mario1@unisa.it"));
+        assertTrue(Docente.isEmailValida("m.rossi-2@unisa.it"));
+    }
+    
     // =====================================================================
     // verificaDati (FI2.1c, FI2.1d)
     // =====================================================================
