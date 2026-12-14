@@ -79,7 +79,7 @@ public class FinestraPrincipale {
     public FinestraPrincipale(BarraStato barraStato, SchermataHome home,
                               SchermataAule aule, SchermataDocenti docenti,
                               SchermataPrenotazioni prenotazioni) {
-        this.titolo = "Sistema di Prenotazione Aule Universitarie — DIEM UNISA";
+        this.titolo = "Sistema di Prenotazione Aule Universitarie - DIEM UNISA";
         this.barraStato = barraStato;
         this.home = home;
         this.aule = aule;
@@ -101,7 +101,7 @@ public class FinestraPrincipale {
 
         // Barra superiore: titolo dell'applicazione e utente collegato
         Label lblTitoloApp = new Label(
-                "DIEM RoomManager — Sistema di Prenotazione Aule Universitarie (Università degli Studi di Salerno)");
+                "DIEM RoomManager - Sistema di Prenotazione Aule Universitarie (Università degli Studi di Salerno)");
         lblTitoloApp.setStyle("-fx-text-fill: #e2e8f0; -fx-font-size: 12px; -fx-font-weight: 600;");
         lblTitoloApp.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(lblTitoloApp, Priority.ALWAYS);

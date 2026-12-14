@@ -110,9 +110,9 @@ public class SchermataDiarioSettimanale extends VBox {
                 + "-fx-background-radius: 16;");
 
         // ---------- INTESTAZIONE: titolo, aula, docente ----------
-        Label lblTitolo = new Label("Diario Settimanale (Lun–Dom × 08:00–18:00)");
+        Label lblTitolo = new Label("Diario Settimanale (Lun-Dom, 08:00-18:00)");
         lblTitolo.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #0f172a;");
-        Label badgeAula = new Label(aula.getCodice() + " — " + aula.getNome()
+        Label badgeAula = new Label(aula.getCodice() + " - " + aula.getNome()
                 + " (" + aula.getCapienza() + " posti)");
         badgeAula.setStyle("-fx-background-color: #dbeafe; -fx-text-fill: #1e40af; -fx-font-size: 11px; "
                 + "-fx-font-weight: bold; -fx-padding: 2 10 2 10; -fx-background-radius: 999;");
@@ -137,7 +137,7 @@ public class SchermataDiarioSettimanale extends VBox {
         Label legOccupata = new Label("Aula occupata");
         legOccupata.setStyle("-fx-background-color: #ffe4e6; -fx-border-color: #fda4af; -fx-text-fill: #9f1239; "
                 + "-fx-font-size: 11px; -fx-padding: 1 8 1 8; -fx-border-radius: 4; -fx-background-radius: 4;");
-        Label legDocente = new Label("✕ Docente impegnato");
+        Label legDocente = new Label("X Docente impegnato");
         legDocente.setStyle("-fx-background-color: #fef3c7; -fx-border-color: #fcd34d; -fx-text-fill: #78350f; "
                 + "-fx-font-size: 11px; -fx-font-weight: bold; -fx-padding: 1 8 1 8; -fx-border-radius: 4; "
                 + "-fx-background-radius: 4;");
@@ -153,11 +153,11 @@ public class SchermataDiarioSettimanale extends VBox {
         // ---------- NAVIGAZIONE SETTIMANE ----------
         String stileNav = "-fx-background-color: transparent; -fx-text-fill: #334155; -fx-font-size: 11px; "
                 + "-fx-font-weight: bold; -fx-padding: 4 10 4 10; -fx-background-radius: 8; -fx-cursor: hand;";
-        Button btnPrec = new Button("← Prec.");
+        Button btnPrec = new Button("< Prec.");
         btnPrec.setStyle(stileNav);
-        Button btnSucc = new Button("Succ. →");
+        Button btnSucc = new Button("Succ. >");
         btnSucc.setStyle(stileNav);
-        Label lblSettimana = new Label(inizioSettimana.format(fmtData) + " – "
+        Label lblSettimana = new Label(inizioSettimana.format(fmtData) + " - "
                 + inizioSettimana.plusDays(6).format(fmtData));
         lblSettimana.setStyle("-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #1e293b; -fx-padding: 0 8 0 8;");
         btnPrec.setOnAction(e -> schermataPrenotazioni.cambiaSettimana(inizioSettimana.minusDays(7)));
@@ -180,7 +180,7 @@ public class SchermataDiarioSettimanale extends VBox {
         intestazione.setStyle("-fx-background-color: #f8fafc; -fx-background-radius: 16 16 0 0; "
                 + "-fx-border-color: transparent transparent #e2e8f0 transparent; -fx-border-width: 0 0 1 0;");
 
-        // ---------- GRIGLIA SETTIMANALE (Lunedì - Domenica × 08:00 - 18:00) ----------
+        // ---------- GRIGLIA SETTIMANALE (Lunedì - Domenica, 08:00 - 18:00) ----------
         GridPane griglia = new GridPane();
         griglia.setMinWidth(820);
         ColumnConstraints colonnaFascia = new ColumnConstraints();
@@ -242,7 +242,7 @@ public class SchermataDiarioSettimanale extends VBox {
         int riga = 1;
         for (LocalTime ora = FasciaOraria.ORA_APERTURA; ora.isBefore(FasciaOraria.ORA_CHIUSURA); ora = ora.plusHours(1)) {
             final LocalTime oraSlot = ora;
-            Label lblOra = new Label(oraSlot.format(fmtOra) + "–" + oraSlot.plusHours(1).format(fmtOra));
+            Label lblOra = new Label(oraSlot.format(fmtOra) + "-" + oraSlot.plusHours(1).format(fmtOra));
             lblOra.setTextAlignment(TextAlignment.CENTER);
             lblOra.setStyle("-fx-font-family: 'monospace'; -fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #475569;");
             StackPane cellaOra = new StackPane(lblOra);
@@ -276,7 +276,7 @@ public class SchermataDiarioSettimanale extends VBox {
 
                 } else if (stato == StatoSlot.DOCENTE_IMPEGNATO) {
                     // Croce rossa cliccabile con il dettaglio del conflitto docente
-                    Label lblCroce = new Label("✕");
+                    Label lblCroce = new Label("X");
                     lblCroce.setStyle("-fx-text-fill: #e11d48; -fx-font-size: 13px; -fx-font-weight: bold;");
                     Label lblImpegnato = new Label("Docente imp.");
                     lblImpegnato.setStyle("-fx-text-fill: #78350f; -fx-font-size: 10px; -fx-font-weight: bold;");
@@ -312,13 +312,13 @@ public class SchermataDiarioSettimanale extends VBox {
                                 + " è già impegnato in un'altra aula in questa fascia oraria:");
                         lblIntro.setWrapText(true);
                         lblIntro.setStyle("-fx-font-size: 13px; -fx-text-fill: #334155;");
-                        Label riga1 = new Label("• Attività: " + conflitto.getTipo().getEtichetta() + " — "
+                        Label riga1 = new Label("- Attività: " + conflitto.getTipo().getEtichetta() + " - "
                                 + conflitto.getDenominazione() + " (" + conflitto.getCodice() + ")");
-                        Label riga2 = new Label("• Aula occupata: " + conflitto.getAula().getCodice()
+                        Label riga2 = new Label("- Aula occupata: " + conflitto.getAula().getCodice()
                                 + " (" + conflitto.getAula().getNome() + ")");
-                        Label riga3 = new Label("• Data e Fascia Oraria: "
+                        Label riga3 = new Label("- Data e Fascia Oraria: "
                                 + conflitto.getFascia().getData().format(fmtData) + " ("
-                                + conflitto.getFascia().getOraInizio().format(fmtOra) + "–"
+                                + conflitto.getFascia().getOraInizio().format(fmtOra) + "-"
                                 + conflitto.getFascia().getOraFine().format(fmtOra) + ")");
                         for (Label l : new Label[]{riga1, riga2, riga3}) {
                             l.setWrapText(true);
@@ -331,18 +331,12 @@ public class SchermataDiarioSettimanale extends VBox {
                         VBox corpoModale = new VBox(12, lblIntro, boxDettaglio);
                         corpoModale.setPadding(new Insets(20));
 
-                        Button btnAnnullaModale = new Button("Annulla");
-                        btnAnnullaModale.setStyle("-fx-background-color: white; -fx-border-color: #cbd5e1; "
-                                + "-fx-text-fill: #334155; -fx-font-size: 12px; -fx-font-weight: bold; "
-                                + "-fx-padding: 8 16 8 16; -fx-border-radius: 12; -fx-background-radius: 12; -fx-cursor: hand;");
-                        btnAnnullaModale.setOnAction(ev -> modale.close());
-                        Button btnHoCapito = new Button("Ho capito");
-                        btnHoCapito.setStyle("-fx-background-color: #1e293b; -fx-text-fill: white; -fx-font-size: 12px; "
+                        Button btnOk = new Button("OK");
+                        btnOk.setStyle("-fx-background-color: #1e293b; -fx-text-fill: white; -fx-font-size: 12px; "
                                 + "-fx-font-weight: bold; -fx-padding: 8 16 8 16; -fx-background-radius: 12; -fx-cursor: hand;");
-                        btnHoCapito.setOnAction(ev -> modale.close());
-                        btnAnnullaModale.setMinWidth(Region.USE_PREF_SIZE);
-                        btnHoCapito.setMinWidth(Region.USE_PREF_SIZE);
-                        HBox footerModale = new HBox(8, btnAnnullaModale, btnHoCapito);
+                        btnOk.setOnAction(ev -> modale.close());
+                        btnOk.setMinWidth(Region.USE_PREF_SIZE);
+                        HBox footerModale = new HBox(8, btnOk);
                         footerModale.setAlignment(Pos.CENTER_RIGHT);
                         footerModale.setPadding(new Insets(12, 20, 12, 20));
                         footerModale.setStyle("-fx-background-color: #f8fafc; -fx-background-radius: 0 0 16 16; "
@@ -408,7 +402,7 @@ public class SchermataDiarioSettimanale extends VBox {
                     // --- 1. INTESTAZIONE ---
                     Label lblTitoloModale = new Label("Dettagli Nuova Prenotazione");
                     lblTitoloModale.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #0f172a;");
-                    Label lblSottotitolo = new Label("Campi precompilati e bloccati dal Diario Settimanale (IU2.2b)");
+                    Label lblSottotitolo = new Label("Campi precompilati e bloccati dal Diario Settimanale");
                     lblSottotitolo.setStyle("-fx-font-size: 11px; -fx-text-fill: #64748b;");
                     VBox boxTitolo = new VBox(2, lblTitoloModale, lblSottotitolo);
                     HBox.setHgrow(boxTitolo, Priority.ALWAYS);
@@ -478,18 +472,14 @@ public class SchermataDiarioSettimanale extends VBox {
                         }
                     });
                     cmbTipo.setButtonCell(cmbTipo.getCellFactory().call(null));
-                    Label errTipo = new Label();
-                    errTipo.setStyle(stileErrore);
-                    VBox colTipo = new VBox(4, etichetteObbligatorie[0], cmbTipo, errTipo);
+                    VBox colTipo = new VBox(4, etichetteObbligatorie[0], cmbTipo);
                     colTipo.setPrefWidth(180);
                     colTipo.setMinWidth(180);
 
                     TextField txtDenominazione = new TextField();
                     txtDenominazione.setPromptText("Es. Ingegneria del Software");
                     txtDenominazione.setStyle(stileInput);
-                    Label errDenominazione = new Label();
-                    errDenominazione.setStyle(stileErrore);
-                    VBox colDenominazione = new VBox(4, etichetteObbligatorie[1], txtDenominazione, errDenominazione);
+                    VBox colDenominazione = new VBox(4, etichetteObbligatorie[1], txtDenominazione);
                     HBox.setHgrow(colDenominazione, Priority.ALWAYS);
                     HBox rigaAttivita = new HBox(12, colTipo, colDenominazione);
 
@@ -509,10 +499,8 @@ public class SchermataDiarioSettimanale extends VBox {
                     if (!oreFine.isEmpty()) {
                         cmbOraFine.setValue(oreFine.get(0));
                     }
-                    Label errOraFine = new Label();
-                    errOraFine.setStyle(stileErrore);
                     VBox colOraFine = new VBox(4, etichetteObbligatorie[2],
-                            cmbOraFine, errOraFine);
+                            cmbOraFine);
                     colOraFine.setPrefWidth(250);
                     colOraFine.setMinWidth(250);
 
@@ -573,29 +561,15 @@ public class SchermataDiarioSettimanale extends VBox {
 
                     // Validazione dinamica: "Conferma" resta disabilitato finche' i campi obbligatori non sono validi
                     Runnable aggiornaValidazione = () -> {
-                        boolean valido = true;
-                        String msgTipo = cmbTipo.getValue() == null ? "Selezionare il tipo di attività." : null;
-                        String msgDenom = txtDenominazione.getText().trim().isEmpty()
-                                ? "Inserire la denominazione dell'attività." : null;
-                        String msgFine = cmbOraFine.getValue() == null ? "Selezionare l'ora di fine." : null;
-                        String msgTermine = null;
-                        if (chkRicorrente.isSelected()) {
-                            if (dpTermine.getValue() == null) {
-                                msgTermine = "Indicare la data di termine della ricorrenza.";
-                            } else if (dpTermine.getValue().isBefore(data)) {
-                                msgTermine = "La data di termine non può precedere la prima occorrenza (FI3.3b).";
-                            }
-                        }
-                        Label[] etichette = {errTipo, errDenominazione, errOraFine, errTermine};
-                        String[] messaggi = {msgTipo, msgDenom, msgFine, msgTermine};
-                        for (int i = 0; i < etichette.length; i++) {
-                            etichette[i].setText(messaggi[i] == null ? "" : messaggi[i]);
-                            etichette[i].setVisible(messaggi[i] != null);
-                            etichette[i].setManaged(messaggi[i] != null);
-                            if (messaggi[i] != null) {
-                                valido = false;
-                            }
-                        }
+                        // Per i campi vuoti basta l'asterisco: in rosso compare solo la data di termine errata
+                        boolean termineErrato = chkRicorrente.isSelected() && dpTermine.getValue() != null
+                                && dpTermine.getValue().isBefore(data);
+                        errTermine.setText(termineErrato ? "La data di termine non può precedere la prima occorrenza." : "");
+                        errTermine.setVisible(termineErrato);
+                        errTermine.setManaged(termineErrato);
+                        boolean valido = cmbTipo.getValue() != null && !txtDenominazione.getText().trim().isEmpty()
+                                && cmbOraFine.getValue() != null
+                                && (!chkRicorrente.isSelected() || (dpTermine.getValue() != null && !termineErrato));
                         btnConferma.setDisable(!valido);
                     };
                     cmbTipo.valueProperty().addListener((obs, o, n) -> aggiornaValidazione.run());

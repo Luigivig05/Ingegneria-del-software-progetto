@@ -79,9 +79,6 @@ public class SchermataDocenti extends VBox {
             + "-fx-background-radius: 10; -fx-padding: 10 24 10 24; -fx-font-weight: bold; -fx-font-size: 13px;";
     private static final String STILE_CONFERMA_DISABILITATO = "-fx-background-color: #93c5fd; -fx-text-fill: white; "
             + "-fx-background-radius: 10; -fx-padding: 10 24 10 24; -fx-font-weight: bold; -fx-font-size: 13px;";
-    private static final String ERR_NOME = "Il nome è obbligatorio.";
-    private static final String ERR_COGNOME = "Il cognome è obbligatorio.";
-    private static final String ERR_EMAIL = "L'indirizzo e-mail istituzionale è obbligatorio.";
 
     private ServizioDocenti servizioDocenti;
     private BarraStato barraStato;
@@ -294,15 +291,15 @@ public class SchermataDocenti extends VBox {
             campoCognome.setPromptText("Es. Rossi");
             TextField campoEmail = new TextField();
             campoEmail.setPromptText("nome@unisa.it");
-            // All'apertura i campi sono vuoti, quindi gli errori sono già visibili
-            Label errNome = new Label(ERR_NOME);
-            Label errCognome = new Label(ERR_COGNOME);
-            Label errEmail = new Label(ERR_EMAIL);
+            // Errore sotto l'e-mail solo se il formato non e' valido (per i campi vuoti basta l'asterisco)
+            Label errEmail = new Label();
+            errEmail.setStyle(STILE_ERRORE);
+            errEmail.setVisible(false);
+            errEmail.setManaged(false);
 
-            // Ogni campo: etichetta con asterisco rosso, casella di testo e messaggio di errore
+            // Ogni campo: etichetta con asterisco rosso e casella di testo
             String[] titoli = {"Nome ", "Cognome ", "E-mail Istituzionale (@unisa.it) "};
             TextField[] campi = {campoNome, campoCognome, campoEmail};
-            Label[] errori = {errNome, errCognome, errEmail};
             VBox corpo = new VBox(16);
             for (int i = 0; i < campi.length; i++) {
                 Text titolo = new Text(titoli[i]);
@@ -310,8 +307,11 @@ public class SchermataDocenti extends VBox {
                 Text asterisco = new Text("*");
                 asterisco.setStyle("-fx-fill: #e11d48; -fx-font-weight: bold; -fx-font-size: 13px;");
                 campi[i].setStyle(STILE_INPUT);
-                errori[i].setStyle(STILE_ERRORE);
-                corpo.getChildren().add(new VBox(6, new TextFlow(titolo, asterisco), campi[i], errori[i]));
+                VBox boxCampo = new VBox(6, new TextFlow(titolo, asterisco), campi[i]);
+                if (i == 2) {
+                    boxCampo.getChildren().add(errEmail);
+                }
+                corpo.getChildren().add(boxCampo);
             }
             corpo.setPadding(new Insets(20, 24, 24, 24));
             corpo.setStyle("-fx-background-color: white;");
@@ -333,22 +333,16 @@ public class SchermataDocenti extends VBox {
                 String n = campoNome.getText().trim();
                 String c = campoCognome.getText().trim();
                 String em = campoEmail.getText().trim();
-                String msgEmail = ERR_EMAIL;
+                String msgEmail = null;
                 if (!em.isEmpty()) {
                     // Si controlla solo l'e-mail: nome e cognome vuoti sono sostituiti da valori validi
                     ErroriValidazione err = Docente.verificaDati(em, n.isEmpty() ? "Mario" : n, c.isEmpty() ? "Rossi" : c);
                     msgEmail = err.isVuoto() ? null : err.getMessaggio();
                 }
-                errNome.setText(n.isEmpty() ? ERR_NOME : "");
-                errNome.setVisible(n.isEmpty());
-                errNome.setManaged(n.isEmpty());
-                errCognome.setText(c.isEmpty() ? ERR_COGNOME : "");
-                errCognome.setVisible(c.isEmpty());
-                errCognome.setManaged(c.isEmpty());
                 errEmail.setText(msgEmail == null ? "" : msgEmail);
                 errEmail.setVisible(msgEmail != null);
                 errEmail.setManaged(msgEmail != null);
-                boolean valido = !n.isEmpty() && !c.isEmpty() && msgEmail == null;
+                boolean valido = !n.isEmpty() && !c.isEmpty() && !em.isEmpty() && msgEmail == null;
                 btnConferma.setDisable(!valido);
                 btnConferma.setStyle(valido ? STILE_CONFERMA : STILE_CONFERMA_DISABILITATO);
             };
@@ -371,7 +365,7 @@ public class SchermataDocenti extends VBox {
                 return;
             }
             Docente daModificare = docenteSelezionato;
-            String titoloModale = "Modifica Docente — " + daModificare.getCognome() + " " + daModificare.getNome();
+            String titoloModale = "Modifica Docente - " + daModificare.getCognome() + " " + daModificare.getNome();
             Dialog<ButtonType> dialogo = new Dialog<>();
             dialogo.setTitle(titoloModale);
             dialogo.getDialogPane().setPrefWidth(480);
@@ -399,21 +393,12 @@ public class SchermataDocenti extends VBox {
             TextField campoEmail = new TextField(daModificare.getEmail());
             campoEmail.setEditable(false);
             campoEmail.setFocusTraversable(false);
-            // I dati di partenza sono validi: gli errori sono nascosti; sotto l'e-mail c'è una nota
-            Label errNome = new Label();
-            errNome.setStyle(STILE_ERRORE);
-            errNome.setVisible(false);
-            errNome.setManaged(false);
-            Label errCognome = new Label();
-            errCognome.setStyle(STILE_ERRORE);
-            errCognome.setVisible(false);
-            errCognome.setManaged(false);
+            // Sotto l'e-mail c'è una nota (per i campi vuoti basta l'asterisco rosso)
             Label notaEmail = new Label("L'e-mail istituzionale non è modificabile dopo la registrazione.");
             notaEmail.setStyle("-fx-text-fill: #64748b; -fx-font-size: 12px;");
 
             String[] titoli = {"Nome ", "Cognome ", "E-mail Istituzionale (@unisa.it) "};
             TextField[] campi = {campoNome, campoCognome, campoEmail};
-            Label[] sottoCampo = {errNome, errCognome, notaEmail};
             VBox corpo = new VBox(16);
             for (int i = 0; i < campi.length; i++) {
                 Text titolo = new Text(titoli[i]);
@@ -421,7 +406,11 @@ public class SchermataDocenti extends VBox {
                 Text asterisco = new Text("*");
                 asterisco.setStyle("-fx-fill: #e11d48; -fx-font-weight: bold; -fx-font-size: 13px;");
                 campi[i].setStyle(campi[i] == campoEmail ? STILE_INPUT_DISABILITATO : STILE_INPUT);
-                corpo.getChildren().add(new VBox(6, new TextFlow(titolo, asterisco), campi[i], sottoCampo[i]));
+                VBox boxCampo = new VBox(6, new TextFlow(titolo, asterisco), campi[i]);
+                if (campi[i] == campoEmail) {
+                    boxCampo.getChildren().add(notaEmail);
+                }
+                corpo.getChildren().add(boxCampo);
             }
             corpo.setPadding(new Insets(20, 24, 24, 24));
             corpo.setStyle("-fx-background-color: white;");
@@ -440,12 +429,6 @@ public class SchermataDocenti extends VBox {
             ChangeListener<String> validazione = (obs, vecchio, nuovo) -> {
                 String n = campoNome.getText().trim();
                 String c = campoCognome.getText().trim();
-                errNome.setText(n.isEmpty() ? ERR_NOME : "");
-                errNome.setVisible(n.isEmpty());
-                errNome.setManaged(n.isEmpty());
-                errCognome.setText(c.isEmpty() ? ERR_COGNOME : "");
-                errCognome.setVisible(c.isEmpty());
-                errCognome.setManaged(c.isEmpty());
                 boolean valido = !n.isEmpty() && !c.isEmpty()
                         && Docente.verificaDati(daModificare.getEmail(), n, c).isVuoto();
                 btnConferma.setDisable(!valido);
@@ -594,12 +577,12 @@ public class SchermataDocenti extends VBox {
         domanda.setLineSpacing(3);
 
         // Riquadro rosso con il numero di prenotazioni future che verranno eliminate (IU3.5)
-        Text p1a = new Text("• Prenotazioni future associate che verranno eliminate: ");
+        Text p1a = new Text("- Prenotazioni future associate che verranno eliminate: ");
         p1a.setStyle("-fx-fill: #9f1239; -fx-font-size: 13px;");
         Text p1b = new Text(String.valueOf(prenotazioniFuture));
         p1b.setStyle("-fx-fill: #9f1239; -fx-font-weight: bold; -fx-font-size: 13px;");
-        Label punto2 = new Label("• Le eventuali prenotazioni passate resteranno conservate nello storico.");
-        Label punto3 = new Label("• Nessuna e-mail di notifica viene inviata.");
+        Label punto2 = new Label("- Le eventuali prenotazioni passate resteranno conservate nello storico.");
+        Label punto3 = new Label("- Nessuna e-mail di notifica viene inviata.");
         for (Label punto : new Label[]{punto2, punto3}) {
             punto.setWrapText(true);
             punto.setStyle("-fx-text-fill: #9f1239; -fx-font-size: 13px;");
