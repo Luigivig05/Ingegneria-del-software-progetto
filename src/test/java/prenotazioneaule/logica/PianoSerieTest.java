@@ -1,12 +1,10 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
-
 /**
+ * @file PianoSerieTest.java
+ * @brief Test di unità della classe PianoSerie.
  *
- * @author rizzi
+ * @author Gruppo 21 (Piro, Salerno, Rizzi, Viggiano)
+ * @date 04/12/2026
+ * @version 1.0
  */
 
 package prenotazioneaule.logica;
@@ -26,14 +24,14 @@ import prenotazioneaule.modello.TipoAttivita;
 import prenotazioneaule.modello.TipoConflitto;
 
 /**
- * @brief Test di unita' della classe PianoSerie.
+ * @brief Test di unità della classe PianoSerie.
  *
  * Casi di test black-box ricavati dal contratto del costruttore:
  * - precondizioni: liste non null, 0 <= percentuale <= 100, occorrenze
  *   non vuote se il piano è valido (i casi che le violano non vengono
  *   testati);
  * - postcondizioni (oracolo): i getter restituiscono i valori ricevuti
- *   (stessi elementi, nello stesso ordine) e il piano non può piu'
+ *   (stessi elementi, nello stesso ordine) e il piano non può più
  *   essere modificato.
  *
  * Classi di equivalenza e valori limite:
@@ -41,7 +39,7 @@ import prenotazioneaule.modello.TipoConflitto;
  *   occorrenza da registrare);
  * - percentuale: 0 (limite inferiore, nessuna occorrenza generata), 20
  *   (soglia massima ammessa), 100 (limite superiore);
- * - immutabilita': modifica della lista ricevuta dopo la creazione,
+ * - immutabilità: modifica della lista ricevuta dopo la creazione,
  *   tentativo di modifica della lista restituita dai getter.
  *
  * @see PianoSerie
@@ -91,10 +89,6 @@ public class PianoSerieTest {
         }
         return risultato;
     }
-
-    // ------------------------------------------------------------------
-    // Costruttore e getter
-    // ------------------------------------------------------------------
 
     /**
      * UTCn.1 - Piano valido senza conflitti (caso tipico).
@@ -192,10 +186,6 @@ public class PianoSerieTest {
         assertEquals(100.0, piano.getPercentualeConflitti());
         assertFalse(piano.isValido());
     }
-
-    // ------------------------------------------------------------------
-    // Immutabilita' (postcondizione: il piano non può piu' essere modificato)
-    // ------------------------------------------------------------------
 
     /**
      * UTCn.5 - Le modifiche alle liste ricevute dopo la creazione non

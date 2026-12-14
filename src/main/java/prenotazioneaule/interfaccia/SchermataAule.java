@@ -14,6 +14,7 @@ package prenotazioneaule.interfaccia;
 
 import java.util.List;
 import java.util.Optional;
+import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.collections.FXCollections;
@@ -35,6 +36,7 @@ import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TextFormatter;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -78,10 +80,17 @@ public class SchermataAule extends VBox {
             + "-fx-text-fill: #1e293b; -fx-font-weight: bold; -fx-padding: 9 20 9 20; "
             + "-fx-background-radius: 8; -fx-border-radius: 8;";
 
-    // Messaggi di errore mostrati sotto piano e capienza quando il valore scritto non e' valido
+    // Un testo valido contiene almeno una lettera o una cifra (non solo simboli o punteggiatura)
+    private static final String TESTO_VALIDO = ".*[\\p{L}\\p{N}].*";
+    // Limiti di piano e capienza accettati dai moduli
+    private static final int PIANO_MIN = -2;
+    private static final int PIANO_MAX = 5;
+    private static final int CAPIENZA_MAX = 400;
+    // Messaggi di errore mostrati sotto i campi quando il valore scritto non e' valido
     // (per i campi vuoti basta l'asterisco rosso)
-    private static final String ERR_PIANO = "Inserire un numero intero\n(0 = piano terra).";
-    private static final String ERR_CAPIENZA = "Inserire un numero intero\nmaggiore di zero.";
+    private static final String ERR_TESTO = "Inserire almeno una\nlettera o una cifra.";
+    private static final String ERR_PIANO = "Inserire un intero\ntra -2 e 5.";
+    private static final String ERR_CAPIENZA = "Inserire un intero\ntra 1 e 400.";
 
     private ServizioAule servizioAule;
     private Aula aulaSelezionata;
@@ -138,6 +147,8 @@ public class SchermataAule extends VBox {
         txtFiltroNome.setPromptText("Es. Ventre, Seminari...");
         txtFiltroCapienza = new TextField();
         txtFiltroCapienza.setPromptText("Es. 100");
+        // Capienza minima: solo cifre, al massimo 3
+        txtFiltroCapienza.setTextFormatter(new TextFormatter<String>(c -> c.getControlNewText().matches("\\d{0,3}") ? c : null));
         String[] etichetteFiltri = {"Codice Identificativo", "Nome Aula", "Capienza Minima (posti)"};
         TextField[] campiFiltri = {txtFiltroCodice, txtFiltroNome, txtFiltroCapienza};
         HBox barraFiltri = new HBox(12);
@@ -262,14 +273,10 @@ public class SchermataAule extends VBox {
             String testoCapienza = txtFiltroCapienza.getText().trim();
             Integer capienzaMin = null;
             if (!testoCapienza.isEmpty()) {
-                try {
-                    capienzaMin = Integer.parseInt(testoCapienza);
-                } catch (NumberFormatException ex) {
-                    new GestoreMessaggi().mostraErrore("La capienza minima deve essere un numero intero valido.");
-                    return;
-                }
-                if (capienzaMin <= 0) {
-                    new GestoreMessaggi().mostraErrore("La capienza minima deve essere un numero intero maggiore di zero.");
+                // Il campo accetta solo cifre: resta da controllare l'intervallo 1-400
+                capienzaMin = Integer.parseInt(testoCapienza);
+                if (capienzaMin < 1 || capienzaMin > CAPIENZA_MAX) {
+                    new GestoreMessaggi().mostraErrore("La capienza minima deve essere un numero intero tra 1 e 400.");
                     return;
                 }
             }
@@ -367,10 +374,13 @@ public class SchermataAule extends VBox {
         txtPiano.setPromptText("0");
         TextField txtCapienza = new TextField();
         txtCapienza.setPromptText("120");
+        // Il piano accetta solo un eventuale segno meno e una cifra; la capienza solo cifre (al massimo 3)
+        txtPiano.setTextFormatter(new TextFormatter<String>(c -> c.getControlNewText().matches("-?\\d?") ? c : null));
+        txtCapienza.setTextFormatter(new TextFormatter<String>(c -> c.getControlNewText().matches("\\d{0,3}") ? c : null));
         // Etichette di errore, vuote finche' non c'e' un valore non valido
         Label lblErrCodice = new Label();
         Label lblErrNome = new Label();
-        Label lblErrEdificio = new Label(); // sempre vuota: tiene allineati i tre campi della riga
+        Label lblErrEdificio = new Label();
         Label lblErrPiano = new Label();
         Label lblErrCapienza = new Label();
 
@@ -418,38 +428,43 @@ public class SchermataAule extends VBox {
 
         // Validazione a ogni modifica: "Conferma" attivo solo con tutti i campi corretti (IU2.5, IU3.1)
         ChangeListener<String> validazione = (obs, vecchio, nuovo) -> {
-            String codice = txtCodice.getText().trim();
-            String nome = txtNome.getText().trim();
-            String edificio = txtEdificio.getText().trim();
+            String[] testi = {txtCodice.getText().trim(), txtNome.getText().trim(), txtEdificio.getText().trim()};
             Integer piano = null;
             Integer capienza = null;
             try {
-                piano = Integer.parseInt(txtPiano.getText().trim());
+                piano = Integer.valueOf(txtPiano.getText().trim());
             } catch (NumberFormatException ex) {
-                // resta null: il piano non e' un intero
+                // resta null: campo vuoto oppure solo "-" mentre si scrive un piano negativo
             }
             try {
-                capienza = Integer.parseInt(txtCapienza.getText().trim());
+                capienza = Integer.valueOf(txtCapienza.getText().trim());
             } catch (NumberFormatException ex) {
-                // resta null: la capienza non e' un intero
+                // resta null: campo vuoto
             }
-            boolean capienzaOk = capienza != null && capienza > 0;
-            lblErrCodice.setText("");
-            lblErrNome.setText("");
-            lblErrPiano.setText(piano == null && !txtPiano.getText().trim().isEmpty() ? ERR_PIANO : "");
+            boolean pianoOk = piano != null && piano >= PIANO_MIN && piano <= PIANO_MAX;
+            boolean capienzaOk = capienza != null && capienza >= 1 && capienza <= CAPIENZA_MAX;
+            // Codice, nome ed edificio: errore solo se scritti con soli simboli
+            boolean valido = pianoOk && capienzaOk;
+            for (int i = 0; i < testi.length; i++) {
+                errori[i].setText(!testi[i].isEmpty() && !testi[i].matches(TESTO_VALIDO) ? ERR_TESTO : "");
+                valido = valido && testi[i].matches(TESTO_VALIDO);
+            }
+            lblErrPiano.setText(pianoOk || txtPiano.getText().trim().isEmpty() ? "" : ERR_PIANO);
             lblErrCapienza.setText(capienzaOk || txtCapienza.getText().trim().isEmpty() ? "" : ERR_CAPIENZA);
-            boolean valido = !codice.isEmpty() && !nome.isEmpty() && !edificio.isEmpty() && piano != null && capienzaOk;
             if (valido) {
-                // Controlli del modello (es. piano negativo): il messaggio compare sotto il codice
-                ErroriValidazione err = Aula.verificaDati(codice, nome, edificio, piano, capienza);
-                if (!err.isVuoto()) {
-                    valido = false;
-                    lblErrCodice.setText(err.getMessaggio());
+                // Controlli del modello (Aula.verificaDati): ogni messaggio compare sotto il proprio campo
+                ErroriValidazione err = Aula.verificaDati(testi[0], testi[1], testi[2], piano, capienza);
+                String[] campiModello = {Aula.CAMPO_CODICE, Aula.CAMPO_NOME, Aula.CAMPO_EDIFICIO, Aula.CAMPO_PIANO, Aula.CAMPO_CAPIENZA};
+                for (int i = 0; i < campiModello.length; i++) {
+                    if (err.getMessaggio(campiModello[i]) != null) {
+                        errori[i].setText(err.getMessaggio(campiModello[i]));
+                    }
                 }
+                valido = err.isVuoto();
             }
             pulsanteConferma.setDisable(!valido);
             // La finestra si adatta all'altezza dei messaggi di errore (vanno su due righe)
-            dialogo.getDialogPane().getScene().getWindow().sizeToScene();
+            Platform.runLater(() -> dialogo.getDialogPane().getScene().getWindow().sizeToScene());
         };
         for (TextField campo : campi) {
             campo.textProperty().addListener(validazione);
@@ -501,9 +516,12 @@ public class SchermataAule extends VBox {
         TextField txtEdificio = new TextField(aula.getEdificio());
         TextField txtPiano = new TextField(String.valueOf(aula.getPiano()));
         TextField txtCapienza = new TextField(String.valueOf(aula.getCapienza()));
+        // Il piano accetta solo un eventuale segno meno e una cifra; la capienza solo cifre (al massimo 3)
+        txtPiano.setTextFormatter(new TextFormatter<String>(c -> c.getControlNewText().matches("-?\\d?") ? c : null));
+        txtCapienza.setTextFormatter(new TextFormatter<String>(c -> c.getControlNewText().matches("\\d{0,3}") ? c : null));
         // I dati di partenza sono validi: all'apertura non c'è nessun errore
         Label lblErrNome = new Label();
-        Label lblErrEdificio = new Label(); // sempre vuota: tiene allineati i tre campi della riga
+        Label lblErrEdificio = new Label();
         Label lblErrPiano = new Label();
         Label lblErrCapienza = new Label();
 
@@ -554,36 +572,44 @@ public class SchermataAule extends VBox {
 
         // Stessa validazione dell'inserimento, senza il codice (IU2.5, IU3.1)
         ChangeListener<String> validazione = (obs, vecchio, nuovo) -> {
-            String nome = txtNome.getText().trim();
-            String edificio = txtEdificio.getText().trim();
+            // Posizione 0 = codice, non modificabile e gia' valido
+            String[] testi = {aula.getCodice(), txtNome.getText().trim(), txtEdificio.getText().trim()};
             Integer piano = null;
             Integer capienza = null;
             try {
-                piano = Integer.parseInt(txtPiano.getText().trim());
+                piano = Integer.valueOf(txtPiano.getText().trim());
             } catch (NumberFormatException ex) {
-                // resta null: il piano non e' un intero
+                // resta null: campo vuoto oppure solo "-" mentre si scrive un piano negativo
             }
             try {
-                capienza = Integer.parseInt(txtCapienza.getText().trim());
+                capienza = Integer.valueOf(txtCapienza.getText().trim());
             } catch (NumberFormatException ex) {
-                // resta null: la capienza non e' un intero
+                // resta null: campo vuoto
             }
-            boolean capienzaOk = capienza != null && capienza > 0;
-            lblErrNome.setText("");
-            lblErrPiano.setText(piano == null && !txtPiano.getText().trim().isEmpty() ? ERR_PIANO : "");
+            boolean pianoOk = piano != null && piano >= PIANO_MIN && piano <= PIANO_MAX;
+            boolean capienzaOk = capienza != null && capienza >= 1 && capienza <= CAPIENZA_MAX;
+            // Nome ed edificio: errore solo se scritti con soli simboli
+            boolean valido = pianoOk && capienzaOk;
+            for (int i = 1; i < testi.length; i++) {
+                errori[i].setText(!testi[i].isEmpty() && !testi[i].matches(TESTO_VALIDO) ? ERR_TESTO : "");
+                valido = valido && testi[i].matches(TESTO_VALIDO);
+            }
+            lblErrPiano.setText(pianoOk || txtPiano.getText().trim().isEmpty() ? "" : ERR_PIANO);
             lblErrCapienza.setText(capienzaOk || txtCapienza.getText().trim().isEmpty() ? "" : ERR_CAPIENZA);
-            boolean valido = !nome.isEmpty() && !edificio.isEmpty() && piano != null && capienzaOk;
             if (valido) {
-                // Controlli del modello (es. piano negativo): il messaggio compare sotto il nome
-                ErroriValidazione err = Aula.verificaDati(aula.getCodice(), nome, edificio, piano, capienza);
-                if (!err.isVuoto()) {
-                    valido = false;
-                    lblErrNome.setText(err.getMessaggio());
+                // Controlli del modello (Aula.verificaDati): ogni messaggio compare sotto il proprio campo
+                ErroriValidazione err = Aula.verificaDati(testi[0], testi[1], testi[2], piano, capienza);
+                String[] campiModello = {Aula.CAMPO_CODICE, Aula.CAMPO_NOME, Aula.CAMPO_EDIFICIO, Aula.CAMPO_PIANO, Aula.CAMPO_CAPIENZA};
+                for (int i = 1; i < campiModello.length; i++) {
+                    if (err.getMessaggio(campiModello[i]) != null) {
+                        errori[i].setText(err.getMessaggio(campiModello[i]));
+                    }
                 }
+                valido = err.isVuoto();
             }
             pulsanteConferma.setDisable(!valido);
             // La finestra si adatta all'altezza dei messaggi di errore (vanno su due righe)
-            dialogo.getDialogPane().getScene().getWindow().sizeToScene();
+            Platform.runLater(() -> dialogo.getDialogPane().getScene().getWindow().sizeToScene());
         };
         for (int i = 1; i < campi.length; i++) {
             campi[i].textProperty().addListener(validazione);

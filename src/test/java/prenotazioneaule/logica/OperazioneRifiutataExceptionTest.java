@@ -1,10 +1,19 @@
+/**
+ * @file OperazioneRifiutataExceptionTest.java
+ * @brief Test di unità della classe OperazioneRifiutataException.
+ *
+ * @author Gruppo 21 (Piro, Salerno, Rizzi, Viggiano)
+ * @date 04/12/2026
+ * @version 1.0
+ */
+
 package prenotazioneaule.logica;
 
 import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * @brief Test di unita' della classe OperazioneRifiutataException.
+ * @brief Test di unità della classe OperazioneRifiutataException.
  *
  * Casi di test black-box ricavati dal contratto del costruttore:
  * - precondizione: messaggio non null e non vuoto (i casi che la violano
@@ -14,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  * Classi di equivalenza sul messaggio (non vuoto): messaggio tipico,
  * cioè un testo destinato all'utente, e valore limite, cioè un messaggio
- * di un solo carattere (il piu' corto ammesso dalla precondizione).
+ * di un solo carattere (il più corto ammesso dalla precondizione).
  *
  * @see OperazioneRifiutataException
  */
@@ -31,10 +40,10 @@ public class OperazioneRifiutataExceptionTest {
     public void testCostruttoreMessaggioTipico() {
         // Input: eccezione creata con un messaggio destinato all'utente.
         OperazioneRifiutataException e =
-                new OperazioneRifiutataException("Codice aula già presente");
+                new OperazioneRifiutataException("Codice aula gia' presente");
 
         // Oracle: il messaggio restituito è quello ricevuto.
-        assertEquals("Codice aula già presente", e.getMessage());
+        assertEquals("Codice aula gia' presente", e.getMessage());
     }
 
     /**
@@ -47,7 +56,7 @@ public class OperazioneRifiutataExceptionTest {
      */
     @Test
     public void testCostruttoreMessaggioUnCarattere() {
-        // Input: messaggio piu' corto ammesso dalla precondizione.
+        // Input: messaggio più corto ammesso dalla precondizione.
         OperazioneRifiutataException e = new OperazioneRifiutataException("X");
 
         // Oracle: il messaggio restituito è quello ricevuto.
@@ -71,11 +80,11 @@ public class OperazioneRifiutataExceptionTest {
         OperazioneRifiutataException prima = new OperazioneRifiutataException(
                 "Nessuna prenotazione futura da cancellare per questa serie");
         OperazioneRifiutataException seconda =
-                new OperazioneRifiutataException("E-mail già registrata");
+                new OperazioneRifiutataException("E-mail gia' registrata");
 
         // Oracle: ogni eccezione conserva il proprio messaggio.
         assertEquals("Nessuna prenotazione futura da cancellare per questa serie",
                 prima.getMessage());
-        assertEquals("E-mail già registrata", seconda.getMessage());
+        assertEquals("E-mail gia' registrata", seconda.getMessage());
     }
 }

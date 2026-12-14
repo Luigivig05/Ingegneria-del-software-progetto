@@ -1,14 +1,12 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
-
-
 /**
+ * @file VerificatoreConflittiTest.java
+ * @brief Test di unità della classe VerificatoreConflitti.
  *
- * @author rizzi
+ * @author Gruppo 21 (Piro, Salerno, Rizzi, Viggiano)
+ * @date 04/12/2026
+ * @version 1.0
  */
+
 package prenotazioneaule.logica;
 
 import java.time.LocalDate;
@@ -28,7 +26,7 @@ import prenotazioneaule.modello.TipoAttivita;
 import prenotazioneaule.modello.TipoConflitto;
 
 /**
- * @brief Test di unita' della classe VerificatoreConflitti.
+ * @brief Test di unità della classe VerificatoreConflitti.
  *
  * Casi di test black-box ricavati dal contratto di trovaConflitti:
  * - precondizioni: dati e archivio non null, dati validi (i casi che le
@@ -46,7 +44,7 @@ import prenotazioneaule.modello.TipoConflitto;
  *   un'altra data;
  * - prenotazioni escluse: null, vuota, contenente la prenotazione in
  *   conflitto (stesso oggetto o oggetto diverso con lo stesso codice),
- *   contenente solo una di piu' prenotazioni in conflitto.
+ *   contenente solo una di più prenotazioni in conflitto.
  *
  * Le date sono fisse: il controllo delle sovrapposizioni non dipende dal
  * momento corrente.
@@ -110,10 +108,6 @@ public class VerificatoreConflittiTest {
         return new DatiPrenotazione(docente, aula, "Seminario", TipoAttivita.SEMINARIO,
                 fascia, false, null);
     }
-
-    // ------------------------------------------------------------------
-    // Nessun conflitto
-    // ------------------------------------------------------------------
 
     /**
      * UTCn.1 - Archivio senza prenotazioni.
@@ -203,10 +197,6 @@ public class VerificatoreConflittiTest {
         // Oracle: nessun conflitto.
         assertTrue(conflitti.isEmpty());
     }
-
-    // ------------------------------------------------------------------
-    // Conflitti per aula e per docente
-    // ------------------------------------------------------------------
 
     /**
      * UTCn.6 - Stessa aula, docente diverso, fasce sovrapposte.
@@ -325,10 +315,6 @@ public class VerificatoreConflittiTest {
         assertEquals(TipoConflitto.DOCENTE_IMPEGNATO, conflitti.get(0).getTipo());
     }
 
-    // ------------------------------------------------------------------
-    // Prenotazioni escluse
-    // ------------------------------------------------------------------
-
     /**
      * UTCn.12 - Prenotazione in conflitto esclusa (caso della modifica).
      *
@@ -389,7 +375,7 @@ public class VerificatoreConflittiTest {
     }
 
     /**
-     * UTCn.15 - Piu' prenotazioni in conflitto, una sola esclusa.
+     * UTCn.15 - Più prenotazioni in conflitto, una sola esclusa.
      *
      * Test items: trovaConflitti.
      * Input: oltre all'esistente, una seconda prenotazione (aula B, Rossi,
@@ -418,10 +404,6 @@ public class VerificatoreConflittiTest {
         assertEquals(TipoConflitto.DOCENTE_IMPEGNATO, conflitti.get(0).getTipo());
         assertTrue(conflitti.get(0).getPrenotazione() == seconda);
     }
-
-    // ------------------------------------------------------------------
-    // Postcondizione: archivio non modificato
-    // ------------------------------------------------------------------
 
     /**
      * UTCn.16 - trovaConflitti non modifica l'archivio.

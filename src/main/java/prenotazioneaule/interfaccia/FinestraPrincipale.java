@@ -16,6 +16,9 @@ import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.Separator;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -42,7 +45,7 @@ public class FinestraPrincipale {
 
     // Voce del menù laterale selezionata / non selezionata
     private static final String STILE_ATTIVA =
-            "-fx-background-color: #2563eb; -fx-text-fill: white; " +
+            "-fx-background-color: #eff6ff; -fx-text-fill: #1d4ed8; " +
             "-fx-font-weight: 500; -fx-font-size: 14px; -fx-padding: 10 14 10 14; " +
             "-fx-background-radius: 12; -fx-alignment: CENTER_LEFT;";
     private static final String STILE_INATTIVA =
@@ -100,18 +103,25 @@ public class FinestraPrincipale {
         layoutPrincipale.setStyle("-fx-background-color: white;");
 
         // Barra superiore: titolo dell'applicazione e utente collegato
-        Label lblTitoloApp = new Label(
-                "DIEM RoomManager - Sistema di Prenotazione Aule Universitarie (Università degli Studi di Salerno)");
-        lblTitoloApp.setStyle("-fx-text-fill: #e2e8f0; -fx-font-size: 12px; -fx-font-weight: 600;");
-        lblTitoloApp.setMaxWidth(Double.MAX_VALUE);
-        HBox.setHgrow(lblTitoloApp, Priority.ALWAYS);
+        // "DIEM" su sfondo blu, nome dell'applicazione e universita'
+        Label lblDiem = new Label("DIEM");
+        lblDiem.setStyle("-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-size: 11px; "
+                + "-fx-font-weight: bold; -fx-padding: 2 7 2 7; -fx-background-radius: 5;");
+        Label lblNomeApp = new Label("RoomManager");
+        lblNomeApp.setStyle("-fx-text-fill: white; -fx-font-size: 15px; -fx-font-weight: bold;");
+        Label lblUniversita = new Label("Università degli Studi di Salerno");
+        lblUniversita.setStyle("-fx-text-fill: #a5b4fc; -fx-font-size: 12px;");
+        HBox titoloApp = new HBox(10, lblDiem, lblNomeApp, lblUniversita);
+        titoloApp.setAlignment(Pos.CENTER_LEFT);
+        titoloApp.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(titoloApp, Priority.ALWAYS);
         Label lblUtente = new Label("Utente: Segretario di Dipartimento");
         lblUtente.setStyle(
                 "-fx-background-color: rgba(30, 58, 138, 0.6); -fx-text-fill: #bfdbfe; " +
                 "-fx-border-color: rgba(29, 78, 216, 0.5); -fx-border-width: 1; " +
                 "-fx-border-radius: 4; -fx-background-radius: 4; " +
                 "-fx-padding: 2 10 2 10; -fx-font-size: 12px; -fx-font-weight: 500;");
-        HBox barraSuperiore = new HBox(12, lblTitoloApp, lblUtente);
+        HBox barraSuperiore = new HBox(12, titoloApp, lblUtente);
         barraSuperiore.setAlignment(Pos.CENTER_LEFT);
         barraSuperiore.setPadding(new Insets(8, 16, 8, 16));
         barraSuperiore.setStyle(
@@ -123,36 +133,53 @@ public class FinestraPrincipale {
         Button btnAule = new Button("Aule");
         Button btnDocenti = new Button("Docenti");
         Button[] voci = {btnHome, btnPrenotazioni, btnAule, btnDocenti};
-        for (Button voce : voci) {
-            voce.setMaxWidth(Double.MAX_VALUE);
-            voce.setStyle(voce == btnHome ? STILE_ATTIVA : STILE_INATTIVA);
+        // Icona di ogni voce (cartella "immagini"): grigia, oppure blu quando la voce e' selezionata
+        String[] nomiIcone = {"home", "prenotazioni", "aule", "docenti"};
+        Image[] iconeNormali = new Image[voci.length];
+        Image[] iconeAttive = new Image[voci.length];
+        ImageView[] icone = new ImageView[voci.length];
+        for (int i = 0; i < voci.length; i++) {
+            iconeNormali[i] = new Image(FinestraPrincipale.class.getResourceAsStream("immagini/" + nomiIcone[i] + ".png"));
+            iconeAttive[i] = new Image(FinestraPrincipale.class.getResourceAsStream("immagini/" + nomiIcone[i] + "_attiva.png"));
+            icone[i] = new ImageView(voci[i] == btnHome ? iconeAttive[i] : iconeNormali[i]);
+            icone[i].setFitWidth(18);
+            icone[i].setFitHeight(18);
+            icone[i].setSmooth(true);
+            voci[i].setGraphic(icone[i]);
+            voci[i].setGraphicTextGap(12);
+            voci[i].setMaxWidth(Double.MAX_VALUE);
+            voci[i].setStyle(voci[i] == btnHome ? STILE_ATTIVA : STILE_INATTIVA);
         }
 
-        // Ogni voce evidenzia sé stessa e mostra la propria schermata al centro
+        // Ogni voce evidenzia sé stessa (sfondo e icona blu) e mostra la propria schermata al centro
         btnHome.setOnAction(e -> {
-            for (Button voce : voci) {
-                voce.setStyle(voce == btnHome ? STILE_ATTIVA : STILE_INATTIVA);
+            for (int i = 0; i < voci.length; i++) {
+                voci[i].setStyle(voci[i] == btnHome ? STILE_ATTIVA : STILE_INATTIVA);
+                icone[i].setImage(voci[i] == btnHome ? iconeAttive[i] : iconeNormali[i]);
             }
             home.visualizza();
             layoutPrincipale.setCenter(home);
         });
         btnPrenotazioni.setOnAction(e -> {
-            for (Button voce : voci) {
-                voce.setStyle(voce == btnPrenotazioni ? STILE_ATTIVA : STILE_INATTIVA);
+            for (int i = 0; i < voci.length; i++) {
+                voci[i].setStyle(voci[i] == btnPrenotazioni ? STILE_ATTIVA : STILE_INATTIVA);
+                icone[i].setImage(voci[i] == btnPrenotazioni ? iconeAttive[i] : iconeNormali[i]);
             }
             prenotazioni.visualizzaPrenotazioni(new FiltroPrenotazioni(null, null, null, null, null, null));
             layoutPrincipale.setCenter(prenotazioni);
         });
         btnAule.setOnAction(e -> {
-            for (Button voce : voci) {
-                voce.setStyle(voce == btnAule ? STILE_ATTIVA : STILE_INATTIVA);
+            for (int i = 0; i < voci.length; i++) {
+                voci[i].setStyle(voci[i] == btnAule ? STILE_ATTIVA : STILE_INATTIVA);
+                icone[i].setImage(voci[i] == btnAule ? iconeAttive[i] : iconeNormali[i]);
             }
             aule.visualizzaElenco();
             layoutPrincipale.setCenter(aule);
         });
         btnDocenti.setOnAction(e -> {
-            for (Button voce : voci) {
-                voce.setStyle(voce == btnDocenti ? STILE_ATTIVA : STILE_INATTIVA);
+            for (int i = 0; i < voci.length; i++) {
+                voci[i].setStyle(voci[i] == btnDocenti ? STILE_ATTIVA : STILE_INATTIVA);
+                icone[i].setImage(voci[i] == btnDocenti ? iconeAttive[i] : iconeNormali[i]);
             }
             docenti.visualizzaElenco();
             layoutPrincipale.setCenter(docenti);
@@ -169,7 +196,18 @@ public class FinestraPrincipale {
         lblSezioni.setStyle(
                 "-fx-text-fill: #94a3b8; -fx-font-size: 11px; " +
                 "-fx-font-weight: bold; -fx-padding: 0 0 6 8;");
-        VBox menuLaterale = new VBox(6, lblSezioni, btnHome, btnPrenotazioni, btnAule, btnDocenti);
+        // Logo dell'applicazione in cima al menu, separato dalle sezioni da una linea
+        Image logo = new Image(FinestraPrincipale.class.getResourceAsStream("immagini/logo.png"));
+        ImageView vistaLogo = new ImageView(logo);
+        vistaLogo.setFitWidth(96);
+        vistaLogo.setFitHeight(96);
+        vistaLogo.setSmooth(true);
+        HBox boxLogo = new HBox(vistaLogo);
+        boxLogo.setAlignment(Pos.CENTER);
+        boxLogo.setPadding(new Insets(14, 0, 14, 0));
+        Separator separatoreLogo = new Separator();
+        separatoreLogo.setPadding(new Insets(0, 0, 14, 0));
+        VBox menuLaterale = new VBox(6, boxLogo, separatoreLogo, lblSezioni, btnHome, btnPrenotazioni, btnAule, btnDocenti);
         menuLaterale.setPrefWidth(288);
         menuLaterale.setPadding(new Insets(16));
         menuLaterale.setStyle(
@@ -185,6 +223,8 @@ public class FinestraPrincipale {
 
         Stage stage = new Stage();
         stage.setTitle(titolo);
+        // Il logo e' anche l'icona della finestra (barra del titolo e barra delle applicazioni)
+        stage.getIcons().add(logo);
         stage.setMinWidth(1050);
         stage.setMinHeight(680);
         stage.setScene(new Scene(layoutPrincipale, 1200, 760));

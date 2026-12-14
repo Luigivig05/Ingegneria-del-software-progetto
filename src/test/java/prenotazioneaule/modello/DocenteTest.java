@@ -108,6 +108,27 @@ public class DocenteTest {
         assertFalse(Docente.isEmailValida(" mrossi@unisa.it"));
     }
 
+    /** Condizione speciale: parte locale di sole cifre (nessuna lettera). */
+    @Test
+    public void testEmailParteLocaleSoloCifre() {
+        assertFalse(Docente.isEmailValida("1@unisa.it"));
+        assertFalse(Docente.isEmailValida("123@unisa.it"));
+    }
+
+    /** Condizione speciale: parte locale di soli simboli (nessuna lettera). */
+    @Test
+    public void testEmailParteLocaleSoloSimboli() {
+        assertFalse(Docente.isEmailValida("...@unisa.it"));
+        assertFalse(Docente.isEmailValida("-_.@unisa.it"));
+    }
+
+    /** Lettere insieme a cifre, punti e trattini sono ammesse nella parte locale. */
+    @Test
+    public void testEmailParteLocaleLettereECifre() {
+        assertTrue(Docente.isEmailValida("mario1@unisa.it"));
+        assertTrue(Docente.isEmailValida("m.rossi-2@unisa.it"));
+    }
+    
     // =====================================================================
     // verificaDati (FI2.1c, FI2.1d)
     // =====================================================================
@@ -148,6 +169,40 @@ public class DocenteTest {
     public void testVerificaDatiCognomeSoloSpazi() {
         ErroriValidazione errori = Docente.verificaDati("mrossi@unisa.it", "Mario", "   ");
         assertNotNull(errori.getMessaggio(Docente.CAMPO_COGNOME));
+    }
+    
+    /** Condizione speciale: un nome di sola punteggiatura non e' ammesso. */
+    @Test
+    public void testVerificaDatiNomeSoloPunteggiatura() {
+        ErroriValidazione errori = Docente.verificaDati("mrossi@unisa.it", ".", "Rossi");
+        assertNotNull(errori.getMessaggio(Docente.CAMPO_NOME));
+    }
+
+    @Test
+    public void testVerificaDatiCognomeSoloSimboli() {
+        ErroriValidazione errori = Docente.verificaDati("mrossi@unisa.it", "Mario", "--'");
+        assertNotNull(errori.getMessaggio(Docente.CAMPO_COGNOME));
+    }
+
+    /** Un nome di sole cifre non contiene lettere e non e' ammesso. */
+    @Test
+    public void testVerificaDatiNomeSoloCifre() {
+        ErroriValidazione errori = Docente.verificaDati("mrossi@unisa.it", "123", "Rossi");
+        assertNotNull(errori.getMessaggio(Docente.CAMPO_NOME));
+    }
+
+    /** Apostrofi, trattini, spazi e lettere accentate sono ammessi insieme alle lettere. */
+    @Test
+    public void testVerificaDatiNomiConApostrofoTrattinoEAccento() {
+        assertTrue(Docente.verificaDati("ndamico@unisa.it", "Niccolò", "D'Amico-De Luca").isVuoto());
+    }
+
+    /** Il campo vuoto e il campo di soli simboli producono messaggi diversi. */
+    @Test
+    public void testVerificaDatiMessaggiNomeDistinti() {
+        String vuoto = Docente.verificaDati("mrossi@unisa.it", "", "Rossi").getMessaggio(Docente.CAMPO_NOME);
+        String simboli = Docente.verificaDati("mrossi@unisa.it", ".", "Rossi").getMessaggio(Docente.CAMPO_NOME);
+        assertNotEquals(vuoto, simboli);
     }
 
     /** Un errore su un campo non deve segnalare errori sugli altri campi validi. */

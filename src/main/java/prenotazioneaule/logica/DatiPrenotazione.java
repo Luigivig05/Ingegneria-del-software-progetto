@@ -165,7 +165,7 @@ public class DatiPrenotazione {
      *
      * I dati sono validi se sono rispettate tutte le condizioni:
      * - docente, aula, tipologia e fascia oraria sono specificati e la
-     *   denominazione non è vuota (FI3.2a);
+     *   denominazione non è vuota e contiene almeno una lettera o una cifra (FI3.2a, ED3.1);
      * - gli orari della fascia sono ore intere e formano un intervallo
      *   valido tra le 08:00 e le 18:00, con ora di fine successiva
      *   all'ora di inizio nella stessa giornata (FI3.2b, IU4.3);
@@ -181,7 +181,7 @@ public class DatiPrenotazione {
      *
      * Ogni errore è associato al campo a cui si riferisce:
      * - #CAMPO_DOCENTE, #CAMPO_AULA, #CAMPO_TIPO: valore non specificato;
-     * - #CAMPO_DENOMINAZIONE: denominazione null o composta da soli spazi;
+     * - #CAMPO_DENOMINAZIONE: denominazione null, composta da soli spazi o priva di lettere e cifre;
      * - #CAMPO_DATA: fascia oraria non specificata (o senza data), oppure
      *   data precedente alla data corrente;
      * - #CAMPO_ORA_INIZIO: ora di inizio mancante, non intera, precedente
@@ -216,10 +216,15 @@ public class DatiPrenotazione {
         if (aula == null) {
             errori.aggiungi(CAMPO_AULA, "L'aula è obbligatoria.");
         }
-        // Una denominazione composta da soli spazi conta come non compilata (come in Aula e Docente).
+        
+        // Una denominazione di soli spazi conta come non compilata; senza lettere (es. "1", "...") non e' valida.
         if (denominazioneAttivita == null || denominazioneAttivita.trim().isEmpty()) {
-            errori.aggiungi(CAMPO_DENOMINAZIONE, "La denominazione dell'attività è obbligatoria.");
+            errori.aggiungi(CAMPO_DENOMINAZIONE, "La denominazione dell'attivita' e' obbligatoria.");
+        } else if (!contieneLettera(denominazioneAttivita)) {
+            errori.aggiungi(CAMPO_DENOMINAZIONE,
+                    "La denominazione dell'attivita' deve contenere almeno una lettera.");
         }
+        
         if (tipoAttivita == null) {
             errori.aggiungi(CAMPO_TIPO, "La tipologia di attività è obbligatoria.");
         }
@@ -301,6 +306,18 @@ public class DatiPrenotazione {
         }
     }
 
+    
+    private static boolean contieneLettera(String testo) {
+        // La denominazione deve contenere almeno una lettera: "esame1" e' valida, "1" o "..." no.
+        // Cifre, spazi, trattini e lettere accentate restano ammessi accanto alle lettere.
+        for (int i = 0; i < testo.length(); i++) {
+            if (Character.isLetter(testo.charAt(i))) {
+                return true;
+            }
+        }
+        return false;
+    }
+        
     /**
      * @brief Indica se un orario è un'ora intera (es. 10:00 si', 10:30 no).
      *

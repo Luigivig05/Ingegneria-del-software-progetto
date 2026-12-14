@@ -1,14 +1,12 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
-
-
 /**
+ * @file ServizioPrenotazioniTest.java
+ * @brief Test di unità della classe ServizioPrenotazioni.
  *
- * @author rizzi
+ * @author Gruppo 21 (Piro, Salerno, Rizzi, Viggiano)
+ * @date 04/12/2026
+ * @version 1.0
  */
+
 package prenotazioneaule.logica;
 
 import java.time.DayOfWeek;
@@ -36,7 +34,7 @@ import prenotazioneaule.modello.TipoConflitto;
 import prenotazioneaule.persistenza.ErrorePersistenzaException;
 
 /**
- * @brief Test di unita' della classe ServizioPrenotazioni.
+ * @brief Test di unità della classe ServizioPrenotazioni.
  *
  * Casi di test black-box ricavati dal contratto dei metodi:
  * - elenca: prenotazioni che soddisfano il filtro, in ordine cronologico;
@@ -57,13 +55,13 @@ import prenotazioneaule.persistenza.ErrorePersistenzaException;
  * - prenotazione: futura / passata; presente / assente in archivio;
  * - salvataggio: riuscito / fallito; notifica: riuscita / non riuscita.
  *
- * Isolamento con test stub (Lez. 18): GestorePersistenzaStub al posto della
+ * Isolamento con test stub: GestorePersistenzaStub al posto della
  * persistenza, GestoreNotificheStub al posto delle notifiche e, per elenca,
  * una sottoclasse di FiltroPrenotazioni che accetta le prenotazioni con i
  * codici indicati. Si usano le classi reali GestoreArchivio,
  * VerificatoreConflitti, PianificatoreSerie e CalendarioAccademico, già
  * verificate (integrazione bottom-up). Le date sono calcolate rispetto al
- * giorno di esecuzione (dal prossimo lunedi' in poi), cosi' restano future.
+ * giorno di esecuzione (dal prossimo lunedì in poi), così restano future.
  * Le eccezioni attese sono verificate con lo schema try / fail / catch.
  *
  * @see ServizioPrenotazioni
@@ -87,13 +85,13 @@ public class ServizioPrenotazioniTest {
     private Aula aulaB;
     private Docente rossi;
     private Docente bianchi;
-    // Prossimo lunedi' (sempre futuro e didattico) e unico giorno di sospensione del calendario.
+    // Prossimo lunedì (sempre futuro e didattico) e unico giorno di sospensione del calendario.
     private LocalDate lunedi;
     private LocalDate festivo;
 
     /**
      * @brief Stub di FiltroPrenotazioni: accetta solo le prenotazioni con i
-     *        codici indicati, cosi' il test di elenca non dipende
+     *        codici indicati, così il test di elenca non dipende
      *        dall'implementazione di FiltroPrenotazioni#soddisfattoDa.
      */
     private static class FiltroAccettaCodici extends FiltroPrenotazioni {
@@ -113,7 +111,7 @@ public class ServizioPrenotazioniTest {
     /**
      * @brief Fixture: archivio con due aule e due docenti caricato in un
      *        GestoreArchivio tramite lo stub di persistenza; calendario con
-     *        un solo giorno di sospensione (un lunedi', 10 settimane dopo);
+     *        un solo giorno di sospensione (un lunedì, 10 settimane dopo);
      *        servizio con lo stub delle notifiche.
      */
     @BeforeEach
@@ -199,7 +197,7 @@ public class ServizioPrenotazioniTest {
     /**
      * @brief Metodo di supporto: registra la serie "TS1" (aula A, docente
      *        Rossi) con un'occorrenza passata (ieri, "T10") e tre future
-     *        (lunedi', +1 e +2 settimane: "T11", "T12", "T13").
+     *        (lunedì, +1 e +2 settimane: "T11", "T12", "T13").
      *
      * @return La serie registrata.
      */
@@ -239,16 +237,12 @@ public class ServizioPrenotazioniTest {
         return n;
     }
 
-    // ------------------------------------------------------------------
-    // elenca
-    // ------------------------------------------------------------------
-
     /**
      * UTCn.1 - Elenco in ordine cronologico.
      *
      * Test items: elenca.
-     * Input: prenotazioni inserite nell'ordine T3 (lunedi'+2), T1 (lunedi'),
-     *        T2 (lunedi'+1); filtro che le accetta tutte.
+     * Input: prenotazioni inserite nell'ordine T3 (lunedì+2), T1 (lunedì),
+     *        T2 (lunedì+1); filtro che le accetta tutte.
      * Oracle: [T1, T2, T3].
      */
     @Test
@@ -311,15 +305,11 @@ public class ServizioPrenotazioniTest {
         assertTrue(risultato.isEmpty());
     }
 
-    // ------------------------------------------------------------------
-    // inserisciSingola
-    // ------------------------------------------------------------------
-
     /**
      * UTCn.4 - Inserimento di una prenotazione singola valida.
      *
      * Test items: inserisciSingola.
-     * Input: aula A, docente Rossi, lunedi' dalle 10 alle 12; archivio vuoto.
+     * Input: aula A, docente Rossi, lunedì dalle 10 alle 12; archivio vuoto.
      * Oracle: una prenotazione registrata con i dati indicati e senza serie;
      *         un salvataggio; un evento NUOVA_PRENOTAZIONE per Rossi con la
      *         prenotazione; esito con salvataggio riuscito, nessun conflitto
@@ -407,7 +397,7 @@ public class ServizioPrenotazioniTest {
      * UTCn.7 - Domenica (giorno festivo settimanale).
      *
      * Test items: inserisciSingola.
-     * Input: domenica successiva al prossimo lunedi'.
+     * Input: domenica successiva al prossimo lunedì.
      * Oracle: ValidazioneException con errore sul campo data; archivio vuoto.
      */
     @Test
@@ -427,8 +417,8 @@ public class ServizioPrenotazioniTest {
      * UTCn.8 - Aula già occupata.
      *
      * Test items: inserisciSingola.
-     * Input: T1 (aula A, Bianchi, lunedi' 10-12); nuova prenotazione aula A,
-     *        Rossi, lunedi' 11-13.
+     * Input: T1 (aula A, Bianchi, lunedì 10-12); nuova prenotazione aula A,
+     *        Rossi, lunedì 11-13.
      * Oracle: ConflittiException con un conflitto AULA_OCCUPATA su T1;
      *         archivio con la sola T1, nessun salvataggio, nessuna notifica.
      */
@@ -455,8 +445,8 @@ public class ServizioPrenotazioniTest {
      * UTCn.9 - Docente già impegnato.
      *
      * Test items: inserisciSingola.
-     * Input: T1 (aula B, Rossi, lunedi' 10-12); nuova prenotazione aula A,
-     *        Rossi, lunedi' 10-12.
+     * Input: T1 (aula B, Rossi, lunedì 10-12); nuova prenotazione aula A,
+     *        Rossi, lunedì 10-12.
      * Oracle: ConflittiException con un conflitto DOCENTE_IMPEGNATO;
      *         archivio con la sola T1.
      */
@@ -480,8 +470,8 @@ public class ServizioPrenotazioniTest {
      * UTCn.10 - Fascia adiacente (valore limite).
      *
      * Test items: inserisciSingola.
-     * Input: T1 (aula A, Rossi, lunedi' 10-12); nuova prenotazione aula A,
-     *        Rossi, lunedi' 12-14.
+     * Input: T1 (aula A, Rossi, lunedì 10-12); nuova prenotazione aula A,
+     *        Rossi, lunedì 12-14.
      * Oracle: nessuna eccezione; archivio con 2 prenotazioni.
      */
     @Test
@@ -542,16 +532,12 @@ public class ServizioPrenotazioniTest {
         assertFalse(esito.getEsitoNotifica().isRiuscita());
     }
 
-    // ------------------------------------------------------------------
-    // inserisciRicorrente
-    // ------------------------------------------------------------------
-
     /**
      * UTCn.13 - Serie valida senza conflitti.
      *
      * Test items: inserisciRicorrente.
-     * Input: serie aula A, Rossi, dal prossimo lunedi' per 4 settimane
-     *        (lunedi' + 3 settimane).
+     * Input: serie aula A, Rossi, dal prossimo lunedì per 4 settimane
+     *        (lunedì + 3 settimane).
      * Oracle: 4 prenotazioni con lo stesso codice di serie; un salvataggio;
      *         un solo evento SERIE_RICORRENTE con le 4 prenotazioni; esito
      *         senza conflitti e con il numero di occorrenze nel messaggio.
@@ -581,7 +567,7 @@ public class ServizioPrenotazioniTest {
      * UTCn.14 - Giorno di sospensione saltato.
      *
      * Test items: inserisciRicorrente.
-     * Input: serie dal lunedi' +8 settimane al lunedi' +11 settimane (4 date,
+     * Input: serie dal lunedì +8 settimane al lunedì +11 settimane (4 date,
      *        di cui la terza è il giorno di sospensione).
      * Oracle: 3 prenotazioni registrate, nessuna nel giorno di sospensione;
      *         nessun conflitto.
@@ -605,8 +591,8 @@ public class ServizioPrenotazioniTest {
      * UTCn.15 - Conflitti pari al 20% (valore limite ammesso).
      *
      * Test items: inserisciRicorrente.
-     * Input: T1 (aula A, Bianchi, lunedi' +2 settimane 10-12); serie aula A,
-     *        Rossi, 5 date dal prossimo lunedi' (1 data su 5 in conflitto).
+     * Input: T1 (aula A, Bianchi, lunedì +2 settimane 10-12); serie aula A,
+     *        Rossi, 5 date dal prossimo lunedì (1 data su 5 in conflitto).
      * Oracle: 4 occorrenze registrate oltre a T1; esito con un conflitto
      *         AULA_OCCUPATA sulla data di T1; una sola notifica con 4
      *         prenotazioni.
@@ -632,8 +618,8 @@ public class ServizioPrenotazioniTest {
      * UTCn.16 - Conflitti oltre il 20%.
      *
      * Test items: inserisciRicorrente.
-     * Input: T1 e T2 (aula A, Bianchi, lunedi' +1 e +2 settimane); serie
-     *        aula A, Rossi, 5 date dal prossimo lunedi' (2 su 5 = 40%).
+     * Input: T1 e T2 (aula A, Bianchi, lunedì +1 e +2 settimane); serie
+     *        aula A, Rossi, 5 date dal prossimo lunedì (2 su 5 = 40%).
      * Oracle: ConflittiException con 2 conflitti; archivio con le sole T1 e
      *         T2; nessun salvataggio, nessuna notifica.
      */
@@ -660,8 +646,8 @@ public class ServizioPrenotazioniTest {
      *
      * Test items: inserisciRicorrente.
      * Input: serie con prima data e data di termine nel giorno di sospensione.
-     * Oracle: OperazioneRifiutataException che non è nè ValidazioneException
-     *         nè ConflittiException; archivio vuoto, nessun salvataggio.
+     * Oracle: OperazioneRifiutataException che non è né ValidazioneException
+     *         né ConflittiException; archivio vuoto, nessun salvataggio.
      */
     @Test
     public void testInserisciRicorrenteNessunaDataDidattica() throws ErrorePersistenzaException {
@@ -682,7 +668,7 @@ public class ServizioPrenotazioniTest {
      * UTCn.18 - 30 occorrenze (valore limite ammesso).
      *
      * Test items: inserisciRicorrente.
-     * Input: serie dal lunedi' +11 settimane al lunedi' +40 settimane
+     * Input: serie dal lunedì +11 settimane al lunedì +40 settimane
      *        (30 date didattiche).
      * Oracle: 30 prenotazioni registrate.
      */
@@ -699,10 +685,10 @@ public class ServizioPrenotazioniTest {
      * UTCn.19 - 31 occorrenze.
      *
      * Test items: inserisciRicorrente.
-     * Input: serie dal lunedi' +11 settimane al lunedi' +41 settimane
+     * Input: serie dal lunedì +11 settimane al lunedì +41 settimane
      *        (31 date didattiche).
-     * Oracle: OperazioneRifiutataException che non è nè ValidazioneException
-     *         nè ConflittiException; archivio vuoto, nessun salvataggio.
+     * Oracle: OperazioneRifiutataException che non è né ValidazioneException
+     *         né ConflittiException; archivio vuoto, nessun salvataggio.
      */
     @Test
     public void testInserisciRicorrenteTrentunoOccorrenze() throws ErrorePersistenzaException {
@@ -723,7 +709,7 @@ public class ServizioPrenotazioniTest {
      * UTCn.20 - Data di termine precedente alla prima occorrenza.
      *
      * Test items: inserisciRicorrente.
-     * Input: prima data lunedi' +1 settimana, data di termine lunedi'.
+     * Input: prima data lunedì +1 settimana, data di termine lunedì.
      * Oracle: ValidazioneException con errore sul campo data di termine;
      *         archivio vuoto.
      */
@@ -764,16 +750,12 @@ public class ServizioPrenotazioniTest {
         }
     }
 
-    // ------------------------------------------------------------------
-    // modificaOccorrenza
-    // ------------------------------------------------------------------
-
     /**
      * UTCn.22 - Modifica valida con aula e docente invariati.
      *
      * Test items: modificaOccorrenza.
-     * Input: T1 (aula A, Rossi, lunedi' 10-12); nuovi dati con aula B,
-     *        Bianchi, esame "Fisica", lunedi' +1 giorno 14-16.
+     * Input: T1 (aula A, Rossi, lunedì 10-12); nuovi dati con aula B,
+     *        Bianchi, esame "Fisica", lunedì +1 giorno 14-16.
      * Oracle: T1 ha tipo ESAME, denominazione "Fisica" e la nuova fascia,
      *         ma resta in aula A con Rossi; un salvataggio; un evento
      *         MODIFICA_PRENOTAZIONE per Rossi.
@@ -806,7 +788,7 @@ public class ServizioPrenotazioniTest {
      * UTCn.23 - Nuova fascia sovrapposta alla prenotazione stessa.
      *
      * Test items: modificaOccorrenza.
-     * Input: T1 (aula A, Rossi, lunedi' 10-12); nuova fascia lunedi' 11-13.
+     * Input: T1 (aula A, Rossi, lunedì 10-12); nuova fascia lunedì 11-13.
      * Oracle: nessuna ConflittiException; T1 inizia alle 11.
      */
     @Test
@@ -824,9 +806,9 @@ public class ServizioPrenotazioniTest {
      * UTCn.24 - Aula e docente dei nuovi dati ignorati nel controllo dei conflitti.
      *
      * Test items: modificaOccorrenza.
-     * Input: T1 (aula A, Rossi, lunedi' 10-12) e T2 (aula B, Bianchi,
-     *        lunedi' 14-16); nuovi dati con aula B, Bianchi, lunedi' 14-16.
-     * Oracle: nessuna ConflittiException, perchè T1 resta in aula A con
+     * Input: T1 (aula A, Rossi, lunedì 10-12) e T2 (aula B, Bianchi,
+     *        lunedì 14-16); nuovi dati con aula B, Bianchi, lunedì 14-16.
+     * Oracle: nessuna ConflittiException, perché T1 resta in aula A con
      *         Rossi; T1 inizia alle 14.
      */
     @Test
@@ -848,7 +830,7 @@ public class ServizioPrenotazioniTest {
      * UTCn.25 - Prenotazione passata.
      *
      * Test items: modificaOccorrenza.
-     * Input: T1 di ieri; nuovi dati validi per lunedi'.
+     * Input: T1 di ieri; nuovi dati validi per lunedì.
      * Oracle: ValidazioneException; T1 invariata, nessun salvataggio,
      *         nessuna notifica.
      */
@@ -872,10 +854,10 @@ public class ServizioPrenotazioniTest {
      * UTCn.26 - Nuova fascia in conflitto con un'altra prenotazione.
      *
      * Test items: modificaOccorrenza.
-     * Input: T1 (aula A, Rossi, lunedi' 10-12) e T2 (aula A, Bianchi,
-     *        martedi' 10-12); T1 spostata a martedi' 11-13.
+     * Input: T1 (aula A, Rossi, lunedì 10-12) e T2 (aula A, Bianchi,
+     *        martedì 10-12); T1 spostata a martedì 11-13.
      * Oracle: ConflittiException con conflitto AULA_OCCUPATA su T2; T1
-     *         resta lunedi' alle 10; nessun salvataggio.
+     *         resta lunedì alle 10; nessun salvataggio.
      */
     @Test
     public void testModificaOccorrenzaConflitto() throws OperazioneRifiutataException, ErrorePersistenzaException {
@@ -901,7 +883,7 @@ public class ServizioPrenotazioniTest {
      * UTCn.27 - Nuova data di sospensione didattica.
      *
      * Test items: modificaOccorrenza.
-     * Input: T1 (lunedi'); nuova data nel giorno di sospensione.
+     * Input: T1 (lunedì); nuova data nel giorno di sospensione.
      * Oracle: ValidazioneException con errore sul campo data; T1 invariata.
      */
     @Test
@@ -924,8 +906,8 @@ public class ServizioPrenotazioniTest {
      *
      * Test items: modificaOccorrenza.
      * Input: prenotazione futura "T9" non registrata; nuovi dati validi.
-     * Oracle: OperazioneRifiutataException che non è nè ValidazioneException
-     *         nè ConflittiException; nessun salvataggio.
+     * Oracle: OperazioneRifiutataException che non è né ValidazioneException
+     *         né ConflittiException; nessun salvataggio.
      */
     @Test
     public void testModificaOccorrenzaNonPresente() throws ErrorePersistenzaException {
@@ -948,7 +930,7 @@ public class ServizioPrenotazioniTest {
      * UTCn.29 - Salvataggio non riuscito.
      *
      * Test items: modificaOccorrenza.
-     * Input: T1 (lunedi' 10-12); nuova fascia lunedi' 14-16; lo stub di
+     * Input: T1 (lunedì 10-12); nuova fascia lunedì 14-16; lo stub di
      *        persistenza fallisce il salvataggio.
      * Oracle: ErrorePersistenzaException; nell'archivio in memoria T1 resta
      *         alle 10; nessuna notifica.
@@ -969,17 +951,13 @@ public class ServizioPrenotazioniTest {
         }
     }
 
-    // ------------------------------------------------------------------
-    // modificaSerieFutura
-    // ------------------------------------------------------------------
-
     /**
      * UTCn.30 - Modifica delle occorrenze future con data di termine della serie.
      *
      * Test items: modificaSerieFutura.
      * Input: serie TS1 (T10 passata; T11, T12, T13 future, 10-12) e T1
-     *        futura non in serie (aula B, Bianchi, lunedi' 10-12); nuovi
-     *        dati non ricorrenti: lunedi' 14-16, aula B, Bianchi.
+     *        futura non in serie (aula B, Bianchi, lunedì 10-12); nuovi
+     *        dati non ricorrenti: lunedì 14-16, aula B, Bianchi.
      * Oracle: T10 e T1 invariate; 3 occorrenze future della serie TS1, tutte
      *         alle 14 in aula A con Rossi; un salvataggio; un solo evento
      *         MODIFICA_PRENOTAZIONE con 3 prenotazioni.
@@ -1015,7 +993,7 @@ public class ServizioPrenotazioniTest {
      * UTCn.31 - Nuova data di termine.
      *
      * Test items: modificaSerieFutura.
-     * Input: serie TS1; nuovi dati ricorrenti dal lunedi' al lunedi' +3
+     * Input: serie TS1; nuovi dati ricorrenti dal lunedì al lunedì +3
      *        settimane.
      * Oracle: 4 occorrenze future della serie.
      */
@@ -1035,7 +1013,7 @@ public class ServizioPrenotazioniTest {
      * UTCn.32 - Nuova fascia sovrapposta alle occorrenze della serie stessa.
      *
      * Test items: modificaSerieFutura.
-     * Input: serie TS1 (future 10-12); nuova fascia lunedi' 11-13.
+     * Input: serie TS1 (future 10-12); nuova fascia lunedì 11-13.
      * Oracle: nessuna ConflittiException; 3 occorrenze future alle 11.
      */
     @Test
@@ -1060,8 +1038,8 @@ public class ServizioPrenotazioniTest {
      *
      * Test items: modificaSerieFutura.
      * Input: serie "TS2" con la sola occorrenza di ieri.
-     * Oracle: OperazioneRifiutataException che non è nè ValidazioneException
-     *         nè ConflittiException; nessun salvataggio.
+     * Oracle: OperazioneRifiutataException che non è né ValidazioneException
+     *         né ConflittiException; nessun salvataggio.
      */
     @Test
     public void testModificaSerieFuturaSenzaFuture() throws ErrorePersistenzaException {
@@ -1133,10 +1111,6 @@ public class ServizioPrenotazioniTest {
         }
         assertEquals(0, persistenza.getNumeroSalvataggi());
     }
-
-    // ------------------------------------------------------------------
-    // cancellaSingola
-    // ------------------------------------------------------------------
 
     /**
      * UTCn.36 - Cancellazione di un'occorrenza futura di una serie.
@@ -1238,10 +1212,6 @@ public class ServizioPrenotazioniTest {
         }
     }
 
-    // ------------------------------------------------------------------
-    // contaOccorrenzeFuture
-    // ------------------------------------------------------------------
-
     /**
      * UTCn.40 - Serie con occorrenze passate e future.
      *
@@ -1279,10 +1249,6 @@ public class ServizioPrenotazioniTest {
         // Oracle
         assertEquals(0, servizio.contaOccorrenzeFuture(s));
     }
-
-    // ------------------------------------------------------------------
-    // cancellaSerieFutura
-    // ------------------------------------------------------------------
 
     /**
      * UTCn.42 - Cancellazione delle occorrenze future.

@@ -28,10 +28,6 @@ import prenotazioneaule.notifiche.Email;      // Messaggio e-mail restituito da 
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- *
- * @author sere
- */
 
 /**
  * @brief Suite di test JUnit 5 per GeneratoreNotifiche.

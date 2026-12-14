@@ -16,10 +16,7 @@ import org.junit.jupiter.api.BeforeEach; // Esegue setUp() prima di ogni singolo
 import org.junit.jupiter.api.Test;       // Identifica i metodi di test eseguiti da JUnit 5
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- *
- * @author sere
- */
+
 
 /**
  * @brief Test JUnit 5 per Email.

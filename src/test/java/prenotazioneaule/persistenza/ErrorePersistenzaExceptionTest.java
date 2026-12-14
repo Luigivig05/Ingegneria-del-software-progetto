@@ -15,10 +15,7 @@ package prenotazioneaule.persistenza;
 import org.junit.jupiter.api.Test; // Identifica i metodi di test eseguiti da JUnit 5
 import static org.junit.jupiter.api.Assertions.*; // Importa tutte le asserzioni JUnit (assertEquals, assertThrows, ecc.)
 
-/**
- *
- * @author sere 
- */
+
 
 /**
  * @brief Test JUnit 5 per ErrorePersistenzaException.
