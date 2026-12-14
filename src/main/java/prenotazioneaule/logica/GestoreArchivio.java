@@ -34,7 +34,7 @@ import prenotazioneaule.persistenza.GestorePersistenza;
  * (vedi #getArchivio).
  *
  * Il servizio che ha richiesto la modifica registra le notifiche e-mail
- * solo dopo che GestoreArchivio#esegui e' terminato con successo (UC17, precondizioni).
+ * solo dopo che GestoreArchivio#esegui è terminato con successo (UC17, precondizioni).
  *
  * @see ModificaArchivio
  * @see GestorePersistenza
@@ -44,22 +44,22 @@ public class GestoreArchivio {
     private static final String MESSAGGIO_SALVATAGGIO_RIUSCITO = "Archivio salvato correttamente.";
     /** Messaggio per un salvataggio non riuscito: comprensibile e senza dettagli tecnici (NF14). */
     private static final String MESSAGGIO_SALVATAGGIO_FALLITO =
-            "Salvataggio non riuscito: l'ultima modifica e' stata annullata.";
+            "Salvataggio non riuscito: l'ultima modifica è stata annullata.";
 
     private GestorePersistenza gestorePersistenza;
-    // Archivio in memoria: null finche' non e' stato caricato con caricaArchivio().
+    // Archivio in memoria: null finchè non è stato caricato con caricaArchivio().
     private Archivio archivio;
-    // Esito dell'ultimo tentativo di salvataggio: null finche' non ne e' stato tentato alcuno.
+    // Esito dell'ultimo tentativo di salvataggio: null finchè non ne è stato tentato alcuno.
     private EsitoSalvataggio ultimoSalvataggio;
 
     /**
      * @brief Crea il gestore collegandolo al componente di persistenza.
      *
-     * L'archivio non e' ancora disponibile: va caricato con
+     * L'archivio non è ancora disponibile: va caricato con
      * #caricaArchivio all'avvio dell'applicazione.
      *
      * @pre `gestorePersistenza != null`.
-     * @post Nessun archivio e' caricato e #getUltimoSalvataggio
+     * @post Nessun archivio è caricato e #getUltimoSalvataggio
      *       restituisce null.
      *
      * @param[in] gestorePersistenza Il componente che legge e scrive il
@@ -77,22 +77,22 @@ public class GestoreArchivio {
      * - se il file non esiste (primo avvio, UC1 flusso 2a), inizializza
      *   un archivio vuoto; il file verra' creato al primo salvataggio
      *   (FI6.2b, IS1.2);
-     * - se il file non e' leggibile, e' corrotto o contiene riferimenti
+     * - se il file non è leggibile, è corrotto o contiene riferimenti
      *   incoerenti tra prenotazioni, aule e docenti (vedi
      *   Archivio#isCoerente), solleva ErrorePersistenzaException e non
-     *   modifica ne' sovrascrive il file (FI6.2c, UC1 flussi 3a, 4a, 4b).
+     *   modifica nè sovrascrive il file (FI6.2c, UC1 flussi 3a, 4a, 4b).
      *   In questo caso Main mostra un messaggio di errore e interrompe
      *   l'avvio.
      *
      * @pre E' invocato una sola volta, all'avvio, prima di qualsiasi
      *      altra operazione (vedi Main#main).
-     * @post In caso di successo l'archivio caricato e' disponibile
-     *       tramite #getArchivio; in caso di errore nessun archivio e'
+     * @post In caso di successo l'archivio caricato è disponibile
+     *       tramite #getArchivio; in caso di errore nessun archivio è
      *       disponibile e l'avvio deve essere interrotto.
      */
     public void caricaArchivio() throws ErrorePersistenzaException {
         // Primo avvio (file assente) e file danneggiato sono gestiti da GestorePersistenza#carica:
-        // se solleva l'eccezione, l'assegnazione non avviene e nessun archivio e' disponibile.
+        // se solleva l'eccezione, l'assegnazione non avviene e nessun archivio è disponibile.
         archivio = gestorePersistenza.carica();
     }
 
@@ -104,11 +104,11 @@ public class GestoreArchivio {
      * tramite GestoreArchivio#esegui, altrimenti non viene salvata su file. Fa eccezione
      * la generazione dei codici durante la pianificazione di una serie
      * (vedi PianificatoreSerie#generaOccorrenze), che fa solo avanzare i
-     * contatori. Dopo un ripristino l'archivio in memoria puo' essere un
+     * contatori. Dopo un ripristino l'archivio in memoria può essere un
      * oggetto diverso, quindi il chiamante non deve conservarne il
      * riferimento tra un'operazione e l'altra.
      *
-     * @pre L'archivio e' stato caricato (vedi #caricaArchivio).
+     * @pre L'archivio è stato caricato (vedi #caricaArchivio).
      *
      * @return L'archivio corrente; mai null.
      */
@@ -128,20 +128,20 @@ public class GestoreArchivio {
      * (ErrorePersistenzaException), ripristina la copia (rollback) e
      * propaga l'eccezione al chiamante.
      *
-     * Il metodo e' generico: `R` e' il tipo del risultato prodotto dalla
+     * Il metodo è generico: `R` è il tipo del risultato prodotto dalla
      * modifica (ad esempio l'aula inserita o le prenotazioni registrate),
      * che viene restituito al servizio senza conversioni.
      *
      * @pre `modifica != null`.
-     * @pre L'archivio e' stato caricato (vedi #caricaArchivio).
+     * @pre L'archivio è stato caricato (vedi #caricaArchivio).
      * @post In caso di successo l'archivio su file coincide con quello in
      *       memoria e #getUltimoSalvataggio restituisce un esito riuscito
      *       (FI6.1b).
-     * @post In caso di eccezione l'archivio in memoria e' identico a
+     * @post In caso di eccezione l'archivio in memoria è identico a
      *       quello precedente alla chiamata (FI6.3a).
-     * @post Se il salvataggio e' stato tentato, #getUltimoSalvataggio ne
+     * @post Se il salvataggio è stato tentato, #getUltimoSalvataggio ne
      *       restituisce l'esito, riuscito o no.
-     * @post Se la modifica viene rifiutata il salvataggio non e' tentato e
+     * @post Se la modifica viene rifiutata il salvataggio non è tentato e
      *       #getUltimoSalvataggio restituisce lo stesso esito di prima della
      *       chiamata.
      *
@@ -162,7 +162,7 @@ public class GestoreArchivio {
             risultato = modifica.applica(archivio);
         } catch (OperazioneRifiutataException | RuntimeException e) {
             // Modifica rifiutata (o interrotta da un errore imprevisto): si annulla quanto applicato.
-            // Il salvataggio non e' stato tentato, quindi ultimoSalvataggio non cambia.
+            // Il salvataggio non è stato tentato, quindi ultimoSalvataggio non cambia.
             archivio = copiaDiSicurezza;
             throw e;
         }
@@ -188,7 +188,7 @@ public class GestoreArchivio {
      * all'interfaccia, che lo mostra nella barra di stato (FI6.1d,
      * IU1.1b).
      *
-     * @return L'esito dell'ultimo salvataggio, oppure null se non e'
+     * @return L'esito dell'ultimo salvataggio, oppure null se non è
      *         ancora stato tentato alcun salvataggio.
      */
     public EsitoSalvataggio getUltimoSalvataggio() {

@@ -1,13 +1,12 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
+/**
+ * @file PianificatoreSerieTest.java
+ * @brief Test di unità della classe PianificatoreSerie.
+ *
+ * @author Gruppo 21 (Piro, Salerno, Rizzi, Viggiano)
+ * @date 04/12/2026
+ * @version 1.0
  */
 
-/**
- *
- * @author rizzi
- */
 package prenotazioneaule.logica;
 
 import java.time.LocalDate;
@@ -30,7 +29,7 @@ import prenotazioneaule.modello.TipoAttivita;
 import prenotazioneaule.modello.TipoConflitto;
 
 /**
- * @brief Test di unita' della classe PianificatoreSerie.
+ * @brief Test di unità della classe PianificatoreSerie.
  *
  * Casi di test black-box ricavati dal contratto di generaOccorrenze:
  * - precondizioni: parametri non null, dati ricorrenti e validi (i casi
@@ -38,7 +37,7 @@ import prenotazioneaule.modello.TipoConflitto;
  * - postcondizioni (oracolo): date settimanali dalla prima occorrenza alla
  *   data di termine inclusa, giorni non didattici scartati, occorrenze
  *   senza conflitti complete di codice e serie, conflitti riportati nel
- *   piano, ammissibilita' (occorrenze generate tra 1 e 30, date in
+ *   piano, ammissibilità (occorrenze generate tra 1 e 30, date in
  *   conflitto non oltre il 20%), archivio senza prenotazioni aggiunte o
  *   rimosse, codici univoci.
  *
@@ -52,16 +51,16 @@ import prenotazioneaule.modello.TipoConflitto;
  *   soglia), data con due conflitti (aula e docente) contata una volta;
  * - prenotazioni escluse: vuota, contenente la prenotazione in conflitto.
  *
- * Si usano il VerificatoreConflitti e il CalendarioAccademico reali, gia'
+ * Si usano il VerificatoreConflitti e il CalendarioAccademico reali, già
  * verificati dai rispettivi test (approccio bottom-up). Le date sono fisse
- * e partono da lunedi' 01/03/2027, cosi' nessuna occorrenza cade di
+ * e partono da lunedì 01/03/2027, così nessuna occorrenza cade di
  * domenica, che il calendario considera sempre non didattica.
  *
  * @see PianificatoreSerie
  */
 public class PianificatoreSerieTest {
 
-    /** Data della prima occorrenza (lunedi'). */
+    /** Data della prima occorrenza (lunedì). */
     private static final LocalDate INIZIO = LocalDate.of(2027, 3, 1);
 
     // Oggetti della fixture, ricreati prima di ogni test da setUp().
@@ -75,7 +74,7 @@ public class PianificatoreSerieTest {
 
     /**
      * @brief Fixture: archivio vuoto, un'aula, due docenti e un
-     *        pianificatore con calendario privo di festivita'.
+     *        pianificatore con calendario privo di festività.
      */
     @BeforeEach
     public void setUp() {
@@ -128,7 +127,7 @@ public class PianificatoreSerieTest {
     }
 
     /**
-     * @brief Metodo di supporto: pianificatore con le festivita' indicate.
+     * @brief Metodo di supporto: pianificatore con le festività indicate.
      *
      * @param[in] festivi Date non didattiche.
      * @return Il pianificatore.
@@ -138,12 +137,8 @@ public class PianificatoreSerieTest {
         return new PianificatoreSerie(new CalendarioAccademico(giorni), verificatore);
     }
 
-    // ------------------------------------------------------------------
-    // Generazione delle date
-    // ------------------------------------------------------------------
-
     /**
-     * UTCn.1 - Serie tipica senza festivita' ne' conflitti, con data di
+     * UTCn.1 - Serie tipica senza festività né conflitti, con data di
      * termine allineata alla cadenza (inclusa).
      *
      * Test items: generaOccorrenze.
@@ -236,7 +231,7 @@ public class PianificatoreSerieTest {
      */
     @Test
     public void testDataTermineNonAllineata() {
-        // Input: data di termine a meta' della seconda settimana.
+        // Input: data di termine a metà della seconda settimana.
         PianoSerie piano = pianificatore.generaOccorrenze(serieFinoA(INIZIO.plusDays(10)), archivio,
                 Collections.<Prenotazione>emptyList());
 
@@ -251,7 +246,7 @@ public class PianificatoreSerieTest {
      * Test items: generaOccorrenze.
      * Input: serie di 4 settimane; calendario con l'08/03/2027 festivo.
      * Oracle: 3 occorrenze valide (01, 15, 22 marzo); la data festiva non
-     *         e' ne' un'occorrenza ne' un conflitto; percentuale 0, piano
+     *         è né un'occorrenza né un conflitto; percentuale 0, piano
      *         ammissibile.
      */
     @Test
@@ -260,7 +255,7 @@ public class PianificatoreSerieTest {
         PianoSerie piano = pianificatoreConFestivi(settimana(1)).generaOccorrenze(
                 serieFinoA(settimana(3)), archivio, Collections.<Prenotazione>emptyList());
 
-        // Oracle: la data festiva e' saltata senza contare come conflitto.
+        // Oracle: la data festiva è saltata senza contare come conflitto.
         assertEquals(3, piano.getOccorrenzeValide().size());
         assertEquals(INIZIO, piano.getOccorrenzeValide().get(0).getFascia().getData());
         assertEquals(settimana(2), piano.getOccorrenzeValide().get(1).getFascia().getData());
@@ -275,7 +270,7 @@ public class PianificatoreSerieTest {
      *
      * Test items: generaOccorrenze.
      * Input: serie di 2 settimane; calendario con entrambe le date festive.
-     * Oracle: nessuna occorrenza ne' conflitto, percentuale 0, piano non
+     * Oracle: nessuna occorrenza né conflitto, percentuale 0, piano non
      *         ammissibile (UC13 flusso 9a).
      */
     @Test
@@ -290,10 +285,6 @@ public class PianificatoreSerieTest {
         assertEquals(0.0, piano.getPercentualeConflitti());
         assertFalse(piano.isValido());
     }
-
-    // ------------------------------------------------------------------
-    // Limite di 30 occorrenze generate
-    // ------------------------------------------------------------------
 
     /**
      * UTCn.7 - 30 occorrenze generate (valore limite ammesso).
@@ -348,10 +339,6 @@ public class PianificatoreSerieTest {
         assertTrue(piano.isValido());
     }
 
-    // ------------------------------------------------------------------
-    // Conflitti e soglia del 20%
-    // ------------------------------------------------------------------
-
     /**
      * UTCn.10 - Date in conflitto esattamente al 20% (valore limite ammesso).
      *
@@ -364,7 +351,7 @@ public class PianificatoreSerieTest {
      */
     @Test
     public void testConflittiVentiPerCento() {
-        // Input: una data su cinque e' in conflitto.
+        // Input: una data su cinque è in conflitto.
         Prenotazione esistente = registraEsistente("E1", bianchi, settimana(2));
 
         PianoSerie piano = pianificatore.generaOccorrenze(serieFinoA(settimana(4)), archivio,
@@ -390,7 +377,7 @@ public class PianificatoreSerieTest {
      */
     @Test
     public void testConflittiOltreSoglia() {
-        // Input: una data su quattro e' in conflitto.
+        // Input: una data su quattro è in conflitto.
         registraEsistente("E1", bianchi, settimana(2));
 
         PianoSerie piano = pianificatore.generaOccorrenze(serieFinoA(settimana(3)), archivio,
@@ -460,7 +447,7 @@ public class PianificatoreSerieTest {
      */
     @Test
     public void testPrenotazioneEsclusa() {
-        // Input: la prenotazione in conflitto e' tra quelle da ignorare.
+        // Input: la prenotazione in conflitto è tra quelle da ignorare.
         Prenotazione esistente = registraEsistente("E1", bianchi, settimana(2));
 
         PianoSerie piano = pianificatore.generaOccorrenze(serieFinoA(settimana(3)), archivio,
@@ -471,10 +458,6 @@ public class PianificatoreSerieTest {
         assertTrue(piano.getConflitti().isEmpty());
         assertTrue(piano.isValido());
     }
-
-    // ------------------------------------------------------------------
-    // Postcondizioni sull'archivio
-    // ------------------------------------------------------------------
 
     /**
      * UTCn.15 - Nessuna prenotazione aggiunta o rimossa dall'archivio.
@@ -505,7 +488,7 @@ public class PianificatoreSerieTest {
      * Test items: generaOccorrenze, Archivio#generaCodicePrenotazione.
      * Input: serie di 4 settimane; poi si genera un nuovo codice di
      *        prenotazione dall'archivio.
-     * Oracle: il nuovo codice e' diverso dai codici delle 4 occorrenze.
+     * Oracle: il nuovo codice è diverso dai codici delle 4 occorrenze.
      */
     @Test
     public void testCodiciSuccessiviUnivoci() {

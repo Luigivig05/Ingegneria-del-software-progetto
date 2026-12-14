@@ -3,7 +3,7 @@
  * @brief Esito di un'operazione completata, restituito all'interfaccia
  *        grafica.
  *
- * Oggetto di esito del package logica: e' il valore restituito dai
+ * Oggetto di esito del package logica: è il valore restituito dai
  * metodi di ServizioAule, ServizioDocenti e ServizioPrenotazioni che
  * modificano l'archivio. Raccoglie in un unico oggetto immutabile tutto
  * cio' che l'interfaccia deve mostrare al Segretario dopo l'operazione,
@@ -44,7 +44,7 @@ import prenotazioneaule.modello.Conflitto;
  * delle viste. Le date saltate e il mancato invio dell'e-mail sono
  * invece comunicati con una finestra di dialogo tramite GestoreMessaggi.
  *
- * @invariant `getEsitoSalvataggio().isRiuscito()` e' true.
+ * @invariant `getEsitoSalvataggio().isRiuscito()` è true.
  * @invariant #getConflitti non restituisce mai null.
  *
  * @see EsitoSalvataggio
@@ -63,7 +63,7 @@ public class EsitoOperazione {
      * @pre `messaggio != null` e non vuoto.
      * @pre `esitoSalvataggio != null` e `esitoSalvataggio.isRiuscito()`.
      * @pre `conflitti != null`.
-     * @post I getter restituiscono i valori ricevuti; l'esito non puo'
+     * @post I getter restituiscono i valori ricevuti; l'esito non può
      *       piu' essere modificato.
      *
      * @param[in] messaggio Messaggio di conferma per il Segretario,
@@ -74,7 +74,7 @@ public class EsitoOperazione {
      *            file, prodotto da GestoreArchivio#esegui.
      * @param[in] conflitti Date saltate per conflitto, ciascuna con il
      *            tipo di sovrapposizione (aula occupata o docente
-     *            impegnato); lista vuota se nessuna data e' stata saltata
+     *            impegnato); lista vuota se nessuna data è stata saltata
      *            o se l'operazione non riguarda una serie ricorrente.
      * @param[in] esitoNotifica Esito della registrazione delle e-mail
      *            (vedi GestoreNotifiche#generaERegistra), oppure null se
@@ -122,7 +122,7 @@ public class EsitoOperazione {
      * superano il 20%. L'interfaccia le mostra con il relativo tipo di
      * sovrapposizione tramite GestoreMessaggi (IU3.2).
      *
-     * @return La lista dei conflitti; vuota se nessuna data e' stata
+     * @return La lista dei conflitti; vuota se nessuna data è stata
      *         saltata o se l'operazione non riguarda una serie. Mai null.
      */
     public List<Conflitto> getConflitti() {
@@ -132,8 +132,8 @@ public class EsitoOperazione {
     /**
      * @brief Restituisce l'esito delle notifiche e-mail.
      *
-     * Se l'esito e' negativo, l'interfaccia avvisa il Segretario che
-     * l'operazione e' stata completata ma l'e-mail non e' stata inviata
+     * Se l'esito è negativo, l'interfaccia avvisa il Segretario che
+     * l'operazione è stata completata ma l'e-mail non è stata inviata
      * (UC17 flusso 4c; FI3.6b, FI4.4b, FI7.4b).
      *
      * @return L'esito delle notifiche, oppure null se l'operazione non

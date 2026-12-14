@@ -28,12 +28,12 @@ import prenotazioneaule.modello.*;
  * generato dall'archivio solo al momento della registrazione (FI3.5a).
  * Il significato dei campi dipende dall'operazione:
  * - inserimento singolo (ServizioPrenotazioni#inserisciSingola):
- *   `ricorrente` e' false e la fascia e' quella della prenotazione;
+ *   `ricorrente` è false e la fascia è quella della prenotazione;
  * - inserimento ricorrente (ServizioPrenotazioni#inserisciRicorrente):
- *   `ricorrente` e' true, la fascia e' quella della prima occorrenza e
+ *   `ricorrente` è true, la fascia è quella della prima occorrenza e
  *   la data di termine chiude la serie (FI3.3a);
  * - occorrenza di una serie (PianificatoreSerie#generaOccorrenze): la
- *   fascia e' quella della singola occorrenza generata, che viene
+ *   fascia è quella della singola occorrenza generata, che viene
  *   confrontata con le prenotazioni esistenti;
  * - modifica (ServizioPrenotazioni#modificaOccorrenza e
  *   ServizioPrenotazioni#modificaSerieFutura): aula e docente sono
@@ -70,7 +70,7 @@ public class DatiPrenotazione {
     public static final String CAMPO_AULA = "aula";
 
     /**
-     * @brief Identificativo del campo denominazione dell'attivita'
+     * @brief Identificativo del campo denominazione dell'attività
      *        utilizzato nella validazione dei dati.
      *
      * @see ErroriValidazione
@@ -78,7 +78,7 @@ public class DatiPrenotazione {
     public static final String CAMPO_DENOMINAZIONE = "denominazione";
 
     /**
-     * @brief Identificativo del campo tipologia di attivita' utilizzato
+     * @brief Identificativo del campo tipologia di attività utilizzato
      *        nella validazione dei dati.
      *
      * @see ErroriValidazione
@@ -135,18 +135,18 @@ public class DatiPrenotazione {
      *
      * @post I getter restituiscono i valori ricevuti, senza modifiche.
      *
-     * @param[in] docente Docente responsabile dell'attivita'.
+     * @param[in] docente Docente responsabile dell'attività.
      * @param[in] aula Aula da prenotare.
-     * @param[in] denominazioneAttivita Denominazione dell'attivita'
+     * @param[in] denominazioneAttivita Denominazione dell'attività
      *            (es. nome del corso o titolo del seminario).
-     * @param[in] tipoAttivita Tipologia di attivita' (Lezione, Esame,
+     * @param[in] tipoAttivita Tipologia di attività (Lezione, Esame,
      *            Seminario o Altro, FI3.1f).
      * @param[in] fasciaOraria Data, ora di inizio e ora di fine della
      *            prenotazione; per una serie, della prima occorrenza.
      * @param[in] ricorrente true per una prenotazione ricorrente
      *            settimanale, false per una prenotazione singola.
      * @param[in] dataFineRicorrenza Data di termine della serie, inclusa;
-     *            null se `ricorrente` e' false.
+     *            null se `ricorrente` è false.
      */
     public DatiPrenotazione(Docente docente, Aula aula, String denominazioneAttivita,
                             TipoAttivita tipoAttivita, FasciaOraria fasciaOraria,
@@ -165,23 +165,23 @@ public class DatiPrenotazione {
      *
      * I dati sono validi se sono rispettate tutte le condizioni:
      * - docente, aula, tipologia e fascia oraria sono specificati e la
-     *   denominazione non e' vuota (FI3.2a);
+     *   denominazione non è vuota e contiene almeno una lettera o una cifra (FI3.2a, ED3.1);
      * - gli orari della fascia sono ore intere e formano un intervallo
      *   valido tra le 08:00 e le 18:00, con ora di fine successiva
      *   all'ora di inizio nella stessa giornata (FI3.2b, IU4.3);
-     * - l'inizio della fascia e' strettamente successivo al momento
-     *   corrente: un inizio gia' trascorso o coincidente con l'istante
-     *   attuale e' rifiutato (FI3.2c, FI7.3b);
-     * - se `ricorrente` e' true, la data di termine e' specificata e non
-     *   e' precedente alla data della fascia (FI3.3a, FI3.3b).
+     * - l'inizio della fascia è strettamente successivo al momento
+     *   corrente: un inizio già trascorso o coincidente con l'istante
+     *   attuale è rifiutato (FI3.2c, FI7.3b);
+     * - se `ricorrente` è true, la data di termine è specificata e non
+     *   è precedente alla data della fascia (FI3.3a, FI3.3b).
      *
      * Non controlla i giorni festivi o di sospensione didattica, le
-     * sovrapposizioni ne' i limiti delle serie (vedi la descrizione
+     * sovrapposizioni nè i limiti delle serie (vedi la descrizione
      * della classe).
      *
-     * Ogni errore e' associato al campo a cui si riferisce:
+     * Ogni errore è associato al campo a cui si riferisce:
      * - #CAMPO_DOCENTE, #CAMPO_AULA, #CAMPO_TIPO: valore non specificato;
-     * - #CAMPO_DENOMINAZIONE: denominazione null o composta da soli spazi;
+     * - #CAMPO_DENOMINAZIONE: denominazione null, composta da soli spazi o priva di lettere e cifre;
      * - #CAMPO_DATA: fascia oraria non specificata (o senza data), oppure
      *   data precedente alla data corrente;
      * - #CAMPO_ORA_INIZIO: ora di inizio mancante, non intera, precedente
@@ -193,9 +193,9 @@ public class DatiPrenotazione {
      * - #CAMPO_DATA_FINE_RICORRENZA: per una prenotazione ricorrente, data
      *   di termine non specificata o precedente alla data della fascia.
      *
-     * Per ciascun campo e' riportato al massimo un errore. La data di
-     * termine coincidente con la data della fascia e' ammessa (serie di
-     * una sola occorrenza); se `ricorrente` e' false la data di termine non
+     * Per ciascun campo è riportato al massimo un errore. La data di
+     * termine coincidente con la data della fascia è ammessa (serie di
+     * una sola occorrenza); se `ricorrente` è false la data di termine non
      * viene controllata.
      *
      * @post I dati non vengono modificati.
@@ -211,17 +211,22 @@ public class DatiPrenotazione {
         ErroriValidazione errori = new ErroriValidazione();
         // I controlli seguono l'ordine dei campi nel modulo, cosi' i messaggi compaiono nello stesso ordine.
         if (docente == null) {
-            errori.aggiungi(CAMPO_DOCENTE, "Il docente responsabile e' obbligatorio.");
+            errori.aggiungi(CAMPO_DOCENTE, "Il docente responsabile è obbligatorio.");
         }
         if (aula == null) {
-            errori.aggiungi(CAMPO_AULA, "L'aula e' obbligatoria.");
+            errori.aggiungi(CAMPO_AULA, "L'aula è obbligatoria.");
         }
-        // Una denominazione composta da soli spazi conta come non compilata (come in Aula e Docente).
+        
+        // Una denominazione di soli spazi conta come non compilata; senza lettere (es. "1", "...") non e' valida.
         if (denominazioneAttivita == null || denominazioneAttivita.trim().isEmpty()) {
             errori.aggiungi(CAMPO_DENOMINAZIONE, "La denominazione dell'attivita' e' obbligatoria.");
+        } else if (!contieneLettera(denominazioneAttivita)) {
+            errori.aggiungi(CAMPO_DENOMINAZIONE,
+                    "La denominazione dell'attivita' deve contenere almeno una lettera.");
         }
+        
         if (tipoAttivita == null) {
-            errori.aggiungi(CAMPO_TIPO, "La tipologia di attivita' e' obbligatoria.");
+            errori.aggiungi(CAMPO_TIPO, "La tipologia di attività è obbligatoria.");
         }
 
         if (fasciaOraria == null || fasciaOraria.getData() == null) {
@@ -237,7 +242,7 @@ public class DatiPrenotazione {
             } else if (fasciaOraria != null && fasciaOraria.getData() != null
                     && dataFineRicorrenza.isBefore(fasciaOraria.getData())) {
                 errori.aggiungi(CAMPO_DATA_FINE_RICORRENZA,
-                        "La data di termine non puo' essere precedente alla data della prima occorrenza.");
+                        "La data di termine non può essere precedente alla data della prima occorrenza.");
             }
         }
         return errori;
@@ -250,11 +255,11 @@ public class DatiPrenotazione {
      * Metodo di supporto di #verifica. Prima controlla ciascun orario da
      * solo (presenza, ora intera, orario di apertura); se entrambi sono
      * corretti, controlla che l'ora di fine sia successiva all'ora di
-     * inizio. Infine controlla che l'inizio della fascia non sia gia'
+     * inizio. Infine controlla che l'inizio della fascia non sia già
      * trascorso rispetto al momento corrente.
      *
      * @pre errori != null && fasciaOraria != null && fasciaOraria.getData() != null
-     * @post Su #CAMPO_DATA, #CAMPO_ORA_INIZIO e #CAMPO_ORA_FINE e' registrato
+     * @post Su #CAMPO_DATA, #CAMPO_ORA_INIZIO e #CAMPO_ORA_FINE è registrato
      *       al massimo un errore ciascuno; i dati non vengono modificati.
      *
      * @param[in,out] errori Contenitore in cui registrare gli errori rilevati.
@@ -266,8 +271,8 @@ public class DatiPrenotazione {
         LocalTime oraInizio = fasciaOraria.getOraInizio();
         LocalTime oraFine = fasciaOraria.getOraFine();
 
-        // Ogni orario e' controllato da solo, cosi' l'errore compare accanto al campo da correggere.
-        // L'inizio puo' valere al massimo 17:00, perche' la fascia deve chiudersi entro le 18:00.
+        // Ogni orario è controllato da solo, cosi' l'errore compare accanto al campo da correggere.
+        // L'inizio può valere al massimo 17:00, perchè la fascia deve chiudersi entro le 18:00.
         if (oraInizio == null) {
             errori.aggiungi(CAMPO_ORA_INIZIO, "Indicare l'ora di inizio.");
         } else if (!isOraIntera(oraInizio) || oraInizio.isBefore(FasciaOraria.ORA_APERTURA)
@@ -275,7 +280,7 @@ public class DatiPrenotazione {
             errori.aggiungi(CAMPO_ORA_INIZIO, "L'ora di inizio deve essere un'ora intera dalle 08:00 alle 17:00.");
         }
 
-        // La fine puo' valere al minimo 09:00, perche' la fascia deve iniziare dalle 08:00.
+        // La fine può valere al minimo 09:00, perchè la fascia deve iniziare dalle 08:00.
         if (oraFine == null) {
             errori.aggiungi(CAMPO_ORA_FINE, "Indicare l'ora di fine.");
         } else if (!isOraIntera(oraFine) || oraFine.isAfter(FasciaOraria.ORA_CHIUSURA)
@@ -291,18 +296,30 @@ public class DatiPrenotazione {
         }
 
         // L'inizio deve essere strettamente successivo al momento corrente (FI3.2c, FI7.3b):
-        // se la data e' passata l'errore va sulla data, se e' oggi sull'ora di inizio.
+        // se la data è passata l'errore va sulla data, se è oggi sull'ora di inizio.
         LocalDateTime adesso = LocalDateTime.now();
         if (data.isBefore(adesso.toLocalDate())) {
-            errori.aggiungi(CAMPO_DATA, "La data non puo' essere precedente alla data odierna.");
+            errori.aggiungi(CAMPO_DATA, "La data non può essere precedente alla data odierna.");
         } else if (oraInizio != null && !LocalDateTime.of(data, oraInizio).isAfter(adesso)) {
-            // aggiungi non sovrascrive un errore gia' presente sull'ora di inizio.
-            errori.aggiungi(CAMPO_ORA_INIZIO, "L'ora di inizio e' gia' trascorsa.");
+            // aggiungi non sovrascrive un errore già presente sull'ora di inizio.
+            errori.aggiungi(CAMPO_ORA_INIZIO, "L'ora di inizio è già trascorsa.");
         }
     }
 
+    
+    private static boolean contieneLettera(String testo) {
+        // La denominazione deve contenere almeno una lettera: "esame1" e' valida, "1" o "..." no.
+        // Cifre, spazi, trattini e lettere accentate restano ammessi accanto alle lettere.
+        for (int i = 0; i < testo.length(); i++) {
+            if (Character.isLetter(testo.charAt(i))) {
+                return true;
+            }
+        }
+        return false;
+    }
+        
     /**
-     * @brief Indica se un orario e' un'ora intera (es. 10:00 si', 10:30 no).
+     * @brief Indica se un orario è un'ora intera (es. 10:00 si', 10:30 no).
      *
      * @pre ora != null
      * @post Lo stato del sistema rimane invariato.
@@ -335,7 +352,7 @@ public class DatiPrenotazione {
     }
 
     /**
-     * @brief Restituisce la denominazione dell'attivita'.
+     * @brief Restituisce la denominazione dell'attività.
      *
      * @return La denominazione; non vuota se #verifica non ha rilevato
      *         errori.
@@ -345,7 +362,7 @@ public class DatiPrenotazione {
     }
 
     /**
-     * @brief Restituisce la tipologia di attivita'.
+     * @brief Restituisce la tipologia di attività.
      *
      * @return La tipologia; non null se #verifica non ha rilevato errori.
      */
@@ -378,7 +395,7 @@ public class DatiPrenotazione {
      * @brief Restituisce la data di termine della serie.
      *
      * @return La data di termine, inclusa nella serie (FI3.3c); null se
-     *         la prenotazione non e' ricorrente.
+     *         la prenotazione non è ricorrente.
      */
     public LocalDate getDataFineRicorrenza() {
         return dataFineRicorrenza;
