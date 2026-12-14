@@ -199,8 +199,8 @@ public class FinestraPrincipale {
         // Logo dell'applicazione in cima al menu, separato dalle sezioni da una linea
         Image logo = new Image(FinestraPrincipale.class.getResourceAsStream("immagini/logo.png"));
         ImageView vistaLogo = new ImageView(logo);
-        vistaLogo.setFitWidth(64);
-        vistaLogo.setFitHeight(64);
+        vistaLogo.setFitWidth(96);
+        vistaLogo.setFitHeight(96);
         vistaLogo.setSmooth(true);
         HBox boxLogo = new HBox(vistaLogo);
         boxLogo.setAlignment(Pos.CENTER);
