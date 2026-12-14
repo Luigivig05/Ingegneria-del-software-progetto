@@ -1,13 +1,13 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 
 /**
+ * @file DatiPrenotazioneTest.java
+ * @brief Test di unita' della classe DatiPrenotazione.
  *
- * @author rizzi
+ * @author Gruppo 21 (Piro, Salerno, Rizzi, Viggiano)
+ * @date 04/12/2026
+ * @version 1.0
  */
+
 package prenotazioneaule.logica;
 
 import java.time.LocalDate;
@@ -33,7 +33,9 @@ import prenotazioneaule.modello.TipoAttivita;
  *
  * Classi di equivalenza e valori limite:
  * - docente, aula, tipologia: presenti (validi) / null (non validi);
- * - denominazione: testo (valido) / null, vuota, solo spazi (non validi);
+ * - denominazione: testo con almeno una lettera, anche con cifre e
+ *   trattini (valido) / null, vuota, solo spazi, solo cifre, solo
+ *   simboli (non validi); 
  * - fascia: presente (valida) / null (non valida);
  * - data della fascia: futura (valida) / ieri (limite, non valida);
  * - orari: 09-11, 08-18 (limiti di apertura e chiusura) (validi) / inizio
@@ -356,6 +358,76 @@ public class DatiPrenotazioneTest {
         assertTrue(haErrore(dati.verifica(), DatiPrenotazione.CAMPO_DENOMINAZIONE));
     }
 
+    
+    /**
+     * UTCn.12a - Denominazione composta solo da punteggiatura o simboli.
+     *
+     * Test items: verifica().
+     * Input: denominazione "...--", altri dati validi.
+     * Oracle: errore sul campo CAMPO_DENOMINAZIONE.
+     */
+    @Test
+    public void testVerificaDenominazioneSoloSimboli() {
+        // Input: denominazione senza lettere.
+        DatiPrenotazione dati = new DatiPrenotazione(docente, aula, "...--",
+                TipoAttivita.LEZIONE, fasciaValida, false, null);
+
+        // Oracle: errore sul campo denominazione.
+        assertTrue(haErrore(dati.verifica(), DatiPrenotazione.CAMPO_DENOMINAZIONE));
+    }
+
+    /**
+     * UTCn.12b - Denominazione composta da sole cifre.
+     *
+     * Test items: verifica().
+     * Input: denominazione "1", altri dati validi.
+     * Oracle: errore sul campo CAMPO_DENOMINAZIONE.
+     */
+    @Test
+    public void testVerificaDenominazioneSoloCifre() {
+        // Input: denominazione senza lettere.
+        DatiPrenotazione dati = new DatiPrenotazione(docente, aula, "1",
+                TipoAttivita.LEZIONE, fasciaValida, false, null);
+
+        // Oracle: errore sul campo denominazione.
+        assertTrue(haErrore(dati.verifica(), DatiPrenotazione.CAMPO_DENOMINAZIONE));
+    }
+
+    /**
+     * UTCn.12c - Denominazione con lettere e cifre attaccate (valida).
+     *
+     * Test items: verifica().
+     * Input: denominazione "esame1", altri dati validi.
+     * Oracle: nessun errore sul campo CAMPO_DENOMINAZIONE.
+     */
+    @Test
+    public void testVerificaDenominazioneLettereECifre() {
+        // Input: denominazione con almeno una lettera e una cifra.
+        DatiPrenotazione dati = new DatiPrenotazione(docente, aula, "esame1",
+                TipoAttivita.ESAME, fasciaValida, false, null);
+
+        // Oracle: nessun errore sul campo denominazione.
+        assertFalse(haErrore(dati.verifica(), DatiPrenotazione.CAMPO_DENOMINAZIONE));
+    }
+
+    /**
+     * UTCn.12d - Denominazione con trattini e cifre (valida).
+     *
+     * Test items: verifica().
+     * Input: denominazione "Esame OOP - I appello 2027", altri dati validi.
+     * Oracle: nessun errore sul campo CAMPO_DENOMINAZIONE.
+     */
+    @Test
+    public void testVerificaDenominazioneConTrattiniECifre() {
+        // Input: denominazione con lettere, cifre, spazi e trattino.
+        DatiPrenotazione dati = new DatiPrenotazione(docente, aula, "Esame OOP - I appello 2027",
+                TipoAttivita.ESAME, fasciaValida, false, null);
+
+        // Oracle: nessun errore sul campo denominazione.
+        assertFalse(haErrore(dati.verifica(), DatiPrenotazione.CAMPO_DENOMINAZIONE));
+    }
+    
+    
     /**
      * UTCn.13 - Tipologia non specificata.
      *
