@@ -17,37 +17,55 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
+import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.SimpleStringProperty;
-import javafx.beans.value.ChangeListener;
-import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
-import javafx.event.ActionEvent;
-import javafx.event.EventHandler;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Alert.AlertType;
+import javafx.geometry.Side;
+import javafx.scene.Node;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
-import javafx.scene.control.ButtonBar.ButtonData;
-import javafx.scene.control.ButtonType;
-import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.ContextMenu;
+import javafx.scene.control.DateCell;
 import javafx.scene.control.DatePicker;
-import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
+import javafx.scene.control.ListView;
+import javafx.scene.control.MenuItem;
 import javafx.scene.control.RadioButton;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import javafx.scene.control.ToggleGroup;
+import javafx.scene.effect.DropShadow;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
+import javafx.stage.StageStyle;
+import javafx.stage.Window;
+import javafx.util.Callback;
+import javafx.util.StringConverter;
 import prenotazioneaule.logica.*;
 import prenotazioneaule.modello.*;
 import prenotazioneaule.persistenza.ErrorePersistenzaException;
@@ -73,6 +91,48 @@ import prenotazioneaule.persistenza.ErrorePersistenzaException;
  * @see BarraStato
  */
 public class SchermataPrenotazioni extends VBox {
+
+    // ---------- Stili ricavati dal prototipo HTML (palette Tailwind slate / blue / rose / amber) ----------
+    private static final String STILE_TITOLO =
+            "-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #0f172a;";
+    private static final String STILE_INTESTAZIONE =
+            "-fx-border-color: transparent transparent #e2e8f0 transparent; -fx-border-width: 0 0 1 0; "
+            + "-fx-padding: 0 0 16 0;";
+    private static final String STILE_BTN_PRIMARIO =
+            "-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-size: 13px; -fx-font-weight: bold; "
+            + "-fx-padding: 8 16 8 16; -fx-background-radius: 12; -fx-cursor: hand;";
+    private static final String STILE_BTN_SECONDARIO =
+            "-fx-background-color: white; -fx-text-fill: #334155; -fx-font-size: 13px; -fx-font-weight: 500; "
+            + "-fx-padding: 8 14 8 14; -fx-background-radius: 12; -fx-border-color: #cbd5e1; "
+            + "-fx-border-radius: 12; -fx-cursor: hand;";
+    private static final String STILE_BTN_PERICOLO =
+            "-fx-background-color: #fff1f2; -fx-text-fill: #be123c; -fx-font-size: 13px; -fx-font-weight: 500; "
+            + "-fx-padding: 8 14 8 14; -fx-background-radius: 12; -fx-border-color: #fecdd3; "
+            + "-fx-border-radius: 12; -fx-cursor: hand;";
+    private static final String STILE_BTN_SCURO =
+            "-fx-background-color: #1e293b; -fx-text-fill: white; -fx-font-size: 13px; -fx-font-weight: bold; "
+            + "-fx-padding: 8 16 8 16; -fx-background-radius: 12; -fx-cursor: hand;";
+    private static final String STILE_PANNELLO =
+            "-fx-background-color: #f8fafc; -fx-border-color: #e2e8f0; -fx-border-radius: 16; "
+            + "-fx-background-radius: 16;";
+    private static final String STILE_ETICHETTA_CAMPO =
+            "-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #334155;";
+    private static final String STILE_INPUT =
+            "-fx-background-color: white; -fx-border-color: #cbd5e1; -fx-border-radius: 12; "
+            + "-fx-background-radius: 12; -fx-font-size: 13px;";
+    private static final String STILE_INPUT_BLOCCATO =
+            "-fx-background-color: #f1f5f9; -fx-text-fill: #475569; -fx-border-color: #cbd5e1; "
+            + "-fx-border-radius: 12; -fx-background-radius: 12; -fx-font-size: 13px; -fx-opacity: 1;";
+    private static final String STILE_ERRORE_CAMPO = "-fx-text-fill: #e11d48; -fx-font-size: 11px;";
+    private static final String STILE_AULA_NORMALE =
+            "-fx-background-color: white; -fx-border-color: #e2e8f0; -fx-border-radius: 8; "
+            + "-fx-background-radius: 8; -fx-padding: 7 10 7 10; -fx-cursor: hand;";
+    private static final String STILE_AULA_SELEZIONATA =
+            "-fx-background-color: #eff6ff; -fx-border-color: #2563eb; -fx-border-radius: 8; "
+            + "-fx-background-radius: 8; -fx-padding: 7 10 7 10; -fx-cursor: hand;";
+    private static final String AMBITO_SOLO_OCCORRENZA = "Solo questa occorrenza";
+    private static final String AMBITO_SERIE_FUTURA = "Tutte le occorrenze future della serie";
+
     private ServizioPrenotazioni servizioPrenotazioni;
     private ServizioDisponibilita servizioDisponibilita;
     private ServizioAule servizioAule;
@@ -81,6 +141,16 @@ public class SchermataPrenotazioni extends VBox {
     private Prenotazione prenotazioneSelezionata;
     private boolean flagRicorrenza;
     private LocalDate dataFineRicorrenza;
+
+    // Vista A: elenco e filtri; Vista B: percorso guidato / modifica con diario settimanale
+    private VBox vistaElenco;
+    private VBox vistaPercorsoGuidato;
+    private ScrollPane scrollPercorsoGuidato;
+
+    // Visibilita' di package: il pulsante e' attivato da FinestraPrincipale (Home -> "+ Nuova prenotazione")
+    Button btnNuovaPrenotazione;
+    private Button btnModifica;
+    private Button btnCancella;
 
     private TableView<Prenotazione> tabellaPrenotazioni;
     private Label lblTabellaVuota;
@@ -91,23 +161,45 @@ public class SchermataPrenotazioni extends VBox {
     private DatePicker dpFiltroData;
     private ComboBox<LocalTime> cmbFiltroOraDa;
     private ComboBox<LocalTime> cmbFiltroOraA;
+    private Label lblErroreFiltroOrario;
 
-    private Button btnModifica;
-    private Button btnCancella;
+    // Filtri attivi: tipo e data passano da FiltroPrenotazioni, aula/docente (testo) e fascia
+    // oraria (sovrapposizione, FI5.2d) sono applicati sull'elenco restituito
+    private FiltroPrenotazioni filtroCorrente;
+    private String testoFiltroAula;
+    private String testoFiltroDocente;
+    private LocalTime oraFiltroDa;
+    private LocalTime oraFiltroA;
+
+    private Label lblTitoloPercorso;
+    private VBox boxPassaggio1;
+    private VBox boxPassaggio2;
+    private GridPane contenitoreEdifici;
+    private VBox barraModifica;
+    private VBox contenitoreDiario;
+
+    // Barra di modifica della prenotazione futura (IU2.6a-c)
+    private Label lblCodiceModifica;
+    private TextField txtAulaModifica;
+    private TextField txtDocenteModifica;
+    private ComboBox<TipoAttivita> cmbTipoModifica;
+    private TextField txtDenominazioneModifica;
+    private HBox boxAmbitoSerie;
+    private ComboBox<String> cmbAmbitoSerie;
 
     private Aula aulaCorrenteDiario;
-    private Docente docenteCorrenteDiario;
-    private LocalDate dataRiferimentoDiario;
-    private LocalDate dataSlotSelezionata;
-    private LocalTime oraInizioSlotSelezionata;
-    private LocalTime oraFineSlotSelezionata;
-    private boolean modalitaModificaDiario;
 
-    private TextField txtDataModuloAttivo;
-    private TextField txtOraInizioModuloAttivo;
-    private ComboBox<LocalTime> cmbOraFineModuloAttivo;
-    private CheckBox chkRicorrenteModuloAttivo;
-    private DatePicker dpFineRicorrenzaModuloAttivo;
+    // Visibilita' di package: usati da SchermataDiarioSettimanale (settimana, docente,
+    // slot scelto e campi della barra di modifica da aggiornare quando si sceglie uno slot)
+    Docente docenteCorrenteDiario;
+    LocalDate dataRiferimentoDiario;
+    TextField txtDataModuloAttivo;
+    TextField txtOraInizioModuloAttivo;
+    ComboBox<LocalTime> cmbOraFineModuloAttivo;
+    LocalDate dataSlotSelezionata;
+    LocalTime oraInizioSlotSelezionata;
+    LocalTime oraFineSlotSelezionata;
+    boolean modalitaModificaDiario;
 
     /**
      * @brief Costruttore della schermata prenotazioni con i servizi e la barra di stato.
@@ -137,552 +229,969 @@ public class SchermataPrenotazioni extends VBox {
         this.prenotazioneSelezionata = null;
         this.flagRicorrenza = false;
         this.dataFineRicorrenza = null;
+        this.filtroCorrente = new FiltroPrenotazioni(null, null, null, null, null, null);
 
         setSpacing(16);
-        setPadding(new Insets(20));
-
-        // Intestazione e pulsanti principali
-        Label titoloPagina = new Label("Prenotazioni");
-        titoloPagina.setStyle("-fx-font-size: 22px; -fx-font-weight: bold;");
-        titoloPagina.setMaxWidth(Double.MAX_VALUE);
-        HBox.setHgrow(titoloPagina, Priority.ALWAYS);
-
-        Button btnNuovaPrenotazione = new Button("+ Nuova prenotazione");
-        btnNuovaPrenotazione.setStyle(
-                "-fx-background-color: #1d63dc; -fx-text-fill: white; " +
-                "-fx-font-weight: bold; -fx-padding: 8 16 8 16;");
-
-        this.btnModifica = new Button("Modifica");
-        this.btnModifica.setStyle("-fx-padding: 8 14 8 14;");
-        this.btnModifica.setDisable(true);
-
-        this.btnCancella = new Button("Cancella");
-        this.btnCancella.setStyle("-fx-text-fill: #dc2626; -fx-padding: 8 14 8 14;");
-        this.btnCancella.setDisable(true);
-
-        HBox intestazione = new HBox(10, titoloPagina, btnNuovaPrenotazione, this.btnModifica, this.btnCancella);
-        intestazione.setAlignment(Pos.CENTER_LEFT);
-
-        // Barra filtri
-        Label lblFiltroAula = new Label("Filtra per Aula (codice o nome)");
-        lblFiltroAula.setStyle("-fx-font-size: 12px; -fx-font-weight: bold;");
-        this.txtFiltroAula = new TextField();
-        this.txtFiltroAula.setPromptText("Inizia a scrivere (es. F1, Ventre...)");
-        VBox boxAula = new VBox(4, lblFiltroAula, this.txtFiltroAula);
-        HBox.setHgrow(boxAula, Priority.ALWAYS);
-
-        Label lblFiltroDocente = new Label("Filtra per Docente (cognome o e-mail)");
-        lblFiltroDocente.setStyle("-fx-font-size: 12px; -fx-font-weight: bold;");
-        this.txtFiltroDocente = new TextField();
-        this.txtFiltroDocente.setPromptText("Inizia a scrivere (es. Ritrovato...)");
-        VBox boxDocente = new VBox(4, lblFiltroDocente, this.txtFiltroDocente);
-        HBox.setHgrow(boxDocente, Priority.ALWAYS);
-
-        Label lblFiltroTipo = new Label("Tipo Attività");
-        lblFiltroTipo.setStyle("-fx-font-size: 12px; -fx-font-weight: bold;");
-        this.cmbFiltroTipo = new ComboBox<>(FXCollections.observableArrayList(TipoAttivita.values()));
-        this.cmbFiltroTipo.setPromptText("Tutte le attività");
-        this.cmbFiltroTipo.setPrefWidth(210);
-        VBox boxTipo = new VBox(4, lblFiltroTipo, this.cmbFiltroTipo);
-
-        HBox rigaFiltri1 = new HBox(12, boxAula, boxDocente, boxTipo);
-        rigaFiltri1.setAlignment(Pos.BOTTOM_LEFT);
-
-        List<LocalTime> oreInizioDisponibili = new ArrayList<>();
-        for (int h = 8; h <= 17; h++) {
-            oreInizioDisponibili.add(LocalTime.of(h, 0));
-        }
-        List<LocalTime> oreFineDisponibili = new ArrayList<>();
-        for (int h = 9; h <= 18; h++) {
-            oreFineDisponibili.add(LocalTime.of(h, 0));
-        }
-
-        Label lblFiltroData = new Label("Data (GG/MM/AAAA)");
-        lblFiltroData.setStyle("-fx-font-size: 12px; -fx-font-weight: bold;");
-        this.dpFiltroData = new DatePicker();
-        this.dpFiltroData.setPromptText("gg/mm/aaaa");
-        this.dpFiltroData.setPrefWidth(175);
-        VBox boxData = new VBox(4, lblFiltroData, this.dpFiltroData);
-
-        Label lblFiltroOraDa = new Label("Fascia Oraria — Dalle (08:00–18:00)");
-        lblFiltroOraDa.setStyle("-fx-font-size: 12px; -fx-font-weight: bold;");
-        this.cmbFiltroOraDa = new ComboBox<>(FXCollections.observableArrayList(oreInizioDisponibili));
-        this.cmbFiltroOraDa.setPromptText("Qualsiasi");
-        this.cmbFiltroOraDa.setMaxWidth(Double.MAX_VALUE);
-        VBox boxOraDa = new VBox(4, lblFiltroOraDa, this.cmbFiltroOraDa);
-        HBox.setHgrow(boxOraDa, Priority.ALWAYS);
-
-        Label lblFiltroOraA = new Label("Fascia Oraria — Alle (08:00–18:00)");
-        lblFiltroOraA.setStyle("-fx-font-size: 12px; -fx-font-weight: bold;");
-        this.cmbFiltroOraA = new ComboBox<>(FXCollections.observableArrayList(oreFineDisponibili));
-        this.cmbFiltroOraA.setPromptText("Qualsiasi");
-        this.cmbFiltroOraA.setMaxWidth(Double.MAX_VALUE);
-        VBox boxOraA = new VBox(4, lblFiltroOraA, this.cmbFiltroOraA);
-        HBox.setHgrow(boxOraA, Priority.ALWAYS);
-
-        Button btnCerca = new Button("Cerca");
-        btnCerca.setStyle(
-                "-fx-background-color: #1e293b; -fx-text-fill: white; " +
-                "-fx-font-weight: bold; -fx-padding: 8 20 8 20;");
-
-        Button btnAzzeraFiltri = new Button("Azzera Filtri");
-        btnAzzeraFiltri.setStyle("-fx-padding: 8 14 8 14;");
-
-        HBox rigaFiltri2 = new HBox(12, boxData, boxOraDa, boxOraA, btnCerca, btnAzzeraFiltri);
-        rigaFiltri2.setAlignment(Pos.BOTTOM_LEFT);
-
-        VBox boxFiltri = new VBox(12, rigaFiltri1, rigaFiltri2);
-        boxFiltri.setPadding(new Insets(16));
-        boxFiltri.setStyle("-fx-background-color: white; -fx-border-color: lightgray; -fx-border-width: 1;");
-
-        // Tabella elenco prenotazioni
-        this.tabellaPrenotazioni = new TableView<>();
-        this.lblTabellaVuota = new Label("Nessuna prenotazione presente.");
-        this.tabellaPrenotazioni.setPlaceholder(this.lblTabellaVuota);
-        this.tabellaPrenotazioni.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        setPadding(new Insets(40, 28, 24, 28));
+        setStyle("-fx-background-color: white;");
 
         final DateTimeFormatter fmtData = DateTimeFormatter.ofPattern(FormatiDataOra.FORMATO_DATA);
         final DateTimeFormatter fmtOra = DateTimeFormatter.ofPattern(FormatiDataOra.FORMATO_ORA);
         final String[] nomiGiorni = {"Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"};
 
-        TableColumn<Prenotazione, String> colSel = new TableColumn<>("SEL.");
-        colSel.setMaxWidth(55);
+        // Mostra / nasconde il messaggio di errore sotto un campo (null = nessun errore)
+        final BiConsumer<Label, String> impostaErrore = (etichetta, messaggio) -> {
+            etichetta.setText(messaggio == null ? "" : messaggio);
+            etichetta.setVisible(messaggio != null);
+        };
+        // Celle per le tendine degli orari: il valore null corrisponde a "Qualsiasi"
+        final Callback<ListView<LocalTime>, ListCell<LocalTime>> celleOrario = lv -> new ListCell<LocalTime>() {
+            @Override
+            protected void updateItem(LocalTime item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty ? null : (item == null ? "Qualsiasi" : item.format(fmtOra)));
+            }
+        };
+        // Celle per le tendine del tipo di attivita': il valore null corrisponde a "Tutte le attività"
+        final Callback<ListView<TipoAttivita>, ListCell<TipoAttivita>> celleTipo = lv -> new ListCell<TipoAttivita>() {
+            @Override
+            protected void updateItem(TipoAttivita item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty ? null : (item == null ? "Tutte le attività" : item.getEtichetta()));
+            }
+        };
+        List<LocalTime> oreInizio = new ArrayList<>();
+        oreInizio.add(null);
+        for (int h = 8; h <= 17; h++) {
+            oreInizio.add(LocalTime.of(h, 0));
+        }
+        List<LocalTime> oreFine = new ArrayList<>();
+        oreFine.add(null);
+        for (int h = 9; h <= 18; h++) {
+            oreFine.add(LocalTime.of(h, 0));
+        }
+
+        // =====================================================================
+        // VISTA A: ELENCO E FILTRI PRENOTAZIONI (UC15-UC17)
+        // =====================================================================
+        Label titoloPagina = new Label("Prenotazioni");
+        titoloPagina.setStyle(STILE_TITOLO);
+        Region spazioIntestazione = new Region();
+        HBox.setHgrow(spazioIntestazione, Priority.ALWAYS);
+        this.btnNuovaPrenotazione = new Button("+ Nuova prenotazione");
+        this.btnNuovaPrenotazione.setStyle(STILE_BTN_PRIMARIO);
+        this.btnModifica = new Button("Modifica");
+        this.btnModifica.setStyle(STILE_BTN_SECONDARIO);
+        this.btnModifica.setDisable(true);
+        this.btnCancella = new Button("Cancella");
+        this.btnCancella.setStyle(STILE_BTN_PERICOLO);
+        this.btnCancella.setDisable(true);
+        for (Button b : new Button[]{this.btnNuovaPrenotazione, this.btnModifica, this.btnCancella}) {
+            b.setMinWidth(Region.USE_PREF_SIZE);
+        }
+        HBox intestazione = new HBox(8, titoloPagina, spazioIntestazione,
+                this.btnNuovaPrenotazione, this.btnModifica, this.btnCancella);
+        intestazione.setAlignment(Pos.CENTER_LEFT);
+        intestazione.setStyle(STILE_INTESTAZIONE);
+
+        // --- Filtri combinabili (FI5.2a-i) ---
+        Label lblFiltroAula = new Label("Filtra per Aula (codice o nome)");
+        lblFiltroAula.setStyle(STILE_ETICHETTA_CAMPO);
+        lblFiltroAula.setWrapText(true);
+        lblFiltroAula.setMinHeight(Region.USE_PREF_SIZE);
+        this.txtFiltroAula = new TextField();
+        this.txtFiltroAula.setPromptText("Inizia a scrivere (es. F1, Ventre...)");
+        this.txtFiltroAula.setStyle(STILE_INPUT);
+        VBox boxFiltroAula = new VBox(4, lblFiltroAula, this.txtFiltroAula);
+
+        Label lblFiltroDocente = new Label("Filtra per Docente (cognome o e-mail)");
+        lblFiltroDocente.setStyle(STILE_ETICHETTA_CAMPO);
+        lblFiltroDocente.setWrapText(true);
+        lblFiltroDocente.setMinHeight(Region.USE_PREF_SIZE);
+        this.txtFiltroDocente = new TextField();
+        this.txtFiltroDocente.setPromptText("Inizia a scrivere (es. Ritrovato...)");
+        this.txtFiltroDocente.setStyle(STILE_INPUT);
+        VBox boxFiltroDocente = new VBox(4, lblFiltroDocente, this.txtFiltroDocente);
+
+        Label lblFiltroTipo = new Label("Tipo Attività");
+        lblFiltroTipo.setStyle(STILE_ETICHETTA_CAMPO);
+        List<TipoAttivita> tipiConTutti = new ArrayList<>();
+        tipiConTutti.add(null);
+        Collections.addAll(tipiConTutti, TipoAttivita.values());
+        this.cmbFiltroTipo = new ComboBox<>(FXCollections.observableArrayList(tipiConTutti));
+        this.cmbFiltroTipo.setCellFactory(celleTipo);
+        this.cmbFiltroTipo.setButtonCell(celleTipo.call(null));
+        this.cmbFiltroTipo.setMaxWidth(Double.MAX_VALUE);
+        this.cmbFiltroTipo.setStyle(STILE_INPUT);
+        VBox boxFiltroTipo = new VBox(4, lblFiltroTipo, this.cmbFiltroTipo);
+
+        GridPane rigaFiltri1 = new GridPane();
+        rigaFiltri1.setHgap(12);
+        for (int i = 0; i < 3; i++) {
+            ColumnConstraints cc = new ColumnConstraints();
+            cc.setPercentWidth(100.0 / 3);
+            rigaFiltri1.getColumnConstraints().add(cc);
+        }
+        rigaFiltri1.add(boxFiltroAula, 0, 0);
+        rigaFiltri1.add(boxFiltroDocente, 1, 0);
+        rigaFiltri1.add(boxFiltroTipo, 2, 0);
+
+        Label lblFiltroData = new Label("Data (GG/MM/AAAA)");
+        lblFiltroData.setStyle(STILE_ETICHETTA_CAMPO);
+        this.dpFiltroData = new DatePicker();
+        this.dpFiltroData.setPromptText("gg/mm/aaaa");
+        this.dpFiltroData.setShowWeekNumbers(false);
+        this.dpFiltroData.setMaxWidth(Double.MAX_VALUE);
+        this.dpFiltroData.setStyle(STILE_INPUT);
+        VBox boxFiltroData = new VBox(4, lblFiltroData, this.dpFiltroData);
+
+        Label lblFiltroDalle = new Label("Fascia Oraria — Dalle (08:00–18:00)");
+        lblFiltroDalle.setStyle(STILE_ETICHETTA_CAMPO);
+        lblFiltroDalle.setWrapText(true);
+        lblFiltroDalle.setMinHeight(Region.USE_PREF_SIZE);
+        this.cmbFiltroOraDa = new ComboBox<>(FXCollections.observableArrayList(oreInizio));
+        this.cmbFiltroOraDa.setCellFactory(celleOrario);
+        this.cmbFiltroOraDa.setButtonCell(celleOrario.call(null));
+        this.cmbFiltroOraDa.setMaxWidth(Double.MAX_VALUE);
+        this.cmbFiltroOraDa.setStyle(STILE_INPUT);
+        VBox boxFiltroDalle = new VBox(4, lblFiltroDalle, this.cmbFiltroOraDa);
+
+        Label lblFiltroAlle = new Label("Fascia Oraria — Alle (08:00–18:00)");
+        lblFiltroAlle.setStyle(STILE_ETICHETTA_CAMPO);
+        lblFiltroAlle.setWrapText(true);
+        lblFiltroAlle.setMinHeight(Region.USE_PREF_SIZE);
+        this.cmbFiltroOraA = new ComboBox<>(FXCollections.observableArrayList(oreFine));
+        this.cmbFiltroOraA.setCellFactory(celleOrario);
+        this.cmbFiltroOraA.setButtonCell(celleOrario.call(null));
+        this.cmbFiltroOraA.setMaxWidth(Double.MAX_VALUE);
+        this.cmbFiltroOraA.setStyle(STILE_INPUT);
+        VBox boxFiltroAlle = new VBox(4, lblFiltroAlle, this.cmbFiltroOraA);
+
+        Button btnCerca = new Button("Cerca");
+        btnCerca.setStyle(STILE_BTN_SCURO);
+        btnCerca.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(btnCerca, Priority.ALWAYS);
+        Button btnAzzeraFiltri = new Button("Azzera Filtri");
+        btnAzzeraFiltri.setStyle(STILE_BTN_SECONDARIO);
+        btnAzzeraFiltri.setMinWidth(Region.USE_PREF_SIZE);
+        HBox boxPulsantiFiltri = new HBox(8, btnCerca, btnAzzeraFiltri);
+        boxPulsantiFiltri.setAlignment(Pos.BOTTOM_LEFT);
+
+        GridPane rigaFiltri2 = new GridPane();
+        rigaFiltri2.setHgap(12);
+        for (int i = 0; i < 4; i++) {
+            ColumnConstraints cc = new ColumnConstraints();
+            cc.setPercentWidth(25);
+            rigaFiltri2.getColumnConstraints().add(cc);
+        }
+        rigaFiltri2.add(boxFiltroData, 0, 0);
+        rigaFiltri2.add(boxFiltroDalle, 1, 0);
+        rigaFiltri2.add(boxFiltroAlle, 2, 0);
+        rigaFiltri2.add(boxPulsantiFiltri, 3, 0);
+        GridPane.setValignment(boxPulsantiFiltri, javafx.geometry.VPos.BOTTOM);
+
+        this.lblErroreFiltroOrario = new Label();
+        this.lblErroreFiltroOrario.setStyle("-fx-text-fill: #e11d48; -fx-font-size: 12px; -fx-font-weight: 500;");
+        impostaErrore.accept(this.lblErroreFiltroOrario, null);
+
+        VBox pannelloFiltri = new VBox(12, rigaFiltri1, rigaFiltri2, this.lblErroreFiltroOrario);
+        pannelloFiltri.setPadding(new Insets(16));
+        pannelloFiltri.setStyle(STILE_PANNELLO);
+
+        // --- Autocompletamento filtri aula e docente (IU1.4b) ---
+        final ContextMenu suggerimentiAula = new ContextMenu();
+        this.txtFiltroAula.textProperty().addListener((obs, vecchio, nuovo) -> {
+            suggerimentiAula.getItems().clear();
+            String testo = nuovo == null ? "" : nuovo.trim().toLowerCase();
+            if (testo.isEmpty() || !txtFiltroAula.isFocused()) {
+                suggerimentiAula.hide();
+                return;
+            }
+            for (Aula a : servizioAule.elenco()) {
+                if (a.getCodice().toLowerCase().contains(testo) || a.getNome().toLowerCase().contains(testo)) {
+                    final String codice = a.getCodice();
+                    MenuItem voce = new MenuItem(a.getCodice() + " — " + a.getNome() + "     " + a.getEdificio());
+                    voce.setOnAction(ev -> {
+                        txtFiltroAula.setText(codice);
+                        suggerimentiAula.hide();
+                    });
+                    suggerimentiAula.getItems().add(voce);
+                }
+            }
+            if (suggerimentiAula.getItems().isEmpty()) {
+                suggerimentiAula.hide();
+            } else {
+                suggerimentiAula.show(txtFiltroAula, Side.BOTTOM, 0, 0);
+            }
+        });
+        final ContextMenu suggerimentiDocente = new ContextMenu();
+        this.txtFiltroDocente.textProperty().addListener((obs, vecchio, nuovo) -> {
+            suggerimentiDocente.getItems().clear();
+            String testo = nuovo == null ? "" : nuovo.trim().toLowerCase();
+            if (testo.isEmpty() || !txtFiltroDocente.isFocused()) {
+                suggerimentiDocente.hide();
+                return;
+            }
+            for (Docente d : servizioDocenti.elenco()) {
+                if (d.getCognome().toLowerCase().contains(testo) || d.getEmail().toLowerCase().contains(testo)) {
+                    final String cognome = d.getCognome();
+                    MenuItem voce = new MenuItem(d.getCognome() + " " + d.getNome() + "     " + d.getEmail());
+                    voce.setOnAction(ev -> {
+                        txtFiltroDocente.setText(cognome);
+                        suggerimentiDocente.hide();
+                    });
+                    suggerimentiDocente.getItems().add(voce);
+                }
+            }
+            if (suggerimentiDocente.getItems().isEmpty()) {
+                suggerimentiDocente.hide();
+            } else {
+                suggerimentiDocente.show(txtFiltroDocente, Side.BOTTOM, 0, 0);
+            }
+        });
+
+        // --- Tabella prenotazioni (FI5.1a, IU1.4a) ---
+        this.tabellaPrenotazioni = new TableView<>();
+        this.lblTabellaVuota = new Label("Nessuna prenotazione presente.");
+        this.lblTabellaVuota.setStyle("-fx-font-size: 13px; -fx-text-fill: #64748b;");
+        this.tabellaPrenotazioni.setPlaceholder(this.lblTabellaVuota);
+        this.tabellaPrenotazioni.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        this.tabellaPrenotazioni.setStyle("-fx-background-color: white; -fx-border-color: #e2e8f0; "
+                + "-fx-border-radius: 16; -fx-background-radius: 16; -fx-padding: 4;");
+
+        // Celle di testo con stile dedicato (es. monospace per codici, date e orari)
+        final Function<String, Callback<TableColumn<Prenotazione, String>, TableCell<Prenotazione, String>>> celleTesto =
+                stile -> colonna -> new TableCell<Prenotazione, String>() {
+                    @Override
+                    protected void updateItem(String item, boolean empty) {
+                        super.updateItem(item, empty);
+                        setText(empty ? null : item);
+                        setStyle(stile);
+                        setAlignment(Pos.CENTER_LEFT);
+                    }
+                };
+
+        TableColumn<Prenotazione, Void> colSel = new TableColumn<>("SEL.");
         colSel.setMinWidth(45);
-        colSel.setCellValueFactory(cella -> new SimpleStringProperty(
-                cella.getValue() == prenotazioneSelezionata ? "●" : "○"));
+        colSel.setMaxWidth(50);
+        colSel.setSortable(false);
+        colSel.setCellFactory(colonna -> new TableCell<Prenotazione, Void>() {
+            private final RadioButton radio = new RadioButton();
+            {
+                radio.setOnAction(ev -> tabellaPrenotazioni.getSelectionModel().select(getIndex()));
+            }
+
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty) {
+                    setGraphic(null);
+                } else {
+                    radio.setSelected(getIndex() == tabellaPrenotazioni.getSelectionModel().getSelectedIndex());
+                    setGraphic(radio);
+                    setAlignment(Pos.CENTER);
+                }
+            }
+        });
 
         TableColumn<Prenotazione, String> colCodice = new TableColumn<>("CODICE");
-        colCodice.setCellValueFactory(cella -> new SimpleStringProperty(cella.getValue().getCodice()));
+        colCodice.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCodice()));
+        colCodice.setCellFactory(celleTesto.apply(
+                "-fx-font-family: 'monospace'; -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #1e293b;"));
 
-        TableColumn<Prenotazione, String> colData = new TableColumn<>("DATA");
-        colData.setCellValueFactory(cella -> {
-            LocalDate d = cella.getValue().getFascia().getData();
-            String giorno = nomiGiorni[d.getDayOfWeek().getValue() - 1];
-            return new SimpleStringProperty(d.format(fmtData) + " (" + giorno + ")");
+        TableColumn<Prenotazione, String> colData = new TableColumn<>("DATA ↑");
+        colData.setCellValueFactory(c -> {
+            LocalDate d = c.getValue().getFascia().getData();
+            return new SimpleStringProperty(d.format(fmtData) + " (" + nomiGiorni[d.getDayOfWeek().getValue() - 1] + ")");
         });
+        colData.setCellFactory(celleTesto.apply("-fx-font-family: 'monospace'; -fx-font-size: 12px;"));
 
-        TableColumn<Prenotazione, String> colOrario = new TableColumn<>("FASCIA ORARIA");
-        colOrario.setCellValueFactory(cella -> {
-            FasciaOraria f = cella.getValue().getFascia();
-            return new SimpleStringProperty(f.getOraInizio().format(fmtOra) + " - " + f.getOraFine().format(fmtOra));
-        });
+        TableColumn<Prenotazione, String> colOrario = new TableColumn<>("FASCIA ORARIA ↑");
+        colOrario.setCellValueFactory(c -> new SimpleStringProperty(
+                c.getValue().getFascia().getOraInizio().format(fmtOra) + " - "
+                + c.getValue().getFascia().getOraFine().format(fmtOra)));
+        colOrario.setCellFactory(celleTesto.apply("-fx-font-family: 'monospace'; -fx-font-size: 12px;"));
 
         TableColumn<Prenotazione, String> colAula = new TableColumn<>("AULA");
-        colAula.setCellValueFactory(cella -> {
-            Aula a = cella.getValue().getAula();
-            String testo = (a != null) ? a.getCodice() : "Aula rimossa";
-            return new SimpleStringProperty(testo);
-        });
+        colAula.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getAula().getCodice()));
+        colAula.setCellFactory(celleTesto.apply("-fx-font-weight: bold; -fx-text-fill: #2563eb;"));
 
         TableColumn<Prenotazione, String> colDocente = new TableColumn<>("DOCENTE");
-        colDocente.setCellValueFactory(cella -> {
-            Docente d = cella.getValue().getDocente();
-            String testo = (d != null) ? d.getCognome() + " " + d.getNome() : "Docente rimosso";
-            return new SimpleStringProperty(testo);
+        colDocente.setCellValueFactory(c -> new SimpleStringProperty(
+                c.getValue().getDocente().getCognome() + " " + c.getValue().getDocente().getNome()));
+        colDocente.setCellFactory(celleTesto.apply("-fx-font-size: 12px; -fx-font-weight: 500; -fx-text-fill: #1e293b;"));
+
+        TableColumn<Prenotazione, Prenotazione> colAttivita = new TableColumn<>("ATTIVITÀ & TITOLO");
+        colAttivita.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue()));
+        colAttivita.setCellFactory(colonna -> new TableCell<Prenotazione, Prenotazione>() {
+            @Override
+            protected void updateItem(Prenotazione p, boolean empty) {
+                super.updateItem(p, empty);
+                if (empty || p == null) {
+                    setGraphic(null);
+                    return;
+                }
+                // Badge colorato del tipo di attivita' come nel prototipo
+                String colori;
+                switch (p.getTipo()) {
+                    case LEZIONE:
+                        colori = "#fffbeb; -fx-text-fill: #92400e; -fx-border-color: #fde68a;";
+                        break;
+                    case ESAME:
+                        colori = "#faf5ff; -fx-text-fill: #6b21a8; -fx-border-color: #e9d5ff;";
+                        break;
+                    case SEMINARIO:
+                        colori = "#eff6ff; -fx-text-fill: #1e40af; -fx-border-color: #bfdbfe;";
+                        break;
+                    default:
+                        colori = "#f1f5f9; -fx-text-fill: #334155; -fx-border-color: #e2e8f0;";
+                }
+                Label badge = new Label(p.getTipo().getEtichetta());
+                badge.setMinWidth(Region.USE_PREF_SIZE);
+                badge.setStyle("-fx-background-color: " + colori + " -fx-font-size: 11px; -fx-font-weight: bold; "
+                        + "-fx-padding: 1 6 1 6; -fx-border-radius: 4; -fx-background-radius: 4;");
+                Label titolo = new Label(p.getDenominazione());
+                titolo.setStyle("-fx-font-size: 12px; -fx-font-weight: 500; -fx-text-fill: #1e293b;");
+                HBox contenuto = new HBox(6, badge, titolo);
+                contenuto.setAlignment(Pos.CENTER_LEFT);
+                setGraphic(contenuto);
+            }
         });
 
-        TableColumn<Prenotazione, String> colAttivita = new TableColumn<>("ATTIVITÀ & TITOLO");
-        colAttivita.setCellValueFactory(cella -> new SimpleStringProperty(
-                cella.getValue().getTipo() + " - " + cella.getValue().getDenominazione()));
-
-        TableColumn<Prenotazione, String> colSerieStato = new TableColumn<>("SERIE / STATO");
-        colSerieStato.setCellValueFactory(cella -> {
-            Prenotazione p = cella.getValue();
-            String stato = p.isFutura(LocalDateTime.now()) ? "Futura" : "Passata";
-            String testo = (p.getSerie() != null)
-                    ? "Serie " + p.getSerie().getCodice() + " (" + stato + ")"
-                    : stato;
-            return new SimpleStringProperty(testo);
+        TableColumn<Prenotazione, Prenotazione> colSerieStato = new TableColumn<>("SERIE / STATO");
+        colSerieStato.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue()));
+        colSerieStato.setCellFactory(colonna -> new TableCell<Prenotazione, Prenotazione>() {
+            @Override
+            protected void updateItem(Prenotazione p, boolean empty) {
+                super.updateItem(p, empty);
+                if (empty || p == null) {
+                    setGraphic(null);
+                    return;
+                }
+                VBox contenuto = new VBox(3);
+                if (p.isRicorrente()) {
+                    Label badgeSerie = new Label("Serie " + p.getSerie().getCodice());
+                    badgeSerie.setMinWidth(Region.USE_PREF_SIZE);
+                    badgeSerie.setStyle("-fx-background-color: #eef2ff; -fx-text-fill: #4338ca; "
+                            + "-fx-border-color: #c7d2fe; -fx-font-family: 'monospace'; -fx-font-size: 10px; "
+                            + "-fx-font-weight: bold; -fx-padding: 1 6 1 6; -fx-border-radius: 4; -fx-background-radius: 4;");
+                    contenuto.getChildren().add(badgeSerie);
+                }
+                Label badgeStato = new Label("Futura");
+                badgeStato.setStyle("-fx-background-color: #d1fae5; -fx-text-fill: #065f46; -fx-font-size: 10px; "
+                        + "-fx-font-weight: bold; -fx-padding: 1 8 1 8; -fx-background-radius: 999;");
+                contenuto.getChildren().add(badgeStato);
+                setGraphic(contenuto);
+            }
         });
 
         this.tabellaPrenotazioni.getColumns().addAll(colSel, colCodice, colData, colOrario,
                 colAula, colDocente, colAttivita, colSerieStato);
+        double[] larghezzeMinime = {45, 100, 120, 100, 55, 105, 170, 115};
+        for (int i = 0; i < larghezzeMinime.length; i++) {
+            TableColumn<Prenotazione, ?> colonna = this.tabellaPrenotazioni.getColumns().get(i);
+            colonna.setMinWidth(larghezzeMinime[i]);
+            Label intestazioneColonna = new Label(colonna.getText());
+            intestazioneColonna.setStyle("-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #64748b;");
+            colonna.setText(null);
+            colonna.setGraphic(intestazioneColonna);
+        }
         VBox.setVgrow(this.tabellaPrenotazioni, Priority.ALWAYS);
 
-        // Abilita modifica/cancellazione solo sulle prenotazioni future
-        this.tabellaPrenotazioni.getSelectionModel().selectedItemProperty().addListener(
-                new ChangeListener<Prenotazione>() {
-                    @Override
-                    public void changed(ObservableValue<? extends Prenotazione> obs,
-                                        Prenotazione vecchia, Prenotazione nuova) {
-                        prenotazioneSelezionata = nuova;
-                        tabellaPrenotazioni.refresh();
-                        boolean futura = (nuova != null && nuova.isFutura(LocalDateTime.now()));
-                        btnModifica.setDisable(!futura);
-                        btnCancella.setDisable(!futura);
-                    }
-                });
-
-        btnCerca.setOnAction(new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent e) {
-                GestoreMessaggi gestoreMessaggi = new GestoreMessaggi();
-                Aula aulaFiltro = null;
-                String testoAula = txtFiltroAula.getText().trim().toLowerCase();
-                if (!testoAula.isEmpty()) {
-                    for (Aula a : servizioAule.elenco()) {
-                        if (a.getCodice().toLowerCase().equals(testoAula)
-                                || a.getNome().toLowerCase().equals(testoAula)
-                                || a.getCodice().toLowerCase().contains(testoAula)
-                                || a.getNome().toLowerCase().contains(testoAula)) {
-                            aulaFiltro = a;
-                            break;
-                        }
-                    }
-                    if (aulaFiltro == null) {
-                        gestoreMessaggi.mostraErrore("Nessuna aula corrispondente al testo inserito.");
-                        return;
-                    }
-                }
-
-                Docente docenteFiltro = null;
-                String testoDocente = txtFiltroDocente.getText().trim().toLowerCase();
-                if (!testoDocente.isEmpty()) {
-                    for (Docente d : servizioDocenti.elenco()) {
-                        String nominativo = (d.getCognome() + " " + d.getNome()).toLowerCase();
-                        if (d.getCognome().toLowerCase().equals(testoDocente)
-                                || d.getEmail().toLowerCase().equals(testoDocente)
-                                || nominativo.contains(testoDocente)
-                                || d.getEmail().toLowerCase().contains(testoDocente)) {
-                            docenteFiltro = d;
-                            break;
-                        }
-                    }
-                    if (docenteFiltro == null) {
-                        gestoreMessaggi.mostraErrore("Nessun docente corrispondente al testo inserito.");
-                        return;
-                    }
-                }
-
-                FiltroPrenotazioni filtro = new FiltroPrenotazioni(
-                        aulaFiltro,
-                        docenteFiltro,
-                        dpFiltroData.getValue(),
-                        cmbFiltroOraDa.getValue(),
-                        cmbFiltroOraA.getValue(),
-                        cmbFiltroTipo.getValue());
-                visualizzaPrenotazioni(filtro);
-            }
+        // IU4.1: Modifica e Cancella abilitati solo con una prenotazione futura selezionata
+        this.tabellaPrenotazioni.getSelectionModel().selectedItemProperty().addListener((obs, vecchia, nuova) -> {
+            prenotazioneSelezionata = nuova;
+            tabellaPrenotazioni.refresh();
+            boolean futura = nuova != null && nuova.isFutura(LocalDateTime.now());
+            btnModifica.setDisable(!futura);
+            btnCancella.setDisable(!futura);
         });
 
-        btnAzzeraFiltri.setOnAction(new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent e) {
-                txtFiltroAula.clear();
-                txtFiltroDocente.clear();
-                cmbFiltroTipo.setValue(null);
-                dpFiltroData.setValue(null);
-                cmbFiltroOraDa.setValue(null);
-                cmbFiltroOraA.setValue(null);
-                visualizzaPrenotazioni(new FiltroPrenotazioni(null, null, null, null, null, null));
+        btnCerca.setOnAction(e -> {
+            suggerimentiAula.hide();
+            suggerimentiDocente.hide();
+            LocalTime dalle = cmbFiltroOraDa.getValue();
+            LocalTime alle = cmbFiltroOraA.getValue();
+            // FI5.2e: si rifiuta il filtro orario con un solo estremo o con fine non successiva all'inizio
+            if ((dalle == null) != (alle == null)) {
+                impostaErrore.accept(lblErroreFiltroOrario,
+                        "Compilare entrambi gli estremi della fascia oraria (Dalle e Alle) (FI5.2e).");
+                return;
             }
+            if (dalle != null && !alle.isAfter(dalle)) {
+                impostaErrore.accept(lblErroreFiltroOrario,
+                        "L'ora di fine deve essere successiva all'ora di inizio (FI5.2e).");
+                return;
+            }
+            impostaErrore.accept(lblErroreFiltroOrario, null);
+            String aula = txtFiltroAula.getText().trim();
+            String docente = txtFiltroDocente.getText().trim();
+            testoFiltroAula = aula.isEmpty() ? null : aula.toLowerCase();
+            testoFiltroDocente = docente.isEmpty() ? null : docente.toLowerCase();
+            oraFiltroDa = dalle;
+            oraFiltroA = alle;
+            filtroCorrente = new FiltroPrenotazioni(null, null, dpFiltroData.getValue(), null, null,
+                    cmbFiltroTipo.getValue());
+            visualizzaPrenotazioni(filtroCorrente);
         });
 
-        // Dialogo di ricerca disponibilità prima di aprire il diario settimanale
-        btnNuovaPrenotazione.setOnAction(new EventHandler<ActionEvent>() {
+        // Un filtro nuovo fa azzerare tutti i campi in visualizzaPrenotazioni
+        btnAzzeraFiltri.setOnAction(e -> visualizzaPrenotazioni(new FiltroPrenotazioni(null, null, null, null, null, null)));
+
+        this.vistaElenco = new VBox(20, intestazione, pannelloFiltri, this.tabellaPrenotazioni);
+        VBox.setVgrow(this.vistaElenco, Priority.ALWAYS);
+
+        // =====================================================================
+        // VISTA B: PERCORSO GUIDATO NUOVA PRENOTAZIONE / MODIFICA (UC12-UC14, UC19)
+        // =====================================================================
+        this.lblTitoloPercorso = new Label("Nuova Prenotazione — Percorso Guidato");
+        this.lblTitoloPercorso.setStyle(STILE_TITOLO);
+        Region spazioPercorso = new Region();
+        HBox.setHgrow(spazioPercorso, Priority.ALWAYS);
+        Button btnTornaElenco = new Button("← Torna all'elenco Prenotazioni");
+        btnTornaElenco.setStyle(STILE_BTN_SECONDARIO);
+        btnTornaElenco.setMinWidth(Region.USE_PREF_SIZE);
+        HBox intestazionePercorso = new HBox(12, this.lblTitoloPercorso, spazioPercorso, btnTornaElenco);
+        intestazionePercorso.setAlignment(Pos.CENTER_LEFT);
+        intestazionePercorso.setStyle(STILE_INTESTAZIONE);
+
+        // --- Passaggio 1: docente responsabile e filtri di disponibilita' ---
+        Label lblPassaggio1 = new Label("PASSAGGIO 1 — DOCENTE RESPONSABILE E RICERCA AULE DISPONIBILI");
+        lblPassaggio1.setStyle("-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
+        Region spazioP1 = new Region();
+        HBox.setHgrow(spazioP1, Priority.ALWAYS);
+        Label astLegenda = new Label("*");
+        astLegenda.setStyle("-fx-text-fill: #e11d48; -fx-font-weight: bold; -fx-font-size: 12px;");
+        Label lblLegenda = new Label(" Campo obbligatorio");
+        lblLegenda.setStyle("-fx-text-fill: #64748b; -fx-font-size: 12px;");
+        HBox rigaTitoloP1 = new HBox(lblPassaggio1, spazioP1, astLegenda, lblLegenda);
+        rigaTitoloP1.setAlignment(Pos.CENTER_LEFT);
+
+        Label lblDocP1 = new Label("Docente Responsabile ");
+        lblDocP1.setStyle(STILE_ETICHETTA_CAMPO);
+        Label astDocP1 = new Label("*");
+        astDocP1.setStyle("-fx-text-fill: #e11d48; -fx-font-weight: bold; -fx-font-size: 12px;");
+        final ComboBox<Docente> cmbDocenteGuidato = new ComboBox<>();
+        cmbDocenteGuidato.setPromptText("-- Seleziona un docente responsabile --");
+        cmbDocenteGuidato.setMaxWidth(Double.MAX_VALUE);
+        cmbDocenteGuidato.setStyle(STILE_INPUT);
+        cmbDocenteGuidato.setConverter(new StringConverter<Docente>() {
             @Override
-            public void handle(ActionEvent e) {
-                GestoreMessaggi gestoreMessaggi = new GestoreMessaggi();
-                List<Docente> docenti = servizioDocenti.elenco();
-                if (docenti.isEmpty()) {
-                    gestoreMessaggi.mostraInformazione("Nessun docente presente in archivio.");
-                    return;
-                }
-                List<Aula> aule = servizioAule.elenco();
-                if (aule.isEmpty()) {
-                    gestoreMessaggi.mostraInformazione("Nessuna aula presente in archivio.");
-                    return;
-                }
+            public String toString(Docente d) {
+                return d == null ? null : d.getCognome() + " " + d.getNome() + " (" + d.getEmail() + ")";
+            }
 
-                Dialog<ButtonType> dialogoRicerca = new Dialog<>();
-                dialogoRicerca.setTitle("Nuova Prenotazione - Ricerca Disponibilità");
-                dialogoRicerca.setHeaderText("Seleziona il docente responsabile (*) e i criteri opzionali");
-
-                ButtonType btnCercaAule = new ButtonType("Cerca Aule", ButtonData.OK_DONE);
-                ButtonType btnAnnulla = new ButtonType("Annulla", ButtonData.CANCEL_CLOSE);
-                dialogoRicerca.getDialogPane().getButtonTypes().addAll(btnCercaAule, btnAnnulla);
-
-                final ComboBox<Docente> cmbDocente = new ComboBox<>(FXCollections.observableArrayList(docenti));
-                cmbDocente.setPromptText("Seleziona docente...");
-                cmbDocente.setMaxWidth(Double.MAX_VALUE);
-
-                final DatePicker dpData = new DatePicker();
-                dpData.setPromptText("Data opzionale");
-
-                List<LocalTime> oreDa = new ArrayList<>();
-                for (int h = 8; h <= 17; h++) {
-                    oreDa.add(LocalTime.of(h, 0));
-                }
-                final ComboBox<LocalTime> cmbOraInizio = new ComboBox<>(FXCollections.observableArrayList(oreDa));
-                cmbOraInizio.setPromptText("Opzionale");
-
-                List<LocalTime> oreA = new ArrayList<>();
-                for (int h = 9; h <= 18; h++) {
-                    oreA.add(LocalTime.of(h, 0));
-                }
-                final ComboBox<LocalTime> cmbOraFine = new ComboBox<>(FXCollections.observableArrayList(oreA));
-                cmbOraFine.setPromptText("Opzionale");
-
-                final TextField txtCapienza = new TextField();
-                txtCapienza.setPromptText("Es. 80");
-
-                final ComboBox<Aula> cmbAuleTrovate = new ComboBox<>();
-                cmbAuleTrovate.setPromptText("Premi 'Cerca Aule' per filtrare");
-                cmbAuleTrovate.setMaxWidth(Double.MAX_VALUE);
-                cmbAuleTrovate.setDisable(true);
-
-                final Button btnApriDiario = new Button("Apri Diario Settimanale");
-                btnApriDiario.setStyle(
-                        "-fx-background-color: #1d63dc; -fx-text-fill: white; -fx-font-weight: bold;");
-                btnApriDiario.setDisable(true);
-
-                GridPane griglia = new GridPane();
-                griglia.setHgap(10);
-                griglia.setVgap(10);
-                griglia.setPadding(new Insets(20));
-
-                griglia.add(new Label("Docente responsabile *:"), 0, 0);
-                griglia.add(cmbDocente, 1, 0);
-                griglia.add(new Label("Data:"), 0, 1);
-                griglia.add(dpData, 1, 1);
-                griglia.add(new Label("Ora inizio:"), 0, 2);
-                griglia.add(cmbOraInizio, 1, 2);
-                griglia.add(new Label("Ora fine:"), 0, 3);
-                griglia.add(cmbOraFine, 1, 3);
-                griglia.add(new Label("Capienza minima:"), 0, 4);
-                griglia.add(txtCapienza, 1, 4);
-                griglia.add(new Label("Aula idonea *:"), 0, 5);
-                griglia.add(cmbAuleTrovate, 1, 5);
-                griglia.add(btnApriDiario, 1, 6);
-
-                dialogoRicerca.getDialogPane().setContent(griglia);
-
-                cmbAuleTrovate.valueProperty().addListener(new ChangeListener<Aula>() {
-                    @Override
-                    public void changed(ObservableValue<? extends Aula> obs, Aula vecchia, Aula nuova) {
-                        btnApriDiario.setDisable(nuova == null);
-                    }
-                });
-
-                btnApriDiario.setOnAction(new EventHandler<ActionEvent>() {
-                    @Override
-                    public void handle(ActionEvent ev) {
-                        Aula aulaScelta = cmbAuleTrovate.getValue();
-                        Docente docenteScelto = cmbDocente.getValue();
-                        if (aulaScelta != null && docenteScelto != null) {
-                            LocalDate dataRif = (dpData.getValue() != null) ? dpData.getValue() : LocalDate.now();
-                            dialogoRicerca.setResult(btnAnnulla);
-                            dialogoRicerca.close();
-
-                            modalitaModificaDiario = false;
-                            dataSlotSelezionata = null;
-                            oraInizioSlotSelezionata = null;
-                            oraFineSlotSelezionata = null;
-                            visualizzaDiario(aulaScelta, docenteScelto, dataRif);
-                        }
-                    }
-                });
-
-                while (true) {
-                    Optional<ButtonType> scelta = dialogoRicerca.showAndWait();
-                    if (!scelta.isPresent() || scelta.get() != btnCercaAule) {
-                        break;
-                    }
-                    Docente doc = cmbDocente.getValue();
-                    if (doc == null) {
-                        gestoreMessaggi.mostraErrore("Seleziona obbligatoriamente un docente responsabile.");
-                        continue;
-                    }
-                    Integer capienzaMin = null;
-                    String testoCap = txtCapienza.getText().trim();
-                    if (!testoCap.isEmpty()) {
-                        try {
-                            capienzaMin = Integer.parseInt(testoCap);
-                            if (capienzaMin <= 0) {
-                                gestoreMessaggi.mostraErrore("La capienza minima deve essere maggiore di zero.");
-                                continue;
-                            }
-                        } catch (NumberFormatException ex) {
-                            gestoreMessaggi.mostraErrore("La capienza minima deve essere un numero intero valido.");
-                            continue;
-                        }
-                    }
-                    CriteriDisponibilita criteri = new CriteriDisponibilita(
-                            doc, dpData.getValue(), cmbOraInizio.getValue(), cmbOraFine.getValue(), capienzaMin);
-                    List<Aula> idonee = cercaAuleDisponibili(criteri);
-                    if (!idonee.isEmpty()) {
-                        cmbAuleTrovate.setItems(FXCollections.observableArrayList(idonee));
-                        cmbAuleTrovate.setDisable(false);
-                        cmbAuleTrovate.setValue(idonee.get(0));
-                    } else {
-                        cmbAuleTrovate.getItems().clear();
-                        cmbAuleTrovate.setDisable(true);
-                    }
-                }
+            @Override
+            public Docente fromString(String s) {
+                return null;
             }
         });
+        final Label errDocente = new Label();
+        errDocente.setStyle(STILE_ERRORE_CAMPO);
+        errDocente.setWrapText(true);
+        VBox boxDocP1 = new VBox(4, new HBox(lblDocP1, astDocP1), cmbDocenteGuidato, errDocente);
 
-        // Dialogo di modifica prenotazione
-        this.btnModifica.setOnAction(new EventHandler<ActionEvent>() {
+        Label lblDataP1 = new Label("Data (facoltativa)");
+        lblDataP1.setStyle(STILE_ETICHETTA_CAMPO);
+        final DatePicker dpDataGuidata = new DatePicker();
+        dpDataGuidata.setPromptText("gg/mm/aaaa");
+        dpDataGuidata.setShowWeekNumbers(false);
+        dpDataGuidata.setMaxWidth(Double.MAX_VALUE);
+        dpDataGuidata.setStyle(STILE_INPUT);
+        // IU4.2: le date passate non sono selezionabili
+        dpDataGuidata.setDayCellFactory(picker -> new DateCell() {
             @Override
-            public void handle(ActionEvent e) {
-                if (prenotazioneSelezionata == null) {
-                    return;
-                }
-                final Prenotazione corrente = prenotazioneSelezionata;
-                final Aula aulaFissa = corrente.getAula();
-                final Docente docenteFisso = corrente.getDocente();
-
-                FasciaOraria fasciaIniziale = corrente.getFascia();
-                dataSlotSelezionata = fasciaIniziale.getData();
-                oraInizioSlotSelezionata = fasciaIniziale.getOraInizio();
-                oraFineSlotSelezionata = fasciaIniziale.getOraFine();
-
-                Dialog<ButtonType> dialogo = new Dialog<>();
-                dialogo.setTitle("Modifica Prenotazione");
-                dialogo.setHeaderText("Modifica prenotazione " + corrente.getCodice()
-                        + " (aula e docente in sola lettura)");
-
-                ButtonType btnConferma = new ButtonType("Conferma", ButtonData.OK_DONE);
-                ButtonType btnAnnulla = new ButtonType("Annulla", ButtonData.CANCEL_CLOSE);
-                dialogo.getDialogPane().getButtonTypes().addAll(btnConferma, btnAnnulla);
-
-                TextField txtAula = new TextField(
-                        aulaFissa != null ? aulaFissa.getCodice() + " - " + aulaFissa.getNome() : "");
-                txtAula.setEditable(false);
-                txtAula.setDisable(true);
-
-                TextField txtDocente = new TextField(
-                        docenteFisso != null ? docenteFisso.getCognome() + " " + docenteFisso.getNome() : "");
-                txtDocente.setEditable(false);
-                txtDocente.setDisable(true);
-
-                txtDataModuloAttivo = new TextField(dataSlotSelezionata.format(fmtData));
-                txtDataModuloAttivo.setEditable(false);
-                txtDataModuloAttivo.setDisable(true);
-
-                txtOraInizioModuloAttivo = new TextField(oraInizioSlotSelezionata.format(fmtOra));
-                txtOraInizioModuloAttivo.setEditable(false);
-                txtOraInizioModuloAttivo.setDisable(true);
-
-                List<LocalTime> oreFineMod = new ArrayList<>();
-                for (int h = oraInizioSlotSelezionata.getHour() + 1; h <= 18; h++) {
-                    oreFineMod.add(LocalTime.of(h, 0));
-                }
-                cmbOraFineModuloAttivo = new ComboBox<>(FXCollections.observableArrayList(oreFineMod));
-                cmbOraFineModuloAttivo.setValue(oraFineSlotSelezionata);
-
-                Button btnCambiaSlotDiario = new Button("Cambia data / orario dal Diario");
-
-                final ComboBox<TipoAttivita> cmbTipo = new ComboBox<>(
-                        FXCollections.observableArrayList(TipoAttivita.values()));
-                cmbTipo.setValue(corrente.getTipo());
-
-                final TextField txtDenominazione = new TextField(corrente.getDenominazione());
-
-                ToggleGroup gruppoAmbito = new ToggleGroup();
-                final RadioButton rbSoloOccorrenza = new RadioButton("Solo questa occorrenza");
-                rbSoloOccorrenza.setToggleGroup(gruppoAmbito);
-                rbSoloOccorrenza.setSelected(true);
-
-                final RadioButton rbTutteFuture = new RadioButton("Tutte le occorrenze future della serie");
-                rbTutteFuture.setToggleGroup(gruppoAmbito);
-
-                GridPane griglia = new GridPane();
-                griglia.setHgap(10);
-                griglia.setVgap(10);
-                griglia.setPadding(new Insets(20));
-
-                griglia.add(new Label("Aula:"), 0, 0);
-                griglia.add(txtAula, 1, 0);
-                griglia.add(new Label("Docente:"), 0, 1);
-                griglia.add(txtDocente, 1, 1);
-                griglia.add(new Label("Data:"), 0, 2);
-                griglia.add(txtDataModuloAttivo, 1, 2);
-                griglia.add(new Label("Ora inizio:"), 0, 3);
-                griglia.add(txtOraInizioModuloAttivo, 1, 3);
-                griglia.add(new Label("Ora fine *:"), 0, 4);
-                griglia.add(cmbOraFineModuloAttivo, 1, 4);
-                griglia.add(btnCambiaSlotDiario, 1, 5);
-                griglia.add(new Label("Tipo attività *:"), 0, 6);
-                griglia.add(cmbTipo, 1, 6);
-                griglia.add(new Label("Denominazione *:"), 0, 7);
-                griglia.add(txtDenominazione, 1, 7);
-
-                if (corrente.isRicorrente()) {
-                    VBox boxAmbito = new VBox(6, rbSoloOccorrenza, rbTutteFuture);
-                    griglia.add(new Label("Ambito modifica:"), 0, 8);
-                    griglia.add(boxAmbito, 1, 8);
-                }
-
-                dialogo.getDialogPane().setContent(griglia);
-
-                btnCambiaSlotDiario.setOnAction(new EventHandler<ActionEvent>() {
-                    @Override
-                    public void handle(ActionEvent ev) {
-                        modalitaModificaDiario = true;
-                        visualizzaDiario(aulaFissa, docenteFisso, dataSlotSelezionata);
-                    }
-                });
-
-                while (true) {
-                    Optional<ButtonType> scelta = dialogo.showAndWait();
-                    if (!scelta.isPresent() || scelta.get() != btnConferma) {
-                        break;
-                    }
-                    boolean serieFutura = (corrente.isRicorrente() && rbTutteFuture.isSelected());
-                    LocalDate fineSerie = serieFutura ? corrente.getSerie().getDataTermine() : null;
-                    FasciaOraria fascia = new FasciaOraria(
-                            dataSlotSelezionata, oraInizioSlotSelezionata, cmbOraFineModuloAttivo.getValue());
-                    DatiPrenotazione dati = new DatiPrenotazione(
-                            docenteFisso, aulaFissa, txtDenominazione.getText().trim(),
-                            cmbTipo.getValue(), fascia, serieFutura, fineSerie);
-
-                    EsitoOperazione esito = modificaPrenotazione(dati, serieFutura);
-                    if (esito != null) {
-                        break;
-                    }
-                }
-
-                modalitaModificaDiario = false;
-                txtDataModuloAttivo = null;
-                txtOraInizioModuloAttivo = null;
-                cmbOraFineModuloAttivo = null;
+            public void updateItem(LocalDate item, boolean empty) {
+                super.updateItem(item, empty);
+                setDisable(empty || item.isBefore(LocalDate.now()));
             }
         });
+        final Label errData = new Label();
+        errData.setStyle(STILE_ERRORE_CAMPO);
+        errData.setWrapText(true);
+        VBox boxDataP1 = new VBox(4, lblDataP1, dpDataGuidata, errData);
 
-        // Cancellazione prenotazione singola o serie
-        this.btnCancella.setOnAction(new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent e) {
-                if (prenotazioneSelezionata == null) {
-                    return;
-                }
-                if (prenotazioneSelezionata.isRicorrente()) {
-                    ButtonType btnSoloQuesta = new ButtonType("Solo questa occorrenza", ButtonData.OK_DONE);
-                    ButtonType btnTuttaSerie = new ButtonType("Tutte le future della serie", ButtonData.OK_DONE);
-                    ButtonType btnAnnulla = new ButtonType("Annulla", ButtonData.CANCEL_CLOSE);
+        Label lblOrarioP1 = new Label("Ora Inizio / Fine (facolt.)");
+        lblOrarioP1.setStyle(STILE_ETICHETTA_CAMPO);
+        lblOrarioP1.setWrapText(true);
+        lblOrarioP1.setMinHeight(Region.USE_PREF_SIZE);
+        final ComboBox<LocalTime> cmbOraInizioGuidata = new ComboBox<>(FXCollections.observableArrayList(oreInizio));
+        cmbOraInizioGuidata.setCellFactory(celleOrario);
+        cmbOraInizioGuidata.setButtonCell(celleOrario.call(null));
+        cmbOraInizioGuidata.setMaxWidth(Double.MAX_VALUE);
+        cmbOraInizioGuidata.setStyle(STILE_INPUT + " -fx-font-size: 12px;");
+        HBox.setHgrow(cmbOraInizioGuidata, Priority.ALWAYS);
+        final ComboBox<LocalTime> cmbOraFineGuidata = new ComboBox<>(FXCollections.observableArrayList(oreFine));
+        cmbOraFineGuidata.setCellFactory(celleOrario);
+        cmbOraFineGuidata.setButtonCell(celleOrario.call(null));
+        cmbOraFineGuidata.setMaxWidth(Double.MAX_VALUE);
+        cmbOraFineGuidata.setStyle(STILE_INPUT + " -fx-font-size: 12px;");
+        HBox.setHgrow(cmbOraFineGuidata, Priority.ALWAYS);
+        final Label errOrario = new Label();
+        errOrario.setStyle(STILE_ERRORE_CAMPO);
+        errOrario.setWrapText(true);
+        VBox boxOrarioP1 = new VBox(4, lblOrarioP1, new HBox(6, cmbOraInizioGuidata, cmbOraFineGuidata), errOrario);
 
-                    Alert sceltaSerie = new Alert(AlertType.CONFIRMATION,
-                            "La prenotazione selezionata fa parte della serie "
-                            + prenotazioneSelezionata.getSerie().getCodice()
-                            + ".\nVuoi cancellare solo questa occorrenza o tutte le occorrenze future?",
-                            btnSoloQuesta, btnTuttaSerie, btnAnnulla);
-                    sceltaSerie.setTitle("Cancellazione prenotazione ricorrente");
-                    sceltaSerie.setHeaderText(null);
+        Label lblCapP1 = new Label("Capienza Minima");
+        lblCapP1.setStyle(STILE_ETICHETTA_CAMPO);
+        final TextField txtCapienzaGuidata = new TextField();
+        txtCapienzaGuidata.setPromptText("Es. 80");
+        txtCapienzaGuidata.setStyle(STILE_INPUT);
+        HBox.setHgrow(txtCapienzaGuidata, Priority.ALWAYS);
+        Button btnCercaGuidata = new Button("Cerca");
+        btnCercaGuidata.setStyle(STILE_BTN_PRIMARIO);
+        btnCercaGuidata.setMinWidth(Region.USE_PREF_SIZE);
+        final Label errCapienza = new Label();
+        errCapienza.setStyle(STILE_ERRORE_CAMPO);
+        errCapienza.setWrapText(true);
+        HBox rigaCapienza = new HBox(8, txtCapienzaGuidata, btnCercaGuidata);
+        rigaCapienza.setAlignment(Pos.CENTER_LEFT);
+        VBox boxCapP1 = new VBox(4, lblCapP1, rigaCapienza, errCapienza);
 
-                    Optional<ButtonType> scelta = sceltaSerie.showAndWait();
-                    if (!scelta.isPresent() || scelta.get() == btnAnnulla) {
-                        return;
-                    }
-                    cancellaPrenotazione(scelta.get() == btnTuttaSerie);
-                } else {
-                    cancellaPrenotazione(false);
+        for (Label etichetta : new Label[]{errDocente, errData, errOrario, errCapienza}) {
+            impostaErrore.accept(etichetta, null);
+        }
+
+        GridPane grigliaP1 = new GridPane();
+        grigliaP1.setHgap(12);
+        for (double percentuale : new double[]{32, 19, 27, 22}) {
+            ColumnConstraints cc = new ColumnConstraints();
+            cc.setPercentWidth(percentuale);
+            grigliaP1.getColumnConstraints().add(cc);
+        }
+        grigliaP1.add(boxDocP1, 0, 0);
+        grigliaP1.add(boxDataP1, 1, 0);
+        grigliaP1.add(boxOrarioP1, 2, 0);
+        grigliaP1.add(boxCapP1, 3, 0);
+        for (VBox box : new VBox[]{boxDocP1, boxDataP1, boxOrarioP1, boxCapP1}) {
+            GridPane.setValignment(box, javafx.geometry.VPos.TOP);
+        }
+
+        // --- Passaggio 2: aule idonee raggruppate per edificio (FI3.1c) ---
+        Label lblPassaggio2 = new Label("PASSAGGIO 2 — SELEZIONA EDIFICIO E AULA DISPONIBILE");
+        lblPassaggio2.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #334155;");
+        this.contenitoreEdifici = new GridPane();
+        this.contenitoreEdifici.setHgap(12);
+        this.contenitoreEdifici.setVgap(12);
+        for (int i = 0; i < 3; i++) {
+            ColumnConstraints cc = new ColumnConstraints();
+            cc.setPercentWidth(100.0 / 3);
+            this.contenitoreEdifici.getColumnConstraints().add(cc);
+        }
+        this.boxPassaggio2 = new VBox(12, lblPassaggio2, this.contenitoreEdifici);
+        this.boxPassaggio2.setPadding(new Insets(12, 0, 0, 0));
+        this.boxPassaggio2.setStyle("-fx-border-color: #e2e8f0 transparent transparent transparent; "
+                + "-fx-border-width: 1 0 0 0;");
+        this.boxPassaggio2.setVisible(false);
+
+        this.boxPassaggio1 = new VBox(16, rigaTitoloP1, grigliaP1, this.boxPassaggio2);
+        this.boxPassaggio1.setPadding(new Insets(16));
+        this.boxPassaggio1.setStyle(STILE_PANNELLO);
+
+        // --- Barra dedicata alla modifica di una prenotazione futura (IU2.6a-c, UC19) ---
+        Label lblIstruzioniModifica = new Label(
+                "MODIFICA PRENOTAZIONE FUTURA — CLICCA SU UNA CELLA LIBERA DEL DIARIO SETTIMANALE PER CAMBIARE GIORNO/ORARIO");
+        lblIstruzioniModifica.setWrapText(true);
+        lblIstruzioniModifica.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #78350f;");
+        HBox.setHgrow(lblIstruzioniModifica, Priority.ALWAYS);
+        lblIstruzioniModifica.setMaxWidth(Double.MAX_VALUE);
+        this.lblCodiceModifica = new Label();
+        this.lblCodiceModifica.setMinWidth(Region.USE_PREF_SIZE);
+        this.lblCodiceModifica.setStyle("-fx-font-family: 'monospace'; -fx-font-size: 12px; -fx-font-weight: bold; "
+                + "-fx-text-fill: #78350f; -fx-background-color: white; -fx-border-color: #fcd34d; "
+                + "-fx-padding: 1 10 1 10; -fx-border-radius: 4; -fx-background-radius: 4;");
+        HBox rigaTitoloModifica = new HBox(8, lblIstruzioniModifica, this.lblCodiceModifica);
+        rigaTitoloModifica.setAlignment(Pos.CENTER_LEFT);
+
+        Label lblAulaMod = new Label("Aula (non editabile)");
+        lblAulaMod.setWrapText(true);
+        lblAulaMod.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #475569;");
+        this.txtAulaModifica = new TextField();
+        this.txtAulaModifica.setEditable(false);
+        this.txtAulaModifica.setStyle(STILE_INPUT_BLOCCATO);
+        Label lblDocMod = new Label("Docente (sola lettura)");
+        lblDocMod.setWrapText(true);
+        lblDocMod.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #475569;");
+        this.txtDocenteModifica = new TextField();
+        this.txtDocenteModifica.setEditable(false);
+        this.txtDocenteModifica.setStyle(STILE_INPUT_BLOCCATO);
+        Label lblTipoMod = new Label("Tipo Attività *");
+        lblTipoMod.setStyle(STILE_ETICHETTA_CAMPO);
+        this.cmbTipoModifica = new ComboBox<>(FXCollections.observableArrayList(TipoAttivita.values()));
+        this.cmbTipoModifica.setCellFactory(celleTipo);
+        this.cmbTipoModifica.setButtonCell(celleTipo.call(null));
+        this.cmbTipoModifica.setMaxWidth(Double.MAX_VALUE);
+        this.cmbTipoModifica.setStyle(STILE_INPUT);
+        Label lblDenomMod = new Label("Denominazione Attività *");
+        lblDenomMod.setStyle(STILE_ETICHETTA_CAMPO);
+        this.txtDenominazioneModifica = new TextField();
+        this.txtDenominazioneModifica.setStyle(STILE_INPUT);
+        Label lblDataMod = new Label("Data Selezionata *");
+        lblDataMod.setWrapText(true);
+        lblDataMod.setStyle(STILE_ETICHETTA_CAMPO);
+        this.txtDataModuloAttivo = new TextField();
+        this.txtDataModuloAttivo.setEditable(false);
+        this.txtDataModuloAttivo.setStyle(STILE_INPUT + " -fx-font-weight: 500;");
+
+        GridPane grigliaModifica = new GridPane();
+        grigliaModifica.setHgap(12);
+        for (int i = 0; i < 6; i++) {
+            ColumnConstraints cc = new ColumnConstraints();
+            cc.setPercentWidth(100.0 / 6);
+            grigliaModifica.getColumnConstraints().add(cc);
+        }
+        grigliaModifica.add(new VBox(4, lblAulaMod, this.txtAulaModifica), 0, 0);
+        grigliaModifica.add(new VBox(4, lblDocMod, this.txtDocenteModifica), 1, 0);
+        grigliaModifica.add(new VBox(4, lblTipoMod, this.cmbTipoModifica), 2, 0);
+        grigliaModifica.add(new VBox(4, lblDenomMod, this.txtDenominazioneModifica), 3, 0, 2, 1);
+        grigliaModifica.add(new VBox(4, lblDataMod, this.txtDataModuloAttivo), 5, 0);
+
+        Label lblOraInizioMod = new Label("Ora Inizio:");
+        lblOraInizioMod.setStyle(STILE_ETICHETTA_CAMPO);
+        this.txtOraInizioModuloAttivo = new TextField();
+        this.txtOraInizioModuloAttivo.setEditable(false);
+        this.txtOraInizioModuloAttivo.setPrefWidth(72);
+        this.txtOraInizioModuloAttivo.setMinWidth(72);
+        this.txtOraInizioModuloAttivo.setStyle(STILE_INPUT_BLOCCATO + " -fx-font-family: 'monospace';");
+        Label lblOraFineMod = new Label("Ora Fine *:");
+        lblOraFineMod.setStyle(STILE_ETICHETTA_CAMPO);
+        this.cmbOraFineModuloAttivo = new ComboBox<>();
+        this.cmbOraFineModuloAttivo.setCellFactory(celleOrario);
+        this.cmbOraFineModuloAttivo.setButtonCell(celleOrario.call(null));
+        this.cmbOraFineModuloAttivo.setStyle(STILE_INPUT + " -fx-font-family: 'monospace';");
+        this.cmbOraFineModuloAttivo.setMinWidth(100);
+        // Il cambio dell'ora di fine aggiorna l'evidenziazione dello slot nel diario
+        this.cmbOraFineModuloAttivo.valueProperty().addListener((obs, vecchia, nuova) -> {
+            if (nuova != null && !nuova.equals(oraFineSlotSelezionata)) {
+                oraFineSlotSelezionata = nuova;
+                if (modalitaModificaDiario && aulaCorrenteDiario != null) {
+                    visualizzaDiario(aulaCorrenteDiario, docenteCorrenteDiario, dataRiferimentoDiario);
                 }
             }
         });
+        HBox boxOraInizioMod = new HBox(8, lblOraInizioMod, this.txtOraInizioModuloAttivo);
+        boxOraInizioMod.setAlignment(Pos.CENTER_LEFT);
+        HBox boxOraFineMod = new HBox(8, lblOraFineMod, this.cmbOraFineModuloAttivo);
+        boxOraFineMod.setAlignment(Pos.CENTER_LEFT);
 
-        getChildren().addAll(intestazione, boxFiltri, this.tabellaPrenotazioni);
+        // Selettore ambito della modifica per le serie ricorrenti (IU2.6c, FI7.2a)
+        Label lblAmbito = new Label("Ambito serie ricorrente:");
+        lblAmbito.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #78350f;");
+        this.cmbAmbitoSerie = new ComboBox<>(FXCollections.observableArrayList(
+                AMBITO_SOLO_OCCORRENZA, AMBITO_SERIE_FUTURA));
+        this.cmbAmbitoSerie.setStyle("-fx-background-color: transparent; -fx-font-size: 12px;");
+        this.cmbAmbitoSerie.setMinWidth(270);
+        lblAmbito.setMinWidth(Region.USE_PREF_SIZE);
+        lblOraInizioMod.setMinWidth(Region.USE_PREF_SIZE);
+        lblOraFineMod.setMinWidth(Region.USE_PREF_SIZE);
+        this.boxAmbitoSerie = new HBox(8, lblAmbito, this.cmbAmbitoSerie);
+        this.boxAmbitoSerie.setAlignment(Pos.CENTER_LEFT);
+        this.boxAmbitoSerie.setPadding(new Insets(2, 10, 2, 10));
+        this.boxAmbitoSerie.setStyle("-fx-background-color: white; -fx-border-color: #fcd34d; "
+                + "-fx-border-radius: 12; -fx-background-radius: 12;");
+
+        Button btnAnnullaModifica = new Button("Annulla");
+        btnAnnullaModifica.setStyle(STILE_BTN_SECONDARIO);
+        Button btnConfermaModifica = new Button("Conferma Modifica");
+        btnConfermaModifica.setStyle(STILE_BTN_PRIMARIO);
+        btnAnnullaModifica.setMinWidth(Region.USE_PREF_SIZE);
+        btnConfermaModifica.setMinWidth(Region.USE_PREF_SIZE);
+        FlowPane gruppoOrari = new FlowPane(16, 8, boxOraInizioMod, boxOraFineMod, this.boxAmbitoSerie);
+        gruppoOrari.setMinWidth(0);
+        HBox.setHgrow(gruppoOrari, Priority.ALWAYS);
+        HBox gruppoPulsanti = new HBox(8, btnAnnullaModifica, btnConfermaModifica);
+        gruppoPulsanti.setAlignment(Pos.CENTER_RIGHT);
+        gruppoPulsanti.setMinWidth(Region.USE_PREF_SIZE);
+        HBox rigaOrariModifica = new HBox(16, gruppoOrari, gruppoPulsanti);
+        rigaOrariModifica.setAlignment(Pos.CENTER_LEFT);
+        rigaOrariModifica.setPadding(new Insets(10, 0, 0, 0));
+        rigaOrariModifica.setStyle("-fx-border-color: #fde68a transparent transparent transparent; "
+                + "-fx-border-width: 1 0 0 0;");
+
+        this.barraModifica = new VBox(14, rigaTitoloModifica, grigliaModifica, rigaOrariModifica);
+        this.barraModifica.setPadding(new Insets(16));
+        this.barraModifica.setStyle("-fx-background-color: #fffbeb; -fx-border-color: #fde68a; "
+                + "-fx-border-radius: 16; -fx-background-radius: 16;");
+        this.barraModifica.setVisible(false);
+
+        // --- Diario settimanale (riempito da SchermataDiarioSettimanale) ---
+        this.contenitoreDiario = new VBox();
+        this.contenitoreDiario.setVisible(false);
+
+        this.vistaPercorsoGuidato = new VBox(20, intestazionePercorso, this.boxPassaggio1,
+                this.barraModifica, this.contenitoreDiario);
+        this.vistaPercorsoGuidato.setPadding(new Insets(0, 4, 8, 0));
+        this.vistaPercorsoGuidato.setStyle("-fx-background-color: white;");
+        this.scrollPercorsoGuidato = new ScrollPane(this.vistaPercorsoGuidato);
+        this.scrollPercorsoGuidato.setFitToWidth(true);
+        this.scrollPercorsoGuidato.setStyle("-fx-background-color: transparent; -fx-background: white; "
+                + "-fx-border-color: transparent;");
+        VBox.setVgrow(this.scrollPercorsoGuidato, Priority.ALWAYS);
+        this.scrollPercorsoGuidato.setVisible(false);
+
+        // ---------------- Apertura del percorso guidato (UC12) ----------------
+        this.btnNuovaPrenotazione.setOnAction(e -> {
+            List<Docente> docenti = servizioDocenti.elenco();
+            String erroreApertura = null;
+            if (docenti.isEmpty()) {
+                erroreApertura = "Nessun docente presente in archivio. Registrare almeno un docente prima di prenotare.";
+            } else if (servizioAule.elenco().isEmpty()) {
+                erroreApertura = "Nessuna aula presente in archivio. Registrare almeno un'aula prima di prenotare.";
+            }
+            if (erroreApertura != null) {
+                new GestoreMessaggi().mostraErrore(erroreApertura);
+                return;
+            }
+            modalitaModificaDiario = false;
+            aulaCorrenteDiario = null;
+            docenteCorrenteDiario = null;
+            dataSlotSelezionata = null;
+            oraInizioSlotSelezionata = null;
+            oraFineSlotSelezionata = null;
+            lblTitoloPercorso.setText("Nuova Prenotazione — Percorso Guidato");
+
+            cmbDocenteGuidato.setItems(FXCollections.observableArrayList(docenti));
+            cmbDocenteGuidato.setValue(null);
+            dpDataGuidata.setValue(null);
+            cmbOraInizioGuidata.setValue(null);
+            cmbOraFineGuidata.setValue(null);
+            txtCapienzaGuidata.clear();
+            for (Label etichetta : new Label[]{errDocente, errData, errOrario, errCapienza}) {
+                impostaErrore.accept(etichetta, null);
+            }
+            contenitoreEdifici.getChildren().clear();
+
+            boxPassaggio1.setVisible(true);
+            boxPassaggio2.setVisible(false);
+            barraModifica.setVisible(false);
+            contenitoreDiario.getChildren().clear();
+            contenitoreDiario.setVisible(false);
+
+            vistaElenco.setVisible(false);
+            scrollPercorsoGuidato.setVisible(true);
+            scrollPercorsoGuidato.setVvalue(0);
+        });
+
+        btnTornaElenco.setOnAction(e -> visualizzaPrenotazioni(filtroCorrente));
+
+        // Ricerca delle aule idonee (UC12): validazione dei criteri accanto ai campi
+        btnCercaGuidata.setOnAction(e -> {
+            Integer capienzaMinima = null;
+            String messaggioCapienza = null;
+            String testoCapienza = txtCapienzaGuidata.getText().trim();
+            if (!testoCapienza.isEmpty()) {
+                try {
+                    capienzaMinima = Integer.valueOf(testoCapienza);
+                } catch (NumberFormatException ex) {
+                    messaggioCapienza = "La capienza minima deve essere un numero intero maggiore di zero.";
+                }
+            }
+            LocalDate data = dpDataGuidata.getValue();
+            LocalTime oraInizio = cmbOraInizioGuidata.getValue();
+            LocalTime oraFine = cmbOraFineGuidata.getValue();
+            CriteriDisponibilita criteri = new CriteriDisponibilita(cmbDocenteGuidato.getValue(),
+                    data, oraInizio, oraFine, capienzaMinima);
+            ErroriValidazione errori = criteri.verifica();
+
+            String messaggioData = errori.getMessaggio(CriteriDisponibilita.CAMPO_DATA);
+            if (messaggioData == null && data != null && !servizioDisponibilita.isDataSelezionabile(data)) {
+                messaggioData = "Data festiva o sospensione didattica non ammessa (FI3.2d).";
+            }
+            String messaggioOrario = errori.getMessaggio(CriteriDisponibilita.CAMPO_ORA_INIZIO) != null
+                    ? errori.getMessaggio(CriteriDisponibilita.CAMPO_ORA_INIZIO)
+                    : errori.getMessaggio(CriteriDisponibilita.CAMPO_ORA_FINE);
+            if (messaggioOrario == null && data != null && oraInizio != null
+                    && !LocalDateTime.of(data, oraInizio).isAfter(LocalDateTime.now())) {
+                messaggioOrario = "Orario non valido: fascia già trascorsa.";
+            }
+            if (messaggioCapienza == null) {
+                messaggioCapienza = errori.getMessaggio(CriteriDisponibilita.CAMPO_CAPIENZA_MINIMA);
+            }
+            String messaggioDocente = errori.getMessaggio(CriteriDisponibilita.CAMPO_DOCENTE) != null
+                    ? "Selezionare obbligatoriamente un docente responsabile (FI3.1a)." : null;
+
+            impostaErrore.accept(errDocente, messaggioDocente);
+            impostaErrore.accept(errData, messaggioData);
+            impostaErrore.accept(errOrario, messaggioOrario);
+            impostaErrore.accept(errCapienza, messaggioCapienza);
+            if (messaggioDocente != null || messaggioData != null || messaggioOrario != null
+                    || messaggioCapienza != null) {
+                return;
+            }
+            cercaAuleDisponibili(criteri);
+        });
+
+        // ---------------- Modifica di una prenotazione futura (UC19) ----------------
+        this.btnModifica.setOnAction(e -> {
+            Prenotazione corrente = prenotazioneSelezionata;
+            if (corrente == null || !corrente.isFutura(LocalDateTime.now())) {
+                return;
+            }
+            FasciaOraria fascia = corrente.getFascia();
+            modalitaModificaDiario = true;
+            dataSlotSelezionata = fascia.getData();
+            oraInizioSlotSelezionata = fascia.getOraInizio();
+            oraFineSlotSelezionata = fascia.getOraFine();
+
+            lblTitoloPercorso.setText("Modifica Prenotazione " + corrente.getCodice());
+            lblCodiceModifica.setText(corrente.getCodice()
+                    + (corrente.isRicorrente() ? " • Serie " + corrente.getSerie().getCodice() : " • Singola"));
+            txtAulaModifica.setText(corrente.getAula().getCodice() + " — " + corrente.getAula().getNome());
+            txtDocenteModifica.setText(corrente.getDocente().getCognome() + " " + corrente.getDocente().getNome());
+            cmbTipoModifica.setValue(corrente.getTipo());
+            txtDenominazioneModifica.setText(corrente.getDenominazione());
+            txtDataModuloAttivo.setText(fascia.getData().format(fmtData));
+            txtOraInizioModuloAttivo.setText(fascia.getOraInizio().format(fmtOra));
+            boxAmbitoSerie.setVisible(corrente.isRicorrente());
+            cmbAmbitoSerie.setValue(AMBITO_SOLO_OCCORRENZA);
+
+            boxPassaggio1.setVisible(false);
+            barraModifica.setVisible(true);
+            vistaElenco.setVisible(false);
+            scrollPercorsoGuidato.setVisible(true);
+            scrollPercorsoGuidato.setVvalue(0);
+
+            // Diario della settimana della prenotazione, escludendo la prenotazione stessa (FI7.3a)
+            DiarioSettimanale diario = visualizzaDiario(corrente.getAula(), corrente.getDocente(), fascia.getData());
+            cmbOraFineModuloAttivo.setItems(FXCollections.observableArrayList(
+                    diario.getOreFineSelezionabili(fascia.getData(), fascia.getOraInizio())));
+            cmbOraFineModuloAttivo.setValue(fascia.getOraFine());
+        });
+
+        btnAnnullaModifica.setOnAction(e -> visualizzaPrenotazioni(filtroCorrente));
+
+        btnConfermaModifica.setOnAction(e -> {
+            Prenotazione corrente = prenotazioneSelezionata;
+            if (corrente == null || dataSlotSelezionata == null) {
+                return;
+            }
+            boolean serieFutura = corrente.isRicorrente()
+                    && AMBITO_SERIE_FUTURA.equals(cmbAmbitoSerie.getValue());
+            LocalDate dataNuova = dataSlotSelezionata;
+            LocalDate fineSerie = null;
+            if (serieFutura) {
+                // Come nel prototipo, tutte le occorrenze future vengono traslate dello stesso
+                // numero di giorni: la nuova serie parte dalla prima occorrenza futura traslata
+                long spostamento = ChronoUnit.DAYS.between(corrente.getFascia().getData(), dataSlotSelezionata);
+                LocalDate primaFutura = corrente.getFascia().getData();
+                for (Prenotazione p : servizioPrenotazioni.elenca(new FiltroPrenotazioni(null, null, null, null, null, null))) {
+                    if (p.isRicorrente() && p.getSerie().getCodice().equals(corrente.getSerie().getCodice())
+                            && p.isFutura(LocalDateTime.now()) && p.getFascia().getData().isBefore(primaFutura)) {
+                        primaFutura = p.getFascia().getData();
+                    }
+                }
+                dataNuova = primaFutura.plusDays(spostamento);
+                fineSerie = corrente.getSerie().getDataTermine();
+            }
+            FasciaOraria fascia = new FasciaOraria(dataNuova, oraInizioSlotSelezionata, cmbOraFineModuloAttivo.getValue());
+            DatiPrenotazione dati = new DatiPrenotazione(corrente.getDocente(), corrente.getAula(),
+                    txtDenominazioneModifica.getText().trim(), cmbTipoModifica.getValue(), fascia,
+                    serieFutura, fineSerie);
+            modificaPrenotazione(dati, serieFutura);
+        });
+
+        // ---------------- Cancellazione singola o della serie (UC16, UC17) ----------------
+        this.btnCancella.setOnAction(e -> {
+            Prenotazione corrente = prenotazioneSelezionata;
+            if (corrente == null || !corrente.isFutura(LocalDateTime.now())) {
+                return;
+            }
+            if (!corrente.isRicorrente()) {
+                cancellaPrenotazione(false);
+                return;
+            }
+            // Prenotazione ricorrente: scelta tra sola occorrenza e tutte le occorrenze future (IU3.5)
+            int occorrenzeFuture = servizioPrenotazioni.contaOccorrenzeFuture(corrente.getSerie());
+            final int[] scelta = {0}; // 0 = annulla, 1 = solo questa, 2 = tutte le future
+
+            Stage modale = new Stage(StageStyle.TRANSPARENT);
+            modale.initModality(Modality.APPLICATION_MODAL);
+            Window proprietaria = getScene().getWindow();
+            modale.initOwner(proprietaria);
+
+            Label lblTitoloModale = new Label("Cancellazione Prenotazione Ricorrente");
+            lblTitoloModale.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #0f172a;");
+            HBox headerModale = new HBox(lblTitoloModale);
+            headerModale.setPadding(new Insets(14, 20, 14, 20));
+            headerModale.setStyle("-fx-background-color: #f8fafc; -fx-background-radius: 16 16 0 0; "
+                    + "-fx-border-color: transparent transparent #e2e8f0 transparent; -fx-border-width: 0 0 1 0;");
+
+            Label lblIntro = new Label("La prenotazione " + corrente.getCodice() + " (" + corrente.getDenominazione()
+                    + ", " + corrente.getFascia().getData().format(fmtData)
+                    + ") appartiene alla serie ricorrente " + corrente.getSerie().getCodice() + ".");
+            lblIntro.setWrapText(true);
+            lblIntro.setStyle("-fx-font-size: 13px; -fx-text-fill: #334155;");
+            Label riga1 = new Label("• Aula: " + corrente.getAula().getCodice() + " — Docente: "
+                    + corrente.getDocente().getCognome() + " " + corrente.getDocente().getNome());
+            Label riga2 = new Label("• Occorrenze future totali nella serie: " + occorrenzeFuture);
+            riga1.setStyle("-fx-font-size: 12px; -fx-text-fill: #334155;");
+            riga2.setStyle("-fx-font-size: 12px; -fx-text-fill: #334155;");
+            VBox boxDettaglio = new VBox(4, riga1, riga2);
+            boxDettaglio.setPadding(new Insets(12));
+            boxDettaglio.setStyle("-fx-background-color: #f8fafc; -fx-border-color: #e2e8f0; "
+                    + "-fx-border-radius: 12; -fx-background-radius: 12;");
+            Label lblScelta = new Label("Scegli se eliminare solo questa singola occorrenza oppure tutte le "
+                    + occorrenzeFuture + " occorrenze future della serie:");
+            lblScelta.setWrapText(true);
+            lblScelta.setStyle("-fx-font-size: 12px; -fx-text-fill: #475569;");
+            VBox corpoModale = new VBox(12, lblIntro, boxDettaglio, lblScelta);
+            corpoModale.setPadding(new Insets(20));
+
+            String stileBase = "-fx-font-size: 12px; -fx-font-weight: bold; -fx-padding: 8 14 8 14; "
+                    + "-fx-background-radius: 12; -fx-border-radius: 12; -fx-cursor: hand;";
+            Button btnAnnullaScelta = new Button("Annulla");
+            btnAnnullaScelta.setStyle(stileBase + " -fx-background-color: white; -fx-border-color: #cbd5e1; "
+                    + "-fx-text-fill: #334155;");
+            Button btnSoloQuesta = new Button("Cancella solo questa");
+            btnSoloQuesta.setStyle(stileBase + " -fx-background-color: #d97706; -fx-text-fill: white;");
+            Button btnTutteFuture = new Button("Cancella tutte le future (" + occorrenzeFuture + ")");
+            btnTutteFuture.setStyle(stileBase + " -fx-background-color: #e11d48; -fx-text-fill: white;");
+            for (Button b : new Button[]{btnAnnullaScelta, btnSoloQuesta, btnTutteFuture}) {
+                b.setMinWidth(Region.USE_PREF_SIZE);
+            }
+            btnAnnullaScelta.setOnAction(ev -> modale.close());
+            btnSoloQuesta.setOnAction(ev -> {
+                scelta[0] = 1;
+                modale.close();
+            });
+            btnTutteFuture.setOnAction(ev -> {
+                scelta[0] = 2;
+                modale.close();
+            });
+            HBox footerModale = new HBox(8, btnAnnullaScelta, btnSoloQuesta, btnTutteFuture);
+            footerModale.setAlignment(Pos.CENTER_RIGHT);
+            footerModale.setPadding(new Insets(12, 20, 12, 20));
+            footerModale.setStyle("-fx-background-color: #f8fafc; -fx-background-radius: 0 0 16 16; "
+                    + "-fx-border-color: #e2e8f0 transparent transparent transparent; -fx-border-width: 1 0 0 0;");
+
+            VBox card = new VBox(headerModale, corpoModale, footerModale);
+            card.setMaxWidth(560);
+            card.setMaxHeight(Region.USE_PREF_SIZE);
+            card.setStyle("-fx-background-color: white; -fx-background-radius: 16; "
+                    + "-fx-border-color: #e2e8f0; -fx-border-radius: 16;");
+            card.setEffect(new DropShadow(30, Color.rgb(15, 23, 42, 0.35)));
+            StackPane sfondo = new StackPane(card);
+            sfondo.setPadding(new Insets(16));
+            sfondo.setStyle("-fx-background-color: rgba(15, 23, 42, 0.5);");
+            Scene scena = new Scene(sfondo, proprietaria.getWidth(), proprietaria.getHeight());
+            scena.setFill(Color.TRANSPARENT);
+            modale.setScene(scena);
+            modale.setX(proprietaria.getX());
+            modale.setY(proprietaria.getY());
+            modale.showAndWait();
+
+            if (scelta[0] != 0) {
+                cancellaPrenotazione(scelta[0] == 2);
+            }
+        });
+
+        // Un elemento nascosto non occupa spazio: "managed" segue sempre "visible"
+        for (Node nodo : new Node[]{lblErroreFiltroOrario, errDocente, errData, errOrario, errCapienza,
+                boxPassaggio1, boxPassaggio2, barraModifica, boxAmbitoSerie, contenitoreDiario,
+                vistaElenco, scrollPercorsoGuidato}) {
+            nodo.managedProperty().bind(nodo.visibleProperty());
+        }
+        getChildren().addAll(this.vistaElenco, this.scrollPercorsoGuidato);
     }
 
     /**
@@ -697,21 +1206,70 @@ public class SchermataPrenotazioni extends VBox {
      * @post La schermata mostra le prenotazioni corrispondenti al filtro specificato.
      */
     public List<Prenotazione> visualizzaPrenotazioni(FiltroPrenotazioni filtro) {
-        GestoreMessaggi gestoreMessaggi = new GestoreMessaggi();
+        // Un filtro proveniente dall'esterno (es. menu laterale) sostituisce quelli impostati a mano
+        if (filtro != filtroCorrente) {
+            txtFiltroAula.clear();
+            txtFiltroDocente.clear();
+            cmbFiltroTipo.setValue(null);
+            dpFiltroData.setValue(null);
+            cmbFiltroOraDa.setValue(null);
+            cmbFiltroOraA.setValue(null);
+            lblErroreFiltroOrario.setVisible(false);
+            testoFiltroAula = null;
+            testoFiltroDocente = null;
+            oraFiltroDa = null;
+            oraFiltroA = null;
+            filtroCorrente = filtro;
+        }
+
+        // Si torna sempre all'elenco, chiudendo l'eventuale percorso guidato o modifica
+        modalitaModificaDiario = false;
+        scrollPercorsoGuidato.setVisible(false);
+        vistaElenco.setVisible(true);
 
         ErroriValidazione errori = filtro.verifica();
         if (!errori.isVuoto()) {
-            gestoreMessaggi.mostraErrore(errori.getMessaggio());
+            lblErroreFiltroOrario.setText(errori.getMessaggio());
+            lblErroreFiltroOrario.setVisible(true);
             return Collections.emptyList();
         }
 
-        List<Prenotazione> risultati = servizioPrenotazioni.elenca(filtro);
-        if (risultati.isEmpty()) {
-            if (filtro.isVuoto()) {
-                lblTabellaVuota.setText("Nessuna prenotazione presente.");
-            } else {
-                lblTabellaVuota.setText("Nessuna prenotazione trovata.");
+        // UC15: in tabella compaiono esclusivamente le prenotazioni future, in ordine cronologico
+        LocalDateTime adesso = LocalDateTime.now();
+        List<Prenotazione> risultati = new ArrayList<>();
+        for (Prenotazione p : servizioPrenotazioni.elenca(filtro)) {
+            if (!p.isFutura(adesso)) {
+                continue;
             }
+            if (testoFiltroAula != null
+                    && !p.getAula().getCodice().toLowerCase().contains(testoFiltroAula)
+                    && !p.getAula().getNome().toLowerCase().contains(testoFiltroAula)) {
+                continue;
+            }
+            if (testoFiltroDocente != null
+                    && !p.getDocente().getEmail().toLowerCase().contains(testoFiltroDocente)
+                    && !(p.getDocente().getCognome() + " " + p.getDocente().getNome()).toLowerCase()
+                            .contains(testoFiltroDocente)) {
+                continue;
+            }
+            // FI5.2d: prenotazioni che si sovrappongono alla fascia indicata
+            if (oraFiltroDa != null && oraFiltroA != null
+                    && !(p.getFascia().getOraInizio().isBefore(oraFiltroA)
+                         && oraFiltroDa.isBefore(p.getFascia().getOraFine()))) {
+                continue;
+            }
+            risultati.add(p);
+        }
+
+        if (risultati.isEmpty()) {
+            boolean esistonoFuture = false;
+            for (Prenotazione p : servizioPrenotazioni.elenca(new FiltroPrenotazioni(null, null, null, null, null, null))) {
+                if (p.isFutura(adesso)) {
+                    esistonoFuture = true;
+                    break;
+                }
+            }
+            lblTabellaVuota.setText(esistonoFuture ? "Nessuna prenotazione trovata." : "Nessuna prenotazione presente.");
         }
 
         tabellaPrenotazioni.getSelectionModel().clearSelection();
@@ -734,20 +1292,116 @@ public class SchermataPrenotazioni extends VBox {
      * @post La schermata mostra le aule disponibili restituite corrispondenti ai criteri.
      */
     public List<Aula> cercaAuleDisponibili(CriteriDisponibilita criteri) {
-        GestoreMessaggi gestoreMessaggi = new GestoreMessaggi();
         List<Aula> disponibili = servizioDisponibilita.cercaAuleDisponibili(criteri);
+        if (criteri.getData() != null && criteri.getOraInizio() != null && criteri.getOraFine() != null) {
+            // Come nel prototipo, un docente gia' impegnato in un'altra aula non nasconde le aule libere:
+            // il conflitto viene mostrato nel Diario Settimanale con la croce gialla (IU2.2a, UC12 9a).
+            // Si escludono quindi solo le aule occupate nella fascia indicata.
+            FasciaOraria fasciaRichiesta = new FasciaOraria(criteri.getData(), criteri.getOraInizio(), criteri.getOraFine());
+            List<Aula> candidate = servizioDisponibilita.cercaAuleDisponibili(new CriteriDisponibilita(
+                    criteri.getDocente(), criteri.getData(), null, null, criteri.getCapienzaMinima()));
+            disponibili = new ArrayList<>();
+            for (Aula a : candidate) {
+                boolean occupata = false;
+                for (Prenotazione p : servizioPrenotazioni.elenca(
+                        new FiltroPrenotazioni(a, null, criteri.getData(), null, null, null))) {
+                    if (p.getFascia().siSovrapponeA(fasciaRichiesta)) {
+                        occupata = true;
+                        break;
+                    }
+                }
+                if (!occupata) {
+                    disponibili.add(a);
+                }
+            }
+        }
+        contenitoreEdifici.getChildren().clear();
+        boxPassaggio2.setVisible(true);
+
         if (disponibili.isEmpty()) {
-            gestoreMessaggi.mostraInformazione("Nessuna aula disponibile nella fascia indicata.");
+            Label lblNessuna = new Label("Nessuna aula disponibile nella fascia o con i criteri indicati.");
+            lblNessuna.setWrapText(true);
+            lblNessuna.setMaxWidth(Double.MAX_VALUE);
+            lblNessuna.setStyle("-fx-font-size: 12px; -fx-text-fill: #92400e; -fx-background-color: #fffbeb; "
+                    + "-fx-border-color: #fde68a; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 12;");
+            contenitoreEdifici.add(lblNessuna, 0, 0, 3, 1);
+            contenitoreDiario.getChildren().clear();
+            contenitoreDiario.setVisible(false);
+            return disponibili;
+        }
+
+        // Raggruppamento delle aule idonee per edificio (UC12)
+        Map<String, List<Aula>> aulePerEdificio = new LinkedHashMap<>();
+        for (Aula a : disponibili) {
+            if (!aulePerEdificio.containsKey(a.getEdificio())) {
+                aulePerEdificio.put(a.getEdificio(), new ArrayList<Aula>());
+            }
+            aulePerEdificio.get(a.getEdificio()).add(a);
+        }
+
+        final List<Button> pulsantiAule = new ArrayList<>();
+        int indice = 0;
+        for (Map.Entry<String, List<Aula>> gruppo : aulePerEdificio.entrySet()) {
+            Label lblEdificio = new Label(gruppo.getKey());
+            lblEdificio.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
+            Region spazio = new Region();
+            HBox.setHgrow(spazio, Priority.ALWAYS);
+            Label lblNumero = new Label(gruppo.getValue().size() + " aule");
+            lblNumero.setStyle("-fx-font-size: 11px; -fx-text-fill: #94a3b8;");
+            HBox intestazioneEdificio = new HBox(lblEdificio, spazio, lblNumero);
+            intestazioneEdificio.setAlignment(Pos.CENTER_LEFT);
+            VBox cardEdificio = new VBox(6, intestazioneEdificio);
+            cardEdificio.setPadding(new Insets(12));
+            cardEdificio.setStyle("-fx-background-color: white; -fx-border-color: #e2e8f0; "
+                    + "-fx-border-radius: 12; -fx-background-radius: 12;");
+
+            for (final Aula aula : gruppo.getValue()) {
+                boolean selezionata = aulaCorrenteDiario != null && aulaCorrenteDiario.haCodice(aula.getCodice());
+                Label lblAula = new Label(aula.getCodice() + " — " + aula.getNome());
+                lblAula.setStyle("-fx-font-size: 12px; " + (selezionata
+                        ? "-fx-font-weight: bold; -fx-text-fill: #1e40af;" : "-fx-text-fill: #1e293b;"));
+                Region spazioAula = new Region();
+                HBox.setHgrow(spazioAula, Priority.ALWAYS);
+                Label lblPosti = new Label(aula.getCapienza() + " posti");
+                lblPosti.setStyle("-fx-font-family: 'monospace'; -fx-font-size: 11px; -fx-text-fill: #64748b;");
+                lblPosti.setMinWidth(Region.USE_PREF_SIZE);
+                HBox contenuto = new HBox(8, lblAula, spazioAula, lblPosti);
+                contenuto.setAlignment(Pos.CENTER_LEFT);
+                Button btnAula = new Button();
+                btnAula.setGraphic(contenuto);
+                btnAula.setMaxWidth(Double.MAX_VALUE);
+                btnAula.setUserData(aula);
+                contenuto.prefWidthProperty().bind(btnAula.widthProperty().subtract(24));
+                btnAula.setStyle(selezionata ? STILE_AULA_SELEZIONATA : STILE_AULA_NORMALE);
+                btnAula.setOnAction(e -> {
+                    // Evidenzia l'aula scelta e apre il diario settimanale (UC12, IU2.2a)
+                    for (Button b : pulsantiAule) {
+                        boolean attiva = b == btnAula;
+                        b.setStyle(attiva ? STILE_AULA_SELEZIONATA : STILE_AULA_NORMALE);
+                        ((HBox) b.getGraphic()).getChildren().get(0).setStyle("-fx-font-size: 12px; "
+                                + (attiva ? "-fx-font-weight: bold; -fx-text-fill: #1e40af;" : "-fx-text-fill: #1e293b;"));
+                    }
+                    modalitaModificaDiario = false;
+                    dataSlotSelezionata = null;
+                    oraInizioSlotSelezionata = null;
+                    oraFineSlotSelezionata = null;
+                    LocalDate dataRiferimento = criteri.getData();
+                    if (dataRiferimento == null) {
+                        dataRiferimento = LocalDate.now();
+                        for (int i = 0; i < 14 && !servizioDisponibilita.isDataSelezionabile(dataRiferimento); i++) {
+                            dataRiferimento = dataRiferimento.plusDays(1);
+                        }
+                    }
+                    visualizzaDiario(aula, criteri.getDocente(), dataRiferimento);
+                });
+                pulsantiAule.add(btnAula);
+                cardEdificio.getChildren().add(btnAula);
+            }
+            contenitoreEdifici.add(cardEdificio, indice % 3, indice / 3);
+            GridPane.setValignment(cardEdificio, javafx.geometry.VPos.TOP);
+            indice++;
         }
         return disponibili;
-    }
-
-    LocalDate getDataRiferimentoDiario() {
-        return dataRiferimentoDiario;
-    }
-
-    Docente getDocenteCorrenteDiario() {
-        return docenteCorrenteDiario;
     }
 
     /**
@@ -768,15 +1422,16 @@ public class SchermataPrenotazioni extends VBox {
         this.aulaCorrenteDiario = aula;
         this.docenteCorrenteDiario = docente;
         this.dataRiferimentoDiario = data;
-
+        // In modifica la prenotazione stessa non deve risultare in conflitto (FI7.3a)
         List<Prenotazione> escluse = Collections.emptyList();
         if (modalitaModificaDiario && prenotazioneSelezionata != null) {
             escluse = Collections.singletonList(prenotazioneSelezionata);
         }
-
         DiarioSettimanale diario = servizioDisponibilita.generaDiario(aula, docente, data, escluse);
         SchermataDiarioSettimanale schermataDiario = new SchermataDiarioSettimanale(this, aula, diario);
         schermataDiario.visualizza();
+        contenitoreDiario.getChildren().setAll(schermataDiario);
+        contenitoreDiario.setVisible(true);
         return diario;
     }
 
@@ -794,51 +1449,71 @@ public class SchermataPrenotazioni extends VBox {
      *       vista è aggiornata; in caso contrario viene mostrato un messaggio di errore.
      */
     public EsitoOperazione inserisciPrenotazione(DatiPrenotazione dati) {
+        DateTimeFormatter fmtData = DateTimeFormatter.ofPattern(FormatiDataOra.FORMATO_DATA);
+        DateTimeFormatter fmtOra = DateTimeFormatter.ofPattern(FormatiDataOra.FORMATO_ORA);
         GestoreMessaggi gestoreMessaggi = new GestoreMessaggi();
         try {
-            EsitoOperazione esito;
-            if (dati.isRicorrente()) {
-                esito = servizioPrenotazioni.inserisciRicorrente(dati);
-            } else {
-                esito = servizioPrenotazioni.inserisciSingola(dati);
-            }
-
-            visualizzaPrenotazioni(new FiltroPrenotazioni(null, null, null, null, null, null));
+            EsitoOperazione esito = dati.isRicorrente()
+                    ? servizioPrenotazioni.inserisciRicorrente(dati)
+                    : servizioPrenotazioni.inserisciSingola(dati);
+            // L'esito positivo compare nella barra di stato; le finestre solo per avvisi ed e-mail
             barraStato.aggiorna(esito.getEsitoSalvataggio());
-            gestoreMessaggi.mostraSuccesso(esito.getMessaggio());
-
-            if (esito.getConflitti() != null && !esito.getConflitti().isEmpty()) {
-                DateTimeFormatter fmtData = DateTimeFormatter.ofPattern(FormatiDataOra.FORMATO_DATA);
-                StringBuilder sb = new StringBuilder(
-                        "Attenzione: alcune date della serie sono state saltate per conflitto:\n");
-                for (Conflitto c : esito.getConflitti()) {
-                    sb.append("- ").append(c.getData().format(fmtData)).append(": ")
-                      .append(c.getTipo() == TipoConflitto.AULA_OCCUPATA ? "Aula occupata" : "Docente impegnato")
-                      .append("\n");
-                }
-                gestoreMessaggi.mostraInformazione(sb.toString().trim());
+            barraStato.mostraMessaggio(esito.getMessaggio());
+            // Come nel prototipo si resta sul diario, che viene aggiornato con la nuova occupazione
+            if (aulaCorrenteDiario != null) {
+                visualizzaDiario(aulaCorrenteDiario, docenteCorrenteDiario, dataRiferimentoDiario);
             }
-            if (esito.getEsitoNotifica() != null && !esito.getEsitoNotifica().isRiuscita()) {
-                gestoreMessaggi.mostraInformazione(esito.getEsitoNotifica().getMessaggio());
+            String avviso = "";
+            // Date saltate (<= 20%) con il tipo di sovrapposizione (UC14 12a, FI3.4e)
+            if (esito.getConflitti() != null && !esito.getConflitti().isEmpty()) {
+                Map<LocalDate, String> motivi = new LinkedHashMap<>();
+                for (Conflitto c : esito.getConflitti()) {
+                    String motivo = c.getTipo() == TipoConflitto.AULA_OCCUPATA ? "Aula occupata" : "Docente impegnato";
+                    motivi.merge(c.getData(), motivo, (a, b) -> a.equals(b) ? a : "Aula occupata e Docente impegnato");
+                }
+                List<String> voci = new ArrayList<>();
+                for (Map.Entry<LocalDate, String> voce : motivi.entrySet()) {
+                    voci.add(voce.getKey().format(fmtData) + " (" + voce.getValue() + ")");
+                }
+                avviso = "Date saltate per conflitto (≤ 20%): " + String.join(", ", voci) + ".";
+            }
+            // E-mail non registrata (FI3.6b): si aggiunge all'avviso
+            EsitoNotifica notifica = esito.getEsitoNotifica();
+            if (notifica != null && !notifica.isRiuscita()) {
+                avviso += (avviso.isEmpty() ? "" : "\n") + notifica.getMessaggio() + ".";
+            }
+            if (!avviso.isEmpty()) {
+                gestoreMessaggi.mostraInformazione(avviso + (notifica != null && notifica.isRiuscita()
+                        ? "\n" + notifica.getMessaggio() + "." : ""));
+            } else if (notifica != null) {
+                // E-mail inviata (IU3.9, FI3.6a)
+                gestoreMessaggi.mostraSuccesso(notifica.getMessaggio());
             }
             return esito;
         } catch (ValidazioneException ex) {
             gestoreMessaggi.mostraErrore(ex.getErrori().getMessaggio());
-            return null;
         } catch (ConflittiException ex) {
-            DateTimeFormatter fmtData = DateTimeFormatter.ofPattern(FormatiDataOra.FORMATO_DATA);
-            StringBuilder sb = new StringBuilder();
+            // Sovrapposizioni: data, orario, tipo di conflitto e prenotazione esistente (UC13 10a, UC14 12b)
+            Set<String> voci = new LinkedHashSet<>();
             for (Conflitto c : ex.getConflitti()) {
-                sb.append("- ").append(c.getData().format(fmtData)).append(": ")
-                  .append(c.getTipo() == TipoConflitto.AULA_OCCUPATA ? "Aula occupata" : "Docente impegnato")
-                  .append("\n");
+                FasciaOraria f = c.getPrenotazione().getFascia();
+                voci.add(c.getData().format(fmtData) + " " + f.getOraInizio().format(fmtOra) + "–"
+                        + f.getOraFine().format(fmtOra) + " ("
+                        + (c.getTipo() == TipoConflitto.AULA_OCCUPATA ? "Aula occupata" : "Docente impegnato")
+                        + ", " + c.getPrenotazione().getCodice() + ")");
             }
-            gestoreMessaggi.mostraErrore(sb.toString().trim());
-            return null;
-        } catch (OperazioneRifiutataException | ErrorePersistenzaException ex) {
+            gestoreMessaggi.mostraErrore((dati.isRicorrente()
+                    ? "Inserimento ricorrente annullato: conflitti superiori al 20% delle date (UC14 12b)."
+                    : "Prenotazione non salvata: sovrapposizione con prenotazioni esistenti.")
+                    + "\nDate in conflitto: " + String.join("; ", voci) + ".");
+        } catch (OperazioneRifiutataException ex) {
             gestoreMessaggi.mostraErrore(ex.getMessage());
-            return null;
+        } catch (ErrorePersistenzaException ex) {
+            barraStato.aggiorna(new EsitoSalvataggio(false, LocalDateTime.now(), ex.getMessage()));
+            gestoreMessaggi.mostraErrore(ex.getMessage()
+                    + "\nL'operazione non è stata completata e l'archivio precedente è rimasto integro.");
         }
+        return null;
     }
 
     /**
@@ -858,52 +1533,71 @@ public class SchermataPrenotazioni extends VBox {
      */
     public EsitoOperazione modificaPrenotazione(DatiPrenotazione dati,
                                                 boolean tutteLeOccorrenzeFuture) {
+        DateTimeFormatter fmtData = DateTimeFormatter.ofPattern(FormatiDataOra.FORMATO_DATA);
+        DateTimeFormatter fmtOra = DateTimeFormatter.ofPattern(FormatiDataOra.FORMATO_ORA);
         GestoreMessaggi gestoreMessaggi = new GestoreMessaggi();
+        Prenotazione corrente = prenotazioneSelezionata;
+        boolean serie = tutteLeOccorrenzeFuture && corrente.isRicorrente();
         try {
-            EsitoOperazione esito;
-            if (tutteLeOccorrenzeFuture && prenotazioneSelezionata.isRicorrente()) {
-                esito = servizioPrenotazioni.modificaSerieFutura(
-                        prenotazioneSelezionata.getSerie(), dati);
-            } else {
-                esito = servizioPrenotazioni.modificaOccorrenza(prenotazioneSelezionata, dati);
-            }
-
-            visualizzaPrenotazioni(new FiltroPrenotazioni(null, null, null, null, null, null));
+            EsitoOperazione esito = serie
+                    ? servizioPrenotazioni.modificaSerieFutura(corrente.getSerie(), dati)
+                    : servizioPrenotazioni.modificaOccorrenza(corrente, dati);
+            // L'esito positivo compare nella barra di stato; le finestre solo per avvisi ed e-mail
             barraStato.aggiorna(esito.getEsitoSalvataggio());
-            gestoreMessaggi.mostraSuccesso(esito.getMessaggio());
-
+            // Come nel prototipo: si chiude la modifica e si torna all'elenco aggiornato
+            visualizzaPrenotazioni(filtroCorrente);
+            barraStato.mostraMessaggio(serie ? esito.getMessaggio()
+                    : "Prenotazione " + corrente.getCodice() + " modificata correttamente.");
+            String avviso = "";
+            // Occorrenze non modificate per conflitto, con il tipo di sovrapposizione (FI7.3b)
             if (esito.getConflitti() != null && !esito.getConflitti().isEmpty()) {
-                DateTimeFormatter fmtData = DateTimeFormatter.ofPattern(FormatiDataOra.FORMATO_DATA);
-                StringBuilder sb = new StringBuilder(
-                        "Attenzione: alcune date della serie sono state saltate per conflitto:\n");
+                Map<LocalDate, String> motivi = new LinkedHashMap<>();
                 for (Conflitto c : esito.getConflitti()) {
-                    sb.append("- ").append(c.getData().format(fmtData)).append(": ")
-                      .append(c.getTipo() == TipoConflitto.AULA_OCCUPATA ? "Aula occupata" : "Docente impegnato")
-                      .append("\n");
+                    String motivo = c.getTipo() == TipoConflitto.AULA_OCCUPATA ? "Aula occupata" : "Docente impegnato";
+                    motivi.merge(c.getData(), motivo, (a, b) -> a.equals(b) ? a : "Aula occupata e Docente impegnato");
                 }
-                gestoreMessaggi.mostraInformazione(sb.toString().trim());
+                List<String> voci = new ArrayList<>();
+                for (Map.Entry<LocalDate, String> voce : motivi.entrySet()) {
+                    voci.add(voce.getKey().format(fmtData) + " (" + voce.getValue() + ")");
+                }
+                avviso = "Date saltate (≤ 20%): " + String.join(", ", voci) + ".";
             }
-            if (esito.getEsitoNotifica() != null && !esito.getEsitoNotifica().isRiuscita()) {
-                gestoreMessaggi.mostraInformazione(esito.getEsitoNotifica().getMessaggio());
+            // E-mail non registrata (FI7.4b): si aggiunge all'avviso
+            EsitoNotifica notifica = esito.getEsitoNotifica();
+            if (notifica != null && !notifica.isRiuscita()) {
+                avviso += (avviso.isEmpty() ? "" : "\n") + notifica.getMessaggio() + ".";
+            }
+            if (!avviso.isEmpty()) {
+                gestoreMessaggi.mostraInformazione(avviso + (notifica != null && notifica.isRiuscita()
+                        ? "\n" + notifica.getMessaggio() + "." : ""));
+            } else if (notifica != null) {
+                // E-mail inviata (FI7.4a)
+                gestoreMessaggi.mostraSuccesso(notifica.getMessaggio());
             }
             return esito;
         } catch (ValidazioneException ex) {
             gestoreMessaggi.mostraErrore(ex.getErrori().getMessaggio());
-            return null;
         } catch (ConflittiException ex) {
-            DateTimeFormatter fmtData = DateTimeFormatter.ofPattern(FormatiDataOra.FORMATO_DATA);
-            StringBuilder sb = new StringBuilder();
+            Set<String> voci = new LinkedHashSet<>();
             for (Conflitto c : ex.getConflitti()) {
-                sb.append("- ").append(c.getData().format(fmtData)).append(": ")
-                  .append(c.getTipo() == TipoConflitto.AULA_OCCUPATA ? "Aula occupata" : "Docente impegnato")
-                  .append("\n");
+                FasciaOraria f = c.getPrenotazione().getFascia();
+                voci.add(c.getData().format(fmtData) + " " + f.getOraInizio().format(fmtOra) + "–"
+                        + f.getOraFine().format(fmtOra) + " ("
+                        + (c.getTipo() == TipoConflitto.AULA_OCCUPATA ? "Aula occupata" : "Docente impegnato")
+                        + ", " + c.getPrenotazione().getCodice() + ")");
             }
-            gestoreMessaggi.mostraErrore(sb.toString().trim());
-            return null;
-        } catch (OperazioneRifiutataException | ErrorePersistenzaException ex) {
+            gestoreMessaggi.mostraErrore((serie
+                    ? "Modifica della serie annullata: conflitti superiori al 20% delle occorrenze."
+                    : "Modifica non salvata: sovrapposizione rilevata.")
+                    + "\nDate in conflitto: " + String.join("; ", voci) + ".");
+        } catch (OperazioneRifiutataException ex) {
             gestoreMessaggi.mostraErrore(ex.getMessage());
-            return null;
+        } catch (ErrorePersistenzaException ex) {
+            barraStato.aggiorna(new EsitoSalvataggio(false, LocalDateTime.now(), ex.getMessage()));
+            gestoreMessaggi.mostraErrore(ex.getMessage()
+                    + "\nL'operazione non è stata completata e l'archivio precedente è rimasto integro.");
         }
+        return null;
     }
 
     /**
@@ -921,58 +1615,54 @@ public class SchermataPrenotazioni extends VBox {
      *       rimossa dalla vista; se annullata o rifiutata, resta presente.
      */
     public EsitoOperazione cancellaPrenotazione(boolean tutteLeOccorrenzeFuture) {
-        GestoreMessaggi gestoreMessaggi = new GestoreMessaggi();
-        DateTimeFormatter fmtData = DateTimeFormatter.ofPattern(FormatiDataOra.FORMATO_DATA);
-        DateTimeFormatter fmtOra = DateTimeFormatter.ofPattern(FormatiDataOra.FORMATO_ORA);
-
-        String messaggioConferma;
-        if (tutteLeOccorrenzeFuture && prenotazioneSelezionata.isRicorrente()) {
-            SerieRicorrente serie = prenotazioneSelezionata.getSerie();
-            int occorrenzeFuture = servizioPrenotazioni.contaOccorrenzeFuture(serie);
-            if (occorrenzeFuture <= 0) {
-                gestoreMessaggi.mostraInformazione(
-                        "Nessuna prenotazione futura da cancellare per questa serie.");
+        Prenotazione corrente = prenotazioneSelezionata;
+        if (corrente == null) {
+            return null;
+        }
+        // Per le prenotazioni ricorrenti la conferma e' gia' data dalla finestra di scelta
+        // "solo questa / tutte le future"; per le singole si chiede conferma con i dettagli
+        if (!corrente.isRicorrente()) {
+            DateTimeFormatter fmtData = DateTimeFormatter.ofPattern(FormatiDataOra.FORMATO_DATA);
+            DateTimeFormatter fmtOra = DateTimeFormatter.ofPattern(FormatiDataOra.FORMATO_ORA);
+            FasciaOraria fascia = corrente.getFascia();
+            FinestraConferma conferma = new FinestraConferma(
+                    "Confermi la cancellazione della seguente prenotazione?\n\n"
+                    + "• Codice: " + corrente.getCodice() + "\n"
+                    + "• Attività: " + corrente.getTipo().getEtichetta() + " — " + corrente.getDenominazione() + "\n"
+                    + "• Data e Orario: " + fascia.getData().format(fmtData) + " ("
+                    + fascia.getOraInizio().format(fmtOra) + "–" + fascia.getOraFine().format(fmtOra) + ")\n"
+                    + "• Aula: " + corrente.getAula().getCodice() + " — Docente: "
+                    + corrente.getDocente().getCognome() + " " + corrente.getDocente().getNome());
+            if (!conferma.mostra()) {
                 return null;
             }
-            messaggioConferma = "Sei sicuro di voler eliminare tutte le " + occorrenzeFuture
-                    + " occorrenze future della serie " + serie.getCodice()
-                    + " (" + prenotazioneSelezionata.getDenominazione() + ")?\n"
-                    + "Le occorrenze già iniziate o passate resteranno in archivio.";
-        } else {
-            FasciaOraria fascia = prenotazioneSelezionata.getFascia();
-            messaggioConferma = "Sei sicuro di voler cancellare la prenotazione "
-                    + prenotazioneSelezionata.getCodice() + " ("
-                    + prenotazioneSelezionata.getDenominazione() + ") del "
-                    + fascia.getData().format(fmtData) + " dalle "
-                    + fascia.getOraInizio().format(fmtOra) + " alle "
-                    + fascia.getOraFine().format(fmtOra) + "?";
         }
-
-        FinestraConferma conferma = new FinestraConferma(messaggioConferma);
-        if (!conferma.mostra()) {
-            return null;
-        }
-
+        GestoreMessaggi gestoreMessaggi = new GestoreMessaggi();
+        boolean serie = tutteLeOccorrenzeFuture && corrente.isRicorrente();
         try {
-            EsitoOperazione esito;
-            if (tutteLeOccorrenzeFuture && prenotazioneSelezionata.isRicorrente()) {
-                esito = servizioPrenotazioni.cancellaSerieFutura(prenotazioneSelezionata.getSerie());
-            } else {
-                esito = servizioPrenotazioni.cancellaSingola(prenotazioneSelezionata);
-            }
-
-            visualizzaPrenotazioni(new FiltroPrenotazioni(null, null, null, null, null, null));
+            EsitoOperazione esito = serie
+                    ? servizioPrenotazioni.cancellaSerieFutura(corrente.getSerie())
+                    : servizioPrenotazioni.cancellaSingola(corrente);
+            visualizzaPrenotazioni(filtroCorrente);
+            // L'esito positivo compare nella barra di stato; le finestre solo per avvisi ed e-mail
             barraStato.aggiorna(esito.getEsitoSalvataggio());
-            gestoreMessaggi.mostraSuccesso(esito.getMessaggio());
-
-            if (esito.getEsitoNotifica() != null && !esito.getEsitoNotifica().isRiuscita()) {
-                gestoreMessaggi.mostraInformazione(esito.getEsitoNotifica().getMessaggio());
+            barraStato.mostraMessaggio(serie ? esito.getMessaggio() : "Prenotazione " + corrente.getCodice() + " cancellata.");
+            // Esito dell'e-mail di cancellazione (FI4.4a, FI4.4b)
+            EsitoNotifica notifica = esito.getEsitoNotifica();
+            if (notifica != null && !notifica.isRiuscita()) {
+                gestoreMessaggi.mostraInformazione(notifica.getMessaggio() + ".");
+            } else if (notifica != null) {
+                gestoreMessaggi.mostraSuccesso(notifica.getMessaggio());
             }
             return esito;
-        } catch (OperazioneRifiutataException | ErrorePersistenzaException ex) {
+        } catch (OperazioneRifiutataException ex) {
             gestoreMessaggi.mostraErrore(ex.getMessage());
-            return null;
+        } catch (ErrorePersistenzaException ex) {
+            barraStato.aggiorna(new EsitoSalvataggio(false, LocalDateTime.now(), ex.getMessage()));
+            gestoreMessaggi.mostraErrore(ex.getMessage()
+                    + "\nL'operazione non è stata completata e l'archivio precedente è rimasto integro.");
         }
+        return null;
     }
 
     /**
@@ -986,15 +1676,6 @@ public class SchermataPrenotazioni extends VBox {
      */
     public void impostaRicorrenza(boolean attiva) {
         this.flagRicorrenza = attiva;
-        if (chkRicorrenteModuloAttivo != null) {
-            chkRicorrenteModuloAttivo.setSelected(attiva);
-        }
-        if (dpFineRicorrenzaModuloAttivo != null) {
-            dpFineRicorrenzaModuloAttivo.setDisable(!attiva);
-            if (!attiva) {
-                dpFineRicorrenzaModuloAttivo.setValue(null);
-            }
-        }
         if (!attiva) {
             this.dataFineRicorrenza = null;
         }
@@ -1012,164 +1693,6 @@ public class SchermataPrenotazioni extends VBox {
      */
     public void selezionaDataFineRicorrenza(LocalDate data) {
         this.dataFineRicorrenza = data;
-        if (dpFineRicorrenzaModuloAttivo != null) {
-            dpFineRicorrenzaModuloAttivo.setValue(data);
-        }
-    }
-
-    /**
-     * @brief Imposta nel modulo lo slot selezionato nel Diario Settimanale (IU2.2a, IU2.2b).
-     *
-     * Compila automaticamente nel modulo di prenotazione il giorno, l'ora di
-     * inizio e l'ora di fine scelti dall'utente nella griglia del diario.
-     *
-     * @param[in] data Giorno dello slot selezionato.
-     * @param[in] oraInizio Ora di inizio della prenotazione.
-     * @param[in] oraFine Ora di fine della prenotazione.
-     * @pre `data != null && oraInizio != null && oraFine != null`, lo slot è LIBERO
-     *      e `oraFine` è tra quelle selezionabili per lo slot scelto.
-     * @post I campi data, ora di inizio e ora di fine del modulo risultano
-     *       compilati con i valori selezionati.
-     */
-    public void impostaSlot(LocalDate data, LocalTime oraInizio, LocalTime oraFine) {
-        this.dataSlotSelezionata = data;
-        this.oraInizioSlotSelezionata = oraInizio;
-        this.oraFineSlotSelezionata = oraFine;
-
-        DateTimeFormatter fmtData = DateTimeFormatter.ofPattern(FormatiDataOra.FORMATO_DATA);
-        DateTimeFormatter fmtOra = DateTimeFormatter.ofPattern(FormatiDataOra.FORMATO_ORA);
-
-        if (txtDataModuloAttivo != null) {
-            txtDataModuloAttivo.setText(data.format(fmtData));
-        }
-        if (txtOraInizioModuloAttivo != null) {
-            txtOraInizioModuloAttivo.setText(oraInizio.format(fmtOra));
-        }
-        if (cmbOraFineModuloAttivo != null) {
-            List<LocalTime> oreFine = new ArrayList<>();
-            for (int h = oraInizio.getHour() + 1; h <= 18; h++) {
-                oreFine.add(LocalTime.of(h, 0));
-            }
-            cmbOraFineModuloAttivo.setItems(FXCollections.observableArrayList(oreFine));
-            cmbOraFineModuloAttivo.setValue(oraFine);
-        }
-
-        // Apre il modulo di completamento nel flusso di nuova prenotazione
-        if (!modalitaModificaDiario && txtDataModuloAttivo == null
-                && aulaCorrenteDiario != null && docenteCorrenteDiario != null) {
-            final Aula aula = aulaCorrenteDiario;
-            final Docente docente = docenteCorrenteDiario;
-
-            Dialog<ButtonType> dialogo = new Dialog<>();
-            dialogo.setTitle("Completa Prenotazione");
-            dialogo.setHeaderText("Inserisci i dettagli della prenotazione (campi con * obbligatori)");
-
-            ButtonType btnConferma = new ButtonType("Conferma", ButtonData.OK_DONE);
-            ButtonType btnAnnulla = new ButtonType("Annulla", ButtonData.CANCEL_CLOSE);
-            dialogo.getDialogPane().getButtonTypes().addAll(btnConferma, btnAnnulla);
-
-            TextField txtAula = new TextField(aula.getCodice() + " - " + aula.getNome());
-            txtAula.setEditable(false);
-            txtAula.setDisable(true);
-
-            TextField txtDocente = new TextField(docente.getCognome() + " " + docente.getNome());
-            txtDocente.setEditable(false);
-            txtDocente.setDisable(true);
-
-            txtDataModuloAttivo = new TextField(dataSlotSelezionata.format(fmtData));
-            txtDataModuloAttivo.setEditable(false);
-            txtDataModuloAttivo.setDisable(true);
-
-            txtOraInizioModuloAttivo = new TextField(oraInizioSlotSelezionata.format(fmtOra));
-            txtOraInizioModuloAttivo.setEditable(false);
-            txtOraInizioModuloAttivo.setDisable(true);
-
-            List<LocalTime> oreFine = new ArrayList<>();
-            for (int h = oraInizioSlotSelezionata.getHour() + 1; h <= 18; h++) {
-                oreFine.add(LocalTime.of(h, 0));
-            }
-            cmbOraFineModuloAttivo = new ComboBox<>(FXCollections.observableArrayList(oreFine));
-            cmbOraFineModuloAttivo.setValue(oraFineSlotSelezionata != null
-                    ? oraFineSlotSelezionata : oreFine.get(0));
-
-            final ComboBox<TipoAttivita> cmbTipo = new ComboBox<>(
-                    FXCollections.observableArrayList(TipoAttivita.values()));
-            cmbTipo.setValue(TipoAttivita.LEZIONE);
-
-            final TextField txtDenominazione = new TextField();
-            txtDenominazione.setPromptText("Es. Analisi Matematica I");
-
-            chkRicorrenteModuloAttivo = new CheckBox("Prenotazione ricorrente (ogni 7 giorni)");
-            dpFineRicorrenzaModuloAttivo = new DatePicker();
-            dpFineRicorrenzaModuloAttivo.setPromptText("Data di termine serie");
-            dpFineRicorrenzaModuloAttivo.setDisable(true);
-
-            impostaRicorrenza(false);
-
-            chkRicorrenteModuloAttivo.selectedProperty().addListener(new ChangeListener<Boolean>() {
-                @Override
-                public void changed(ObservableValue<? extends Boolean> obs, Boolean vecchio, Boolean nuovo) {
-                    impostaRicorrenza(nuovo);
-                }
-            });
-
-            dpFineRicorrenzaModuloAttivo.valueProperty().addListener(new ChangeListener<LocalDate>() {
-                @Override
-                public void changed(ObservableValue<? extends LocalDate> obs, LocalDate vecchia, LocalDate nuova) {
-                    if (nuova != null) {
-                        selezionaDataFineRicorrenza(nuova);
-                    }
-                }
-            });
-
-            GridPane griglia = new GridPane();
-            griglia.setHgap(10);
-            griglia.setVgap(10);
-            griglia.setPadding(new Insets(20));
-
-            griglia.add(new Label("Aula:"), 0, 0);
-            griglia.add(txtAula, 1, 0);
-            griglia.add(new Label("Docente:"), 0, 1);
-            griglia.add(txtDocente, 1, 1);
-            griglia.add(new Label("Data inizio:"), 0, 2);
-            griglia.add(txtDataModuloAttivo, 1, 2);
-            griglia.add(new Label("Ora inizio:"), 0, 3);
-            griglia.add(txtOraInizioModuloAttivo, 1, 3);
-            griglia.add(new Label("Ora fine *:"), 0, 4);
-            griglia.add(cmbOraFineModuloAttivo, 1, 4);
-            griglia.add(new Label("Tipo attività *:"), 0, 5);
-            griglia.add(cmbTipo, 1, 5);
-            griglia.add(new Label("Denominazione *:"), 0, 6);
-            griglia.add(txtDenominazione, 1, 6);
-            griglia.add(chkRicorrenteModuloAttivo, 1, 7);
-            griglia.add(new Label("Data termine ricorrenza:"), 0, 8);
-            griglia.add(dpFineRicorrenzaModuloAttivo, 1, 8);
-
-            dialogo.getDialogPane().setContent(griglia);
-
-            while (true) {
-                Optional<ButtonType> scelta = dialogo.showAndWait();
-                if (!scelta.isPresent() || scelta.get() != btnConferma) {
-                    break;
-                }
-                FasciaOraria fascia = new FasciaOraria(
-                        dataSlotSelezionata, oraInizioSlotSelezionata, cmbOraFineModuloAttivo.getValue());
-                DatiPrenotazione dati = new DatiPrenotazione(
-                        docente, aula, txtDenominazione.getText().trim(),
-                        cmbTipo.getValue(), fascia, flagRicorrenza, dataFineRicorrenza);
-
-                EsitoOperazione esito = inserisciPrenotazione(dati);
-                if (esito != null) {
-                    break;
-                }
-            }
-
-            txtDataModuloAttivo = null;
-            txtOraInizioModuloAttivo = null;
-            cmbOraFineModuloAttivo = null;
-            chkRicorrenteModuloAttivo = null;
-            dpFineRicorrenzaModuloAttivo = null;
-        }
     }
 
     /**

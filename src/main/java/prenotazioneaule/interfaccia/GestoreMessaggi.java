@@ -15,7 +15,6 @@ package prenotazioneaule.interfaccia;
 import javafx.geometry.Insets;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
-import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar.ButtonData;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.DialogPane;
@@ -37,6 +36,14 @@ import javafx.stage.StageStyle;
  */
 public class GestoreMessaggi {
 
+    // Stili comuni alle tre finestre (bordi arrotondati, titolo in grassetto, pulsante blu)
+    private static final String STILE_TITOLO = "-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #0f172a;";
+    private static final String STILE_TESTO = "-fx-font-size: 13px; -fx-text-fill: #334155;";
+    private static final String STILE_PANNELLO = "-fx-background-color: #ffffff; -fx-background-radius: 16; "
+            + "-fx-border-color: #cbd5e1; -fx-border-width: 1; -fx-border-radius: 16; -fx-padding: 16;";
+    private static final String STILE_OK = "-fx-background-color: #1d63dc; -fx-text-fill: white; "
+            + "-fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 8 20 8 20;";
+
     /**
      * @brief Mostra all'utente un messaggio di errore (IU3.1-IU3.9).
      *
@@ -49,46 +56,27 @@ public class GestoreMessaggi {
      */
     public void mostraErrore(String messaggio) {
         // Finestra di dialogo modale per errori bloccanti (NF10)
-        ButtonType pulsanteOk = new ButtonType("OK", ButtonData.OK_DONE);
-        Alert dialogo = new Alert(AlertType.ERROR, "", pulsanteOk);
+        ButtonType ok = new ButtonType("OK", ButtonData.OK_DONE);
+        Alert dialogo = new Alert(AlertType.ERROR, "", ok);
         dialogo.setTitle("Errore");
-        dialogo.setHeaderText(null);
-        dialogo.setGraphic(null);
-        dialogo.initStyle(StageStyle.TRANSPARENT);
-
-        Label lblTitolo = new Label("Errore");
-        lblTitolo.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #0f172a;");
-
-        Label lblMessaggio = new Label(messaggio);
-        lblMessaggio.setWrapText(true);
-        lblMessaggio.setMaxWidth(420);
-        lblMessaggio.setStyle("-fx-font-size: 13px; -fx-text-fill: #334155;");
-
-        VBox contenuto = new VBox(12, lblTitolo, lblMessaggio);
+        Label titolo = new Label("Errore");
+        titolo.setStyle(STILE_TITOLO);
+        Label testo = new Label(messaggio);
+        testo.setWrapText(true);
+        testo.setMaxWidth(420);
+        testo.setStyle(STILE_TESTO);
+        VBox contenuto = new VBox(12, titolo, testo);
         contenuto.setPadding(new Insets(10, 12, 6, 12));
-
         DialogPane pannello = dialogo.getDialogPane();
         pannello.setContent(contenuto);
-        pannello.setStyle(
-                "-fx-background-color: #ffffff; " +
-                "-fx-background-radius: 16; " +
-                "-fx-border-color: #cbd5e1; " +
-                "-fx-border-width: 1; " +
-                "-fx-border-radius: 16; " +
-                "-fx-padding: 16;");
-        if (pannello.getScene() != null) {
-            pannello.getScene().setFill(Color.TRANSPARENT);
-        }
-
-        Button btnOk = (Button) pannello.lookupButton(pulsanteOk);
-        btnOk.setStyle(
-                "-fx-background-color: #1d63dc; " +
-                "-fx-text-fill: white; " +
-                "-fx-font-weight: bold; " +
-                "-fx-background-radius: 8; " +
-                "-fx-padding: 8 20 8 20;");
-
-        //Attende che l'utente chiuda l'avviso prima di proseguire
+        pannello.setStyle(STILE_PANNELLO);
+        pannello.lookupButton(ok).setStyle(STILE_OK);
+        dialogo.setHeaderText(null);
+        dialogo.setGraphic(null);
+        // Senza cornice del sistema operativo, per mostrare i bordi arrotondati
+        dialogo.initStyle(StageStyle.TRANSPARENT);
+        pannello.getScene().setFill(Color.TRANSPARENT);
+        // Attende che l'utente chiuda l'avviso prima di proseguire
         dialogo.showAndWait();
     }
 
@@ -104,45 +92,25 @@ public class GestoreMessaggi {
      * @post Il messaggio informativo viene mostrato all'utente nell'interfaccia.
      */
     public void mostraInformazione(String messaggio) {
-        ButtonType pulsanteOk = new ButtonType("OK", ButtonData.OK_DONE);
-        Alert dialogo = new Alert(AlertType.INFORMATION, "", pulsanteOk);
+        ButtonType ok = new ButtonType("OK", ButtonData.OK_DONE);
+        Alert dialogo = new Alert(AlertType.INFORMATION, "", ok);
         dialogo.setTitle("Informazione");
+        Label titolo = new Label("Informazione");
+        titolo.setStyle(STILE_TITOLO);
+        Label testo = new Label(messaggio);
+        testo.setWrapText(true);
+        testo.setMaxWidth(420);
+        testo.setStyle(STILE_TESTO);
+        VBox contenuto = new VBox(12, titolo, testo);
+        contenuto.setPadding(new Insets(10, 12, 6, 12));
+        DialogPane pannello = dialogo.getDialogPane();
+        pannello.setContent(contenuto);
+        pannello.setStyle(STILE_PANNELLO);
+        pannello.lookupButton(ok).setStyle(STILE_OK);
         dialogo.setHeaderText(null);
         dialogo.setGraphic(null);
         dialogo.initStyle(StageStyle.TRANSPARENT);
-
-        Label lblTitolo = new Label("Informazione");
-        lblTitolo.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #0f172a;");
-
-        Label lblMessaggio = new Label(messaggio);
-        lblMessaggio.setWrapText(true);
-        lblMessaggio.setMaxWidth(420);
-        lblMessaggio.setStyle("-fx-font-size: 13px; -fx-text-fill: #334155;");
-
-        VBox contenuto = new VBox(12, lblTitolo, lblMessaggio);
-        contenuto.setPadding(new Insets(10, 12, 6, 12));
-
-        DialogPane pannello = dialogo.getDialogPane();
-        pannello.setContent(contenuto);
-        pannello.setStyle(
-                "-fx-background-color: #ffffff; " +
-                "-fx-background-radius: 16; " +
-                "-fx-border-color: #cbd5e1; " +
-                "-fx-border-width: 1; " +
-                "-fx-border-radius: 16; " +
-                "-fx-padding: 16;");
-        if (pannello.getScene() != null) {
-            pannello.getScene().setFill(Color.TRANSPARENT);
-        }
-
-        Button btnOk = (Button) pannello.lookupButton(pulsanteOk);
-        btnOk.setStyle(
-                "-fx-background-color: #1d63dc; " +
-                "-fx-text-fill: white; " +
-                "-fx-font-weight: bold; " +
-                "-fx-background-radius: 8; " +
-                "-fx-padding: 8 20 8 20;");
-
+        pannello.getScene().setFill(Color.TRANSPARENT);
         dialogo.showAndWait();
     }
 
@@ -157,45 +125,25 @@ public class GestoreMessaggi {
      * @post Il pop-up di conferma «E-mail inviata» viene mostrato all'utente nell'interfaccia.
      */
     public void mostraSuccesso(String messaggio) {
-        ButtonType pulsanteOk = new ButtonType("OK", ButtonData.OK_DONE);
-        Alert dialogo = new Alert(AlertType.INFORMATION, "", pulsanteOk);
+        ButtonType ok = new ButtonType("OK", ButtonData.OK_DONE);
+        Alert dialogo = new Alert(AlertType.INFORMATION, "", ok);
         dialogo.setTitle("Conferma");
+        Label titolo = new Label("Conferma");
+        titolo.setStyle(STILE_TITOLO);
+        Label testo = new Label(messaggio);
+        testo.setWrapText(true);
+        testo.setMaxWidth(420);
+        testo.setStyle(STILE_TESTO);
+        VBox contenuto = new VBox(12, titolo, testo);
+        contenuto.setPadding(new Insets(10, 12, 6, 12));
+        DialogPane pannello = dialogo.getDialogPane();
+        pannello.setContent(contenuto);
+        pannello.setStyle(STILE_PANNELLO);
+        pannello.lookupButton(ok).setStyle(STILE_OK);
         dialogo.setHeaderText(null);
         dialogo.setGraphic(null);
         dialogo.initStyle(StageStyle.TRANSPARENT);
-
-        Label lblTitolo = new Label("Conferma");
-        lblTitolo.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #0f172a;");
-
-        Label lblMessaggio = new Label(messaggio);
-        lblMessaggio.setWrapText(true);
-        lblMessaggio.setMaxWidth(420);
-        lblMessaggio.setStyle("-fx-font-size: 13px; -fx-text-fill: #334155;");
-
-        VBox contenuto = new VBox(12, lblTitolo, lblMessaggio);
-        contenuto.setPadding(new Insets(10, 12, 6, 12));
-
-        DialogPane pannello = dialogo.getDialogPane();
-        pannello.setContent(contenuto);
-        pannello.setStyle(
-                "-fx-background-color: #ffffff; " +
-                "-fx-background-radius: 16; " +
-                "-fx-border-color: #cbd5e1; " +
-                "-fx-border-width: 1; " +
-                "-fx-border-radius: 16; " +
-                "-fx-padding: 16;");
-        if (pannello.getScene() != null) {
-            pannello.getScene().setFill(Color.TRANSPARENT);
-        }
-
-        Button btnOk = (Button) pannello.lookupButton(pulsanteOk);
-        btnOk.setStyle(
-                "-fx-background-color: #1d63dc; " +
-                "-fx-text-fill: white; " +
-                "-fx-font-weight: bold; " +
-                "-fx-background-radius: 8; " +
-                "-fx-padding: 8 20 8 20;");
-
+        pannello.getScene().setFill(Color.TRANSPARENT);
         dialogo.showAndWait();
     }
 }

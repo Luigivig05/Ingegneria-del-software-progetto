@@ -136,11 +136,14 @@ public class BarraStato extends HBox {
 
         if (esito.isRiuscito()) {
             this.dataOraUltimoSalvataggio = esito.getDataOra();
-            mostraEsito(TESTO_RIUSCITO + dataOra, COLORE_RIUSCITO);
+            this.messaggio = TESTO_RIUSCITO + dataOra;
+            indicatore.setFill(COLORE_RIUSCITO);
         } else {
             // La data dell'ultimo salvataggio riuscito non viene sovrascritta
-            mostraEsito(TESTO_FALLITO + dataOra, COLORE_FALLITO);
+            this.messaggio = TESTO_FALLITO + dataOra;
+            indicatore.setFill(COLORE_FALLITO);
         }
+        etichettaSalvataggio.setText(this.messaggio);
         etichettaMessaggio.setText("");
     }
 
@@ -171,12 +174,5 @@ public class BarraStato extends HBox {
      */
     public LocalDateTime getDataOraUltimoSalvataggio() {
         return dataOraUltimoSalvataggio;
-    }
-
-    // Aggiorna testo e colore dell'indicatore (comune ai due casi).
-    private void mostraEsito(String testo, Color coloreIndicatore) {
-        this.messaggio = testo;
-        etichettaSalvataggio.setText(testo);
-        indicatore.setFill(coloreIndicatore);
     }
 }
