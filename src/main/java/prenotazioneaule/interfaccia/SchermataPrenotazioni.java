@@ -98,7 +98,7 @@ public class SchermataPrenotazioni extends VBox {
     // Un testo valido contiene almeno una lettera o una cifra (non solo simboli o punteggiatura)
     private static final String TESTO_VALIDO = ".*[\\p{L}\\p{N}].*";
 
-    // ---------- Stili ricavati dal prototipo HTML 
+    // ---------- Stili ricavati dal prototipo HTML (palette Tailwind slate / blue / rose / amber) ----------
     private static final String STILE_TITOLO =
             "-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #0f172a;";
     private static final String STILE_INTESTAZIONE =
@@ -275,9 +275,9 @@ public class SchermataPrenotazioni extends VBox {
             oreFine.add(LocalTime.of(h, 0));
         }
 
-        // ---------------------------------------------------------------------
+        // =====================================================================
         // VISTA A: ELENCO E FILTRI PRENOTAZIONI (UC15-UC17)
-        // ---------------------------------------------------------------------
+        // =====================================================================
         Label titoloPagina = new Label("Prenotazioni");
         titoloPagina.setStyle(STILE_TITOLO);
         Region spazioIntestazione = new Region();
@@ -464,7 +464,7 @@ public class SchermataPrenotazioni extends VBox {
         this.tabellaPrenotazioni.setStyle("-fx-background-color: white; -fx-border-color: #e2e8f0; "
                 + "-fx-border-radius: 16; -fx-background-radius: 16; -fx-padding: 4;");
 
-        // Celle di testo 
+        // Celle di testo con stile dedicato (es. monospace per codici, date e orari)
         final Function<String, Callback<TableColumn<Prenotazione, String>, TableCell<Prenotazione, String>>> celleTesto =
                 stile -> colonna -> new TableCell<Prenotazione, String>() {
                     @Override
@@ -536,7 +536,7 @@ public class SchermataPrenotazioni extends VBox {
                     setGraphic(null);
                     return;
                 }
-                // Badge colorato del tipo di attività 
+                // Badge colorato del tipo di attività come nel prototipo
                 String colori;
                 switch (p.getTipo()) {
                     case LEZIONE:
@@ -647,9 +647,9 @@ public class SchermataPrenotazioni extends VBox {
         this.vistaElenco = new VBox(20, intestazione, pannelloFiltri, this.tabellaPrenotazioni);
         VBox.setVgrow(this.vistaElenco, Priority.ALWAYS);
 
-        // ---------------------------------------------------------------------
+        // =====================================================================
         // VISTA B: PERCORSO GUIDATO NUOVA PRENOTAZIONE / MODIFICA (UC12-UC14, UC19)
-        // ---------------------------------------------------------------------
+        // =====================================================================
         this.lblTitoloPercorso = new Label("Nuova Prenotazione - Percorso Guidato");
         this.lblTitoloPercorso.setStyle(STILE_TITOLO);
         Region spazioPercorso = new Region();
@@ -1020,6 +1020,13 @@ public class SchermataPrenotazioni extends VBox {
             cmbOraInizioGuidata.setValue(null);
             cmbOraFineGuidata.setValue(null);
             txtCapienzaGuidata.clear();
+            // Passaggio 1 di nuovo modificabile
+            cmbDocenteGuidato.setDisable(false);
+            dpDataGuidata.setDisable(false);
+            cmbOraInizioGuidata.setDisable(false);
+            cmbOraFineGuidata.setDisable(false);
+            txtCapienzaGuidata.setDisable(false);
+            btnCercaGuidata.setDisable(false);
             for (Label etichetta : new Label[]{errDocente, errData, errOrario, errCapienza}) {
                 etichetta.setText("");
                 etichetta.setVisible(false);
@@ -1089,7 +1096,16 @@ public class SchermataPrenotazioni extends VBox {
                     || messaggioCapienza != null) {
                 return;
             }
-            cercaAuleDisponibili(criteri);
+            // Dopo una ricerca con risultati il passaggio 1 resta bloccato: si lavora solo sul passaggio 2.
+            // Per cambiare docente o criteri si riapre "+ Nuova prenotazione".
+            if (!cercaAuleDisponibili(criteri).isEmpty()) {
+                cmbDocenteGuidato.setDisable(true);
+                dpDataGuidata.setDisable(true);
+                cmbOraInizioGuidata.setDisable(true);
+                cmbOraFineGuidata.setDisable(true);
+                txtCapienzaGuidata.setDisable(true);
+                btnCercaGuidata.setDisable(true);
+            }
         });
 
         // ---------------- Modifica di una prenotazione futura (UC19) ----------------
