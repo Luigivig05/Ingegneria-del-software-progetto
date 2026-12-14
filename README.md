@@ -53,18 +53,30 @@ L'applicazione segue un'architettura **MVC** suddivisa in cinque package, con di
 ├── docs/
 │   ├── Documento di Progettazione/
 │   │   ├── Documento_di_Progettazione.pdf
-│   │   └── Diagrammi/
+│   │   └── Diagrammi/                          # ogni figura in formato .png e .svg
 │   │       ├── Diagramma dei Package/          # Figura 1
 │   │       ├── Diagramma delle Classi/         # Figure 2.1–2.6 (generale e un diagramma per package)
 │   │       ├── Diagrammi di Sequenza/          # Figure 3.1–3.6
 │   │       ├── Diagrammi delle attività/       # Figure 3.7–3.9
-│   │       └── Design interfaccia utente/      # Figure 4.1–4.6
-│   ├── Documento di Specifica dei Requisiti/   # documento dei requisiti (versione finale)
+│   │       └── Design interfaccia utente/      # Figure 4.1–4.6 (schermate dell'applicazione)
+│   ├── Documento di Specifica dei Requisiti/   # documento dei requisiti (tutte le versioni)
 │   ├── html/                                   # documentazione Doxygen generata (GitHub Pages)
 │   └── .nojekyll                               # pubblica la cartella html così com'è su GitHub Pages
 ├── src/
-│   ├── main/java/prenotazioneaule/             # codice sorgente: Main + 5 package
-│   ├── main/resources/                         # logo e icone dell'interfaccia
+│   ├── main/
+│   │   ├── java/prenotazioneaule/              # codice sorgente: Main + 5 package
+│   │   │   ├── modello/
+│   │   │   ├── logica/
+│   │   │   ├── persistenza/
+│   │   │   ├── notifiche/
+│   │   │   └── interfaccia/
+│   │   └── resources/prenotazioneaule/interfaccia/immagini/
+│   │       ├── logo.png                        # logo nella barra laterale e icona della finestra
+│   │       ├── home.png, home_attiva.png       # icone del menu laterale (normale / voce selezionata)
+│   │       ├── prenotazioni.png, prenotazioni_attiva.png
+│   │       ├── aule.png, aule_attiva.png
+│   │       ├── docenti.png, docenti_attiva.png
+│   │       └── aule_scheda.png, docenti_scheda.png, prenotazioni_scheda.png   # icone delle schede riepilogo della Home
 │   └── test/java/prenotazioneaule/             # test JUnit, uno per ogni classe esclusa l'interfaccia
 ├── .gitignore                                  # esclude target/, file di NetBeans, archivio.dat e notifiche.log
 ├── Doxyfile                                    # configurazione di Doxygen
@@ -75,7 +87,7 @@ L'applicazione segue un'architettura **MVC** suddivisa in cinque package, con di
 ## Documentazione
 
 - **Documento di Specifica dei Requisiti** e **Documento di Progettazione**: cartella [`docs/`](docs/).
-- **Documentazione delle classi (Doxygen)**: [consultabile online]([https://luigivig05.github.io/Ingegneria-del-software-progetto/html/index.html](https://luigivig05.github.io/Ingegneria-del-software-progetto/html/index.html)).
+- **Documentazione delle classi (Doxygen)**: [consultabile online](https://luigivig05.github.io/Ingegneria-del-software-progetto/html/index.html).
 
 ## Gruppo 21
 
