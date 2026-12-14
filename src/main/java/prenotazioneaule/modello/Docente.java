@@ -19,7 +19,7 @@ import java.util.Comparator;
  * Raccoglie i dati identificativi e anagrafici di un docente (e-mail istituzionale univoca, nome e cognome) e mette a disposizione le costanti per la validazione dei campi e il comparatore per l'ordinamento alfabetico.
  *
  * @invariant L'e-mail istituzionale del docente non e' nulla, rispetta il dominio istituzionale unisa.it e non cambia dopo la registrazione.
- * @invariant Il nome e il cognome del docente non sono nulli ne' costituiti da soli spazi.
+ * @invariant Il nome e il cognome del docente non sono nulli ne' costituiti da soli spazi e contenenti almeno una lettera.
  *
  * @see ErroriValidazione
  * @see Archivio
@@ -65,7 +65,7 @@ public class Docente implements Serializable {
     /**
      * @brief Costruisce una nuova istanza di Docente con i dati anagrafici specificati.
      *
-     * @pre I dati forniti sono formalmente validi secondo #verificaDati (e-mail istituzionale valida, nome e cognome non nulli ne' costituiti da soli spazi).
+     * @pre I dati forniti sono formalmente validi secondo #verificaDati (e-mail istituzionale valida, nome e cognome non nulli ne' costituiti da soli spazi e contenenti almeno una lettera).
      *
      * @post Il docente e' inizializzato con i valori passati come argomenti e soddisfa gli invarianti della classe.
      *
@@ -84,7 +84,7 @@ public class Docente implements Serializable {
     /**
      * @brief Verifica la validita' formale dei dati anagrafici di un docente.
      *
-     * Controlla l'obbligatorieta' e il formato istituzionale dell'indirizzo e-mail tramite #isEmailValida e verifica che nome e cognome non siano nulli ne' costituiti da soli spazi (FI2.1a-FI2.1c).
+     * Controlla l'obbligatorieta' e il formato istituzionale dell'indirizzo e-mail tramite #isEmailValida e verifica che nome e cognome non siano nulli ne' costituiti da soli spazi e contenenti almeno una lettera (FI2.1a-FI2.1c).
      *
      * @post Lo stato del sistema rimane invariato (metodo statico privo di effetti collaterali).
      *
@@ -108,9 +108,13 @@ public class Docente implements Serializable {
         }
         if (isTestoVuoto(nome)) {
             errori.aggiungi(CAMPO_NOME, "Il nome e' obbligatorio.");
+        } else if (!contieneLettera(nome)) {
+            errori.aggiungi(CAMPO_NOME, "Il nome deve contenere almeno una lettera.");
         }
         if (isTestoVuoto(cognome)) {
             errori.aggiungi(CAMPO_COGNOME, "Il cognome e' obbligatorio.");
+        } else if (!contieneLettera(cognome)) {
+            errori.aggiungi(CAMPO_COGNOME, "Il cognome deve contenere almeno una lettera.");
         }
         // L'unicita' dell'e-mail non si controlla qui: richiede l'archivio, quindi spetta al livello logica (FI2.1b).
         return errori;
@@ -119,6 +123,17 @@ public class Docente implements Serializable {
     private static boolean isTestoVuoto(String testo) {
         // Un campo composto da soli spazi conta come non compilato.
         return testo == null || testo.trim().isEmpty();
+    }
+    
+    private static boolean contieneLettera(String testo) {
+        // Nome e cognome fatti solo di punteggiatura o simboli (es. ".", "--") non sono validi.
+        // Basta una lettera: restano ammessi apostrofi, trattini, spazi e accenti (D'Amico, De Luca, Niccolo').
+        for (int i = 0; i < testo.length(); i++) {
+            if (Character.isLetter(testo.charAt(i))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -202,7 +217,7 @@ public class Docente implements Serializable {
     /**
      * @brief Aggiorna i dati anagrafici modificabili del docente.
      *
-     * @pre I nuovi dati forniti sono formalmente validi secondo #verificaDati (nome e cognome non nulli ne' costituiti da soli spazi).
+     * @pre I nuovi dati forniti sono formalmente validi secondo #verificaDati (nome e cognome non nulli ne' costituiti da soli spazi e contenenti almeno una lettera).
      *
      * @post L'indirizzo e-mail istituzionale del docente (#getEmail) resta invariato, mentre nome e cognome sono aggiornati ai nuovi valori e soddisfano gli invarianti della classe.
      *
