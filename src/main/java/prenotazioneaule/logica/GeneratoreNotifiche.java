@@ -460,7 +460,7 @@ public class GeneratoreNotifiche {
 
     // Restituisce una descrizione sintetica e leggibile dell'aula (nome, codice ed edificio)
     private String formattaAula(Aula aula) {
-        return aula.getNome() + " (Codice: " + aula.getCodice() + ", " + aula.getEdificio() + ")";
+                return aula.getNome() + " (codice " + aula.getCodice() + ", edificio " + aula.getEdificio() + ")";
     }
 
     // Restituisce nome e cognome del docente concatenati
