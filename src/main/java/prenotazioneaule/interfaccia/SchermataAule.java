@@ -14,6 +14,7 @@ package prenotazioneaule.interfaccia;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.value.ChangeListener;
@@ -40,6 +41,7 @@ import javafx.scene.control.TextFormatter;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import javafx.util.Callback;
 import prenotazioneaule.logica.EsitoOperazione;
 import prenotazioneaule.logica.OperazioneRifiutataException;
 import prenotazioneaule.logica.ServizioAule;
@@ -219,6 +221,19 @@ public class SchermataAule extends VBox {
         lblTabellaVuota = new Label("Nessuna aula presente in archivio.");
         tabellaAule.setPlaceholder(lblTabellaVuota);
         tabellaAule.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        // Stessa grafica dell'elenco in SchermataPrenotazioni: bordo arrotondato e celle con stile dedicato
+        tabellaAule.setStyle("-fx-background-color: white; -fx-border-color: #e2e8f0; "
+                + "-fx-border-radius: 16; -fx-background-radius: 16; -fx-padding: 4;");
+        final Function<String, Callback<TableColumn<Aula, String>, TableCell<Aula, String>>> celleTesto =
+                stile -> colonna -> new TableCell<Aula, String>() {
+                    @Override
+                    protected void updateItem(String item, boolean empty) {
+                        super.updateItem(item, empty);
+                        setText(empty ? null : item);
+                        setStyle(stile);
+                        setAlignment(Pos.CENTER_LEFT);
+                    }
+                };
 
         // Colonna "SEL.": pallino che segue la riga selezionata
         TableColumn<Aula, Void> colSel = new TableColumn<>("SEL.");
@@ -245,16 +260,28 @@ public class SchermataAule extends VBox {
         });
         TableColumn<Aula, String> colCodice = new TableColumn<>("CODICE ID");
         colCodice.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCodice()));
+        colCodice.setCellFactory(celleTesto.apply("-fx-font-weight: bold; -fx-text-fill: #2563eb;"));
         TableColumn<Aula, String> colNome = new TableColumn<>("NOME AULA");
         colNome.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNome()));
+        colNome.setCellFactory(celleTesto.apply("-fx-font-size: 12px; -fx-font-weight: 500; -fx-text-fill: #1e293b;"));
         TableColumn<Aula, String> colEdificio = new TableColumn<>("EDIFICIO");
         colEdificio.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getEdificio()));
+        colEdificio.setCellFactory(celleTesto.apply("-fx-font-size: 12px; -fx-text-fill: #1e293b;"));
         TableColumn<Aula, String> colPiano = new TableColumn<>("PIANO");
         colPiano.setCellValueFactory(c -> new SimpleStringProperty(
                 c.getValue().getPiano() == 0 ? "Terra (0)" : String.valueOf(c.getValue().getPiano())));
+        colPiano.setCellFactory(celleTesto.apply("-fx-font-family: 'monospace'; -fx-font-size: 12px;"));
         TableColumn<Aula, String> colCapienza = new TableColumn<>("CAPIENZA");
         colCapienza.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCapienza() + " posti"));
+        colCapienza.setCellFactory(celleTesto.apply("-fx-font-family: 'monospace'; -fx-font-size: 12px;"));
         tabellaAule.getColumns().addAll(colSel, colCodice, colNome, colEdificio, colPiano, colCapienza);
+        // Intestazioni piccole e grigie, come nell'elenco prenotazioni
+        for (TableColumn<Aula, ?> colonna : tabellaAule.getColumns()) {
+            Label intestazioneColonna = new Label(colonna.getText());
+            intestazioneColonna.setStyle("-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #64748b;");
+            colonna.setText(null);
+            colonna.setGraphic(intestazioneColonna);
+        }
         VBox.setVgrow(tabellaAule, Priority.ALWAYS);
 
         // Modifica ed Elimina attivi solo con un'aula selezionata (IU1.2d, IU4.1)
