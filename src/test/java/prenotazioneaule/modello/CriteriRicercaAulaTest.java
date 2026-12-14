@@ -13,9 +13,6 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- *
- * @author giorg
- * 
  * @brief Casi di test per la classe CriteriRicercaAula (FI1.5a-FI1.5d).
  *
  * Verifica il comportamento del metodo soddisfattoDa in tutti gli scenari previsti:

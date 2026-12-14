@@ -15,9 +15,6 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- *
- * @author giorg
- * 
  * @brief Casi di test per la classe FiltroPrenotazioni (FI5.1a-FI5.2i).
  *
  * Verifica la rilevazione del filtro vuoto (isVuoto), la validazione della coerenza

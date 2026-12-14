@@ -13,6 +13,7 @@
 package prenotazioneaule.interfaccia;
 
 import java.util.List;
+import java.util.function.Function;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.value.ChangeListener;
@@ -37,6 +38,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
+import javafx.util.Callback;
 import prenotazioneaule.logica.EsitoOperazione;
 import prenotazioneaule.logica.OperazioneRifiutataException;
 import prenotazioneaule.logica.ServizioDocenti;
@@ -225,6 +227,19 @@ public class SchermataDocenti extends VBox {
         etichettaTabellaVuota = new Label("Nessun docente presente in archivio.");
         tabellaDocenti.setPlaceholder(etichettaTabellaVuota);
         tabellaDocenti.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        // Stessa grafica dell'elenco in SchermataPrenotazioni: bordo arrotondato e celle con stile dedicato
+        tabellaDocenti.setStyle("-fx-background-color: white; -fx-border-color: #e2e8f0; "
+                + "-fx-border-radius: 16; -fx-background-radius: 16; -fx-padding: 4;");
+        final Function<String, Callback<TableColumn<Docente, String>, TableCell<Docente, String>>> celleTesto =
+                stile -> colonna -> new TableCell<Docente, String>() {
+                    @Override
+                    protected void updateItem(String item, boolean empty) {
+                        super.updateItem(item, empty);
+                        setText(empty ? null : item);
+                        setStyle(stile);
+                        setAlignment(Pos.CENTER_LEFT);
+                    }
+                };
         // Colonna "SEL.": pallino che segue la riga selezionata
         TableColumn<Docente, Void> colSel = new TableColumn<>("SEL.");
         colSel.setMinWidth(55);
@@ -250,11 +265,22 @@ public class SchermataDocenti extends VBox {
         });
         TableColumn<Docente, String> colCognome = new TableColumn<>("COGNOME");
         colCognome.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCognome()));
+        colCognome.setCellFactory(celleTesto.apply("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #1e293b;"));
         TableColumn<Docente, String> colNome = new TableColumn<>("NOME");
         colNome.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNome()));
+        colNome.setCellFactory(celleTesto.apply("-fx-font-size: 12px; -fx-font-weight: 500; -fx-text-fill: #1e293b;"));
         TableColumn<Docente, String> colEmail = new TableColumn<>("E-MAIL ISTITUZIONALE (IDENTIFICATIVO UNIVOCO)");
         colEmail.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getEmail()));
+        colEmail.setMinWidth(330); // l'intestazione lunga resta leggibile per intero
+        colEmail.setCellFactory(celleTesto.apply("-fx-font-family: 'monospace'; -fx-font-size: 12px;"));
         tabellaDocenti.getColumns().addAll(colSel, colCognome, colNome, colEmail);
+        // Intestazioni piccole e grigie, come nell'elenco prenotazioni
+        for (TableColumn<Docente, ?> colonna : tabellaDocenti.getColumns()) {
+            Label intestazioneColonna = new Label(colonna.getText());
+            intestazioneColonna.setStyle("-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #64748b;");
+            colonna.setText(null);
+            colonna.setGraphic(intestazioneColonna);
+        }
         VBox.setVgrow(tabellaDocenti, Priority.ALWAYS);
 
         // Modifica ed Elimina attivi solo con un docente selezionato (IU1.3d, IU4.1)
