@@ -345,7 +345,7 @@ public class SchermataPrenotazioni extends VBox {
         this.dpFiltroData.setStyle(STILE_INPUT);
         VBox boxFiltroData = new VBox(4, lblFiltroData, this.dpFiltroData);
 
-        Label lblFiltroDalle = new Label("Fascia Oraria — Dalle (08:00–18:00)");
+        Label lblFiltroDalle = new Label("Fascia Oraria - Dalle (08:00-18:00)");
         lblFiltroDalle.setStyle(STILE_ETICHETTA_CAMPO);
         lblFiltroDalle.setWrapText(true);
         lblFiltroDalle.setMinHeight(Region.USE_PREF_SIZE);
@@ -356,7 +356,7 @@ public class SchermataPrenotazioni extends VBox {
         this.cmbFiltroOraDa.setStyle(STILE_INPUT);
         VBox boxFiltroDalle = new VBox(4, lblFiltroDalle, this.cmbFiltroOraDa);
 
-        Label lblFiltroAlle = new Label("Fascia Oraria — Alle (08:00–18:00)");
+        Label lblFiltroAlle = new Label("Fascia Oraria - Alle (08:00-18:00)");
         lblFiltroAlle.setStyle(STILE_ETICHETTA_CAMPO);
         lblFiltroAlle.setWrapText(true);
         lblFiltroAlle.setMinHeight(Region.USE_PREF_SIZE);
@@ -410,7 +410,7 @@ public class SchermataPrenotazioni extends VBox {
             for (Aula a : servizioAule.elenco()) {
                 if (a.getCodice().toLowerCase().contains(testo) || a.getNome().toLowerCase().contains(testo)) {
                     final String codice = a.getCodice();
-                    MenuItem voce = new MenuItem(a.getCodice() + " — " + a.getNome() + "     " + a.getEdificio());
+                    MenuItem voce = new MenuItem(a.getCodice() + " - " + a.getNome() + "     " + a.getEdificio());
                     voce.setOnAction(ev -> {
                         txtFiltroAula.setText(codice);
                         suggerimentiAula.hide();
@@ -499,14 +499,14 @@ public class SchermataPrenotazioni extends VBox {
         colCodice.setCellFactory(celleTesto.apply(
                 "-fx-font-family: 'monospace'; -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #1e293b;"));
 
-        TableColumn<Prenotazione, String> colData = new TableColumn<>("DATA ↑");
+        TableColumn<Prenotazione, String> colData = new TableColumn<>("DATA");
         colData.setCellValueFactory(c -> {
             LocalDate d = c.getValue().getFascia().getData();
             return new SimpleStringProperty(d.format(fmtData) + " (" + nomiGiorni[d.getDayOfWeek().getValue() - 1] + ")");
         });
         colData.setCellFactory(celleTesto.apply("-fx-font-family: 'monospace'; -fx-font-size: 12px;"));
 
-        TableColumn<Prenotazione, String> colOrario = new TableColumn<>("FASCIA ORARIA ↑");
+        TableColumn<Prenotazione, String> colOrario = new TableColumn<>("FASCIA ORARIA");
         colOrario.setCellValueFactory(c -> new SimpleStringProperty(
                 c.getValue().getFascia().getOraInizio().format(fmtOra) + " - "
                 + c.getValue().getFascia().getOraFine().format(fmtOra)));
@@ -615,12 +615,12 @@ public class SchermataPrenotazioni extends VBox {
             // FI5.2e: si rifiuta il filtro orario con un solo estremo o con fine non successiva all'inizio
             if ((dalle == null) != (alle == null)) {
                 impostaErrore.accept(lblErroreFiltroOrario,
-                        "Compilare entrambi gli estremi della fascia oraria (Dalle e Alle) (FI5.2e).");
+                        "Compilare entrambi gli estremi della fascia oraria (Dalle e Alle).");
                 return;
             }
             if (dalle != null && !alle.isAfter(dalle)) {
                 impostaErrore.accept(lblErroreFiltroOrario,
-                        "L'ora di fine deve essere successiva all'ora di inizio (FI5.2e).");
+                        "L'ora di fine deve essere successiva all'ora di inizio.");
                 return;
             }
             impostaErrore.accept(lblErroreFiltroOrario, null);
@@ -644,11 +644,11 @@ public class SchermataPrenotazioni extends VBox {
         // =====================================================================
         // VISTA B: PERCORSO GUIDATO NUOVA PRENOTAZIONE / MODIFICA (UC12-UC14, UC19)
         // =====================================================================
-        this.lblTitoloPercorso = new Label("Nuova Prenotazione — Percorso Guidato");
+        this.lblTitoloPercorso = new Label("Nuova Prenotazione - Percorso Guidato");
         this.lblTitoloPercorso.setStyle(STILE_TITOLO);
         Region spazioPercorso = new Region();
         HBox.setHgrow(spazioPercorso, Priority.ALWAYS);
-        Button btnTornaElenco = new Button("← Torna all'elenco Prenotazioni");
+        Button btnTornaElenco = new Button("Torna all'elenco Prenotazioni");
         btnTornaElenco.setStyle(STILE_BTN_SECONDARIO);
         btnTornaElenco.setMinWidth(Region.USE_PREF_SIZE);
         HBox intestazionePercorso = new HBox(12, this.lblTitoloPercorso, spazioPercorso, btnTornaElenco);
@@ -656,7 +656,7 @@ public class SchermataPrenotazioni extends VBox {
         intestazionePercorso.setStyle(STILE_INTESTAZIONE);
 
         // --- Passaggio 1: docente responsabile e filtri di disponibilita' ---
-        Label lblPassaggio1 = new Label("PASSAGGIO 1 — DOCENTE RESPONSABILE E RICERCA AULE DISPONIBILI");
+        Label lblPassaggio1 = new Label("PASSAGGIO 1 - DOCENTE RESPONSABILE E RICERCA AULE DISPONIBILI");
         lblPassaggio1.setStyle("-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
         Region spazioP1 = new Region();
         HBox.setHgrow(spazioP1, Priority.ALWAYS);
@@ -768,7 +768,7 @@ public class SchermataPrenotazioni extends VBox {
         }
 
         // --- Passaggio 2: aule idonee raggruppate per edificio (FI3.1c) ---
-        Label lblPassaggio2 = new Label("PASSAGGIO 2 — SELEZIONA EDIFICIO E AULA DISPONIBILE");
+        Label lblPassaggio2 = new Label("PASSAGGIO 2 - SELEZIONA EDIFICIO E AULA DISPONIBILE");
         lblPassaggio2.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #334155;");
         this.contenitoreEdifici = new GridPane();
         this.contenitoreEdifici.setHgap(12);
@@ -790,7 +790,7 @@ public class SchermataPrenotazioni extends VBox {
 
         // --- Barra dedicata alla modifica di una prenotazione futura (IU2.6a-c, UC19) ---
         Label lblIstruzioniModifica = new Label(
-                "MODIFICA PRENOTAZIONE FUTURA — CLICCA SU UNA CELLA LIBERA DEL DIARIO SETTIMANALE PER CAMBIARE GIORNO/ORARIO");
+                "MODIFICA PRENOTAZIONE FUTURA - CLICCA SU UNA CELLA LIBERA DEL DIARIO SETTIMANALE PER CAMBIARE GIORNO/ORARIO");
         lblIstruzioniModifica.setWrapText(true);
         lblIstruzioniModifica.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #78350f;");
         HBox.setHgrow(lblIstruzioniModifica, Priority.ALWAYS);
@@ -803,7 +803,7 @@ public class SchermataPrenotazioni extends VBox {
         HBox rigaTitoloModifica = new HBox(8, lblIstruzioniModifica, this.lblCodiceModifica);
         rigaTitoloModifica.setAlignment(Pos.CENTER_LEFT);
 
-        Label lblAulaMod = new Label("Aula (non editabile)");
+        Label lblAulaMod = new Label("Aula (sola lettura)");
         lblAulaMod.setWrapText(true);
         lblAulaMod.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #475569;");
         this.txtAulaModifica = new TextField();
@@ -948,7 +948,7 @@ public class SchermataPrenotazioni extends VBox {
             dataSlotSelezionata = null;
             oraInizioSlotSelezionata = null;
             oraFineSlotSelezionata = null;
-            lblTitoloPercorso.setText("Nuova Prenotazione — Percorso Guidato");
+            lblTitoloPercorso.setText("Nuova Prenotazione - Percorso Guidato");
 
             cmbDocenteGuidato.setItems(FXCollections.observableArrayList(docenti));
             cmbDocenteGuidato.setValue(null);
@@ -995,7 +995,7 @@ public class SchermataPrenotazioni extends VBox {
 
             String messaggioData = errori.getMessaggio(CriteriDisponibilita.CAMPO_DATA);
             if (messaggioData == null && data != null && !servizioDisponibilita.isDataSelezionabile(data)) {
-                messaggioData = "Data festiva o sospensione didattica non ammessa (FI3.2d).";
+                messaggioData = "Data festiva o sospensione didattica non ammessa.";
             }
             String messaggioOrario = errori.getMessaggio(CriteriDisponibilita.CAMPO_ORA_INIZIO) != null
                     ? errori.getMessaggio(CriteriDisponibilita.CAMPO_ORA_INIZIO)
@@ -1008,7 +1008,7 @@ public class SchermataPrenotazioni extends VBox {
                 messaggioCapienza = errori.getMessaggio(CriteriDisponibilita.CAMPO_CAPIENZA_MINIMA);
             }
             String messaggioDocente = errori.getMessaggio(CriteriDisponibilita.CAMPO_DOCENTE) != null
-                    ? "Selezionare obbligatoriamente un docente responsabile (FI3.1a)." : null;
+                    ? "Selezionare obbligatoriamente un docente responsabile." : null;
 
             impostaErrore.accept(errDocente, messaggioDocente);
             impostaErrore.accept(errData, messaggioData);
@@ -1035,8 +1035,8 @@ public class SchermataPrenotazioni extends VBox {
 
             lblTitoloPercorso.setText("Modifica Prenotazione " + corrente.getCodice());
             lblCodiceModifica.setText(corrente.getCodice()
-                    + (corrente.isRicorrente() ? " • Serie " + corrente.getSerie().getCodice() : " • Singola"));
-            txtAulaModifica.setText(corrente.getAula().getCodice() + " — " + corrente.getAula().getNome());
+                    + (corrente.isRicorrente() ? " - Serie " + corrente.getSerie().getCodice() : " - Singola"));
+            txtAulaModifica.setText(corrente.getAula().getCodice() + " - " + corrente.getAula().getNome());
             txtDocenteModifica.setText(corrente.getDocente().getCognome() + " " + corrente.getDocente().getNome());
             cmbTipoModifica.setValue(corrente.getTipo());
             txtDenominazioneModifica.setText(corrente.getDenominazione());
@@ -1121,9 +1121,9 @@ public class SchermataPrenotazioni extends VBox {
                     + ") appartiene alla serie ricorrente " + corrente.getSerie().getCodice() + ".");
             lblIntro.setWrapText(true);
             lblIntro.setStyle("-fx-font-size: 13px; -fx-text-fill: #334155;");
-            Label riga1 = new Label("• Aula: " + corrente.getAula().getCodice() + " — Docente: "
+            Label riga1 = new Label("- Aula: " + corrente.getAula().getCodice() + " - Docente: "
                     + corrente.getDocente().getCognome() + " " + corrente.getDocente().getNome());
-            Label riga2 = new Label("• Occorrenze future totali nella serie: " + occorrenzeFuture);
+            Label riga2 = new Label("- Occorrenze future totali nella serie: " + occorrenzeFuture);
             riga1.setStyle("-fx-font-size: 12px; -fx-text-fill: #334155;");
             riga2.setStyle("-fx-font-size: 12px; -fx-text-fill: #334155;");
             VBox boxDettaglio = new VBox(4, riga1, riga2);
@@ -1357,7 +1357,7 @@ public class SchermataPrenotazioni extends VBox {
 
             for (final Aula aula : gruppo.getValue()) {
                 boolean selezionata = aulaCorrenteDiario != null && aulaCorrenteDiario.haCodice(aula.getCodice());
-                Label lblAula = new Label(aula.getCodice() + " — " + aula.getNome());
+                Label lblAula = new Label(aula.getCodice() + " - " + aula.getNome());
                 lblAula.setStyle("-fx-font-size: 12px; " + (selezionata
                         ? "-fx-font-weight: bold; -fx-text-fill: #1e40af;" : "-fx-text-fill: #1e293b;"));
                 Region spazioAula = new Region();
@@ -1475,7 +1475,7 @@ public class SchermataPrenotazioni extends VBox {
                 for (Map.Entry<LocalDate, String> voce : motivi.entrySet()) {
                     voci.add(voce.getKey().format(fmtData) + " (" + voce.getValue() + ")");
                 }
-                avviso = "Date saltate per conflitto (≤ 20%): " + String.join(", ", voci) + ".";
+                avviso = "Date saltate per conflitto (max 20%): " + String.join(", ", voci) + ".";
             }
             // E-mail non registrata (FI3.6b): si aggiunge all'avviso
             EsitoNotifica notifica = esito.getEsitoNotifica();
@@ -1497,13 +1497,13 @@ public class SchermataPrenotazioni extends VBox {
             Set<String> voci = new LinkedHashSet<>();
             for (Conflitto c : ex.getConflitti()) {
                 FasciaOraria f = c.getPrenotazione().getFascia();
-                voci.add(c.getData().format(fmtData) + " " + f.getOraInizio().format(fmtOra) + "–"
+                voci.add(c.getData().format(fmtData) + " " + f.getOraInizio().format(fmtOra) + "-"
                         + f.getOraFine().format(fmtOra) + " ("
                         + (c.getTipo() == TipoConflitto.AULA_OCCUPATA ? "Aula occupata" : "Docente impegnato")
                         + ", " + c.getPrenotazione().getCodice() + ")");
             }
             gestoreMessaggi.mostraErrore((dati.isRicorrente()
-                    ? "Inserimento ricorrente annullato: conflitti superiori al 20% delle date (UC14 12b)."
+                    ? "Inserimento ricorrente annullato: conflitti superiori al 20% delle date."
                     : "Prenotazione non salvata: sovrapposizione con prenotazioni esistenti.")
                     + "\nDate in conflitto: " + String.join("; ", voci) + ".");
         } catch (OperazioneRifiutataException ex) {
@@ -1560,7 +1560,7 @@ public class SchermataPrenotazioni extends VBox {
                 for (Map.Entry<LocalDate, String> voce : motivi.entrySet()) {
                     voci.add(voce.getKey().format(fmtData) + " (" + voce.getValue() + ")");
                 }
-                avviso = "Date saltate (≤ 20%): " + String.join(", ", voci) + ".";
+                avviso = "Date saltate (max 20%): " + String.join(", ", voci) + ".";
             }
             // E-mail non registrata (FI7.4b): si aggiunge all'avviso
             EsitoNotifica notifica = esito.getEsitoNotifica();
@@ -1581,7 +1581,7 @@ public class SchermataPrenotazioni extends VBox {
             Set<String> voci = new LinkedHashSet<>();
             for (Conflitto c : ex.getConflitti()) {
                 FasciaOraria f = c.getPrenotazione().getFascia();
-                voci.add(c.getData().format(fmtData) + " " + f.getOraInizio().format(fmtOra) + "–"
+                voci.add(c.getData().format(fmtData) + " " + f.getOraInizio().format(fmtOra) + "-"
                         + f.getOraFine().format(fmtOra) + " ("
                         + (c.getTipo() == TipoConflitto.AULA_OCCUPATA ? "Aula occupata" : "Docente impegnato")
                         + ", " + c.getPrenotazione().getCodice() + ")");
@@ -1627,11 +1627,11 @@ public class SchermataPrenotazioni extends VBox {
             FasciaOraria fascia = corrente.getFascia();
             FinestraConferma conferma = new FinestraConferma(
                     "Confermi la cancellazione della seguente prenotazione?\n\n"
-                    + "• Codice: " + corrente.getCodice() + "\n"
-                    + "• Attività: " + corrente.getTipo().getEtichetta() + " — " + corrente.getDenominazione() + "\n"
-                    + "• Data e Orario: " + fascia.getData().format(fmtData) + " ("
-                    + fascia.getOraInizio().format(fmtOra) + "–" + fascia.getOraFine().format(fmtOra) + ")\n"
-                    + "• Aula: " + corrente.getAula().getCodice() + " — Docente: "
+                    + "- Codice: " + corrente.getCodice() + "\n"
+                    + "- Attività: " + corrente.getTipo().getEtichetta() + " - " + corrente.getDenominazione() + "\n"
+                    + "- Data e Orario: " + fascia.getData().format(fmtData) + " ("
+                    + fascia.getOraInizio().format(fmtOra) + "-" + fascia.getOraFine().format(fmtOra) + ")\n"
+                    + "- Aula: " + corrente.getAula().getCodice() + " - Docente: "
                     + corrente.getDocente().getCognome() + " " + corrente.getDocente().getNome());
             if (!conferma.mostra()) {
                 return null;
