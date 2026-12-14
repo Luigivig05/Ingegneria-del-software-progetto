@@ -102,7 +102,7 @@ public class Main {
 
             // 6. Apertura finestra principale
             FinestraPrincipale finestraPrincipale = new FinestraPrincipale(
-                     home, aule, docenti, prenotazioni);
+                    barraStato, home, aule, docenti, prenotazioni);
             finestraPrincipale.mostra();
         });
     }

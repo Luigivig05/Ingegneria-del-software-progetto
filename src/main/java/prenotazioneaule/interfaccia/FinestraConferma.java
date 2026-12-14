@@ -12,10 +12,16 @@
 package prenotazioneaule.interfaccia;
 
 import java.util.Optional;
+import javafx.geometry.Insets;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.ButtonBar.ButtonData;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.DialogPane;
+import javafx.scene.control.Label;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.stage.StageStyle;
 
 /**
  * @brief Finestra modale che chiede conferma all'utente prima di
@@ -29,6 +35,7 @@ import javafx.scene.control.ButtonType;
  * @see GestoreMessaggi
  */
 public class FinestraConferma {
+
     private String messaggio;
     // La finestra parte sempre non confermata finché l'utente non sceglie esplicitamente
     private boolean confermata;
@@ -41,7 +48,7 @@ public class FinestraConferma {
      *
      * @param[in] messaggio Testo della richiesta di conferma da mostrare all'utente.
      * @pre `messaggio != null && !messaggio.trim().isEmpty()`.
-     * @post La finestra di conferma è inizializzata con il testo `messaggio`
+     * @post La finestra di conferma e' inizializzata con il testo `messaggio`
      *       e non risulta ancora confermata.
      */
     public FinestraConferma(String messaggio) {
@@ -52,7 +59,7 @@ public class FinestraConferma {
     /**
      * @brief Mostra la finestra di dialogo e attende la scelta dell'utente (IU3.4, IU3.5, NF10).
      *
-     * Blocca l'interazione con la finestra sottostante finché l'utente non
+     * Blocca l'interazione con la finestra sottostante finche' l'utente non
      * conferma o annulla l'operazione richiesta, oppure chiude la finestra.
      *
      * @return `true` se l'utente conferma esplicitamente l'operazione, `false` se
@@ -61,17 +68,38 @@ public class FinestraConferma {
      *       prima della chiusura della finestra.
      */
     public boolean mostra() {
-        // Pulsanti personalizzati per sostituire OK/Cancel predefiniti (NF10)
-        ButtonType pulsanteConferma = new ButtonType("Conferma", ButtonData.OK_DONE);
-        ButtonType pulsanteAnnulla = new ButtonType("Annulla", ButtonData.CANCEL_CLOSE);
-
-        Alert dialogo = new Alert(AlertType.CONFIRMATION, messaggio, pulsanteConferma, pulsanteAnnulla);
+        // Pulsanti personalizzati al posto di OK/Cancel predefiniti (NF10)
+        ButtonType conferma = new ButtonType("Conferma", ButtonData.OK_DONE);
+        ButtonType annulla = new ButtonType("Annulla", ButtonData.CANCEL_CLOSE);
+        Alert dialogo = new Alert(AlertType.CONFIRMATION, "", conferma, annulla);
         dialogo.setTitle("Conferma operazione");
-        dialogo.setHeaderText(null);
 
-        // Blocca la finestra sottostante e restituisce true solo se viene premuto "Conferma"
+        Label titolo = new Label("Conferma operazione");
+        titolo.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #0f172a;");
+        Label testo = new Label(messaggio);
+        testo.setWrapText(true);
+        testo.setMaxWidth(420);
+        testo.setStyle("-fx-font-size: 13px; -fx-text-fill: #334155;");
+        VBox contenuto = new VBox(12, titolo, testo);
+        contenuto.setPadding(new Insets(10, 12, 6, 12));
+
+        DialogPane pannello = dialogo.getDialogPane();
+        pannello.setContent(contenuto);
+        pannello.setStyle("-fx-background-color: #ffffff; -fx-background-radius: 16; -fx-border-color: #cbd5e1; "
+                + "-fx-border-width: 1; -fx-border-radius: 16; -fx-padding: 16;");
+        pannello.lookupButton(conferma).setStyle("-fx-background-color: #1d63dc; -fx-text-fill: white; "
+                + "-fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 8 16 8 16;");
+        pannello.lookupButton(annulla).setStyle("-fx-background-color: #ffffff; -fx-text-fill: #334155; "
+                + "-fx-border-color: #cbd5e1; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 8 16 8 16;");
+        dialogo.setHeaderText(null);
+        dialogo.setGraphic(null);
+        // Senza cornice del sistema operativo, per mostrare i bordi arrotondati
+        dialogo.initStyle(StageStyle.TRANSPARENT);
+        pannello.getScene().setFill(Color.TRANSPARENT);
+
+        // Blocca la finestra sottostante; true solo se viene premuto "Conferma"
         Optional<ButtonType> scelta = dialogo.showAndWait();
-        confermata = scelta.isPresent() && scelta.get() == pulsanteConferma;
+        confermata = scelta.isPresent() && scelta.get() == conferma;
         return confermata;
     }
 }
