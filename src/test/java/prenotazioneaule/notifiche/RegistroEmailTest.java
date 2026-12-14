@@ -24,10 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir; // Crea una cartella di prova isolata per ogni test e la rimuove alla fine
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- *
- * @author sere
- */
+
 
 /**
  * @brief Test JUnit 5 per RegistroEmail.

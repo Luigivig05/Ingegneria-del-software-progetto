@@ -28,10 +28,7 @@ import prenotazioneaule.modello.Aula;     // Entita' di esempio inserita nell'ar
 import prenotazioneaule.modello.Docente;  // Entita' di esempio inserita nell'archivio per testare il salvataggio
 
 
-/**
- *
- * @author sere
- */
+
 
 /**
  * @brief Test JUnit 5 per GestorePersistenza.
