@@ -33,8 +33,8 @@ package prenotazioneaule.logica;
  * e-mail; per le altre EsitoOperazione#getEsitoNotifica restituisce
  * null.
  *
- * @see GestoreNotifiche#generaERegistra
- * @see EsitoOperazione#getEsitoNotifica
+ * @see GestoreNotifiche
+ * @see EsitoOperazione
  */
 public class EsitoNotifica {
     private final boolean riuscita;

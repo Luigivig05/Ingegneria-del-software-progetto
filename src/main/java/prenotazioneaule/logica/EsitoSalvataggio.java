@@ -36,8 +36,8 @@ import java.time.LocalDateTime;
  * salvataggio nella barra di stato (BarraStato#mostraMessaggio) e con
  * un messaggio di errore (GestoreMessaggi#mostraErrore, IU3.7).
  *
- * @see GestoreArchivio#getUltimoSalvataggio
- * @see BarraStato#aggiorna
+ * @see GestoreArchivio
+ * @see EsitoOperazione
  */
 public class EsitoSalvataggio {
     private final boolean riuscito;
