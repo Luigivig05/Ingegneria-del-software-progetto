@@ -5,7 +5,7 @@
  *
  * Oggetto parametro del package logica: raccoglie in un unico oggetto
  * immutabile i dati inseriti dal Segretario nel primo passaggio del
- * percorso guidato di «+ Nuova prenotazione» (IU1.5), cioe' il docente
+ * percorso guidato di «+ Nuova prenotazione» (IU1.5), cioè il docente
  * responsabile e i filtri facoltativi, e li trasporta da
  * SchermataPrenotazioni a ServizioDisponibilita#cercaAuleDisponibili.
  *
@@ -25,7 +25,7 @@ import prenotazioneaule.modello.FasciaOraria;
  * @brief Oggetto immutabile con il docente responsabile e i filtri di
  *        ricerca delle aule libere (FI3.1a, FI3.1b).
  *
- * Il docente e' obbligatorio (FI3.1a); data, ora di inizio, ora di fine
+ * Il docente è obbligatorio (FI3.1a); data, ora di inizio, ora di fine
  * e capienza minima sono facoltativi (FI3.1b) e valgono null se non
  * specificati. La data, se presente, determina anche la settimana
  * mostrata nel Diario Settimanale dell'aula scelta (FI3.1d).
@@ -84,7 +84,7 @@ public class CriteriDisponibilita {
     public static final String CAMPO_CAPIENZA_MINIMA = "capienzaMinima";
 
     // Valori ricevuti dal costruttore e mai modificati (oggetto immutabile).
-    // docente e' obbligatorio per la ricerca; gli altri valgono null se non specificati.
+    // docente è obbligatorio per la ricerca; gli altri valgono null se non specificati.
     private final Docente docente;
     private final LocalDate data;
     private final LocalTime oraInizio;
@@ -99,9 +99,9 @@ public class CriteriDisponibilita {
      *
      * @post I getter restituiscono i valori ricevuti, senza modifiche.
      *
-     * @param[in] docente Docente responsabile dell'attivita', di cui
+     * @param[in] docente Docente responsabile dell'attività, di cui
      *            considerare gli impegni; obbligatorio per la ricerca.
-     * @param[in] data Data dell'attivita', oppure null se non
+     * @param[in] data Data dell'attività, oppure null se non
      *            specificata.
      * @param[in] oraInizio Ora di inizio della fascia, oppure null.
      * @param[in] oraFine Ora di fine della fascia, oppure null.
@@ -121,18 +121,18 @@ public class CriteriDisponibilita {
      * @brief Verifica la validita' dei criteri prima della ricerca.
      *
      * I criteri sono validi se sono rispettate tutte le condizioni:
-     * - il docente e' specificato (FI3.1a);
-     * - la data, se specificata, non e' precedente alla data corrente
+     * - il docente è specificato (FI3.1a);
+     * - la data, se specificata, non è precedente alla data corrente
      *   (IU4.2);
      * - ora di inizio e ora di fine sono entrambe specificate oppure
      *   entrambe null;
-     * - se gli orari sono specificati, e' specificata anche la data;
+     * - se gli orari sono specificati, è specificata anche la data;
      * - se gli orari sono specificati, sono ore intere e formano un
      *   intervallo valido tra le 08:00 e le 18:00, con ora di fine
      *   successiva all'ora di inizio (IU4.3);
-     * - la capienza minima, se specificata, e' `> 0`.
+     * - la capienza minima, se specificata, è `> 0`.
      *
-     * Ogni errore e' associato al campo a cui si riferisce:
+     * Ogni errore è associato al campo a cui si riferisce:
      * - #CAMPO_DOCENTE: docente non specificato;
      * - #CAMPO_DATA: data precedente alla data corrente, oppure orari
      *   specificati senza data;
@@ -145,7 +145,7 @@ public class CriteriDisponibilita {
      *   solo se i due orari sono singolarmente validi);
      * - #CAMPO_CAPIENZA_MINIMA: capienza minima `<= 0`.
      *
-     * Per ciascun campo e' riportato al massimo un errore. Gli orari
+     * Per ciascun campo è riportato al massimo un errore. Gli orari
      * risultano privi di errori se e solo se
      * FasciaOraria#isOrarioValido(oraInizio, oraFine) restituisce true.
      *
@@ -162,10 +162,10 @@ public class CriteriDisponibilita {
         ErroriValidazione errori = new ErroriValidazione();
         // I controlli seguono l'ordine dei campi nel modulo, cosi' i messaggi compaiono nello stesso ordine.
         if (docente == null) {
-            errori.aggiungi(CAMPO_DOCENTE, "Il docente responsabile e' obbligatorio.");
+            errori.aggiungi(CAMPO_DOCENTE, "Il docente responsabile è obbligatorio.");
         }
 
-        // Basta un solo orario indicato perche' servano sia la data sia l'altro orario.
+        // Basta un solo orario indicato perchè servano sia la data sia l'altro orario.
         boolean orarioIndicato = oraInizio != null || oraFine != null;
         if (data == null) {
             // Senza data la fascia oraria non individua un giorno preciso in cui cercare.
@@ -173,16 +173,16 @@ public class CriteriDisponibilita {
                 errori.aggiungi(CAMPO_DATA, "Indicare la data per cercare in una fascia oraria.");
             }
         } else if (data.isBefore(LocalDate.now())) {
-            // La data odierna e' ammessa: si rifiutano solo le date gia' trascorse (IU4.2).
-            errori.aggiungi(CAMPO_DATA, "La data non puo' essere precedente alla data odierna.");
+            // La data odierna è ammessa: si rifiutano solo le date gia' trascorse (IU4.2).
+            errori.aggiungi(CAMPO_DATA, "La data non può essere precedente alla data odierna.");
         }
 
-        // Gli orari sono facoltativi: si controllano solo se ne e' stato indicato almeno uno.
+        // Gli orari sono facoltativi: si controllano solo se ne è stato indicato almeno uno.
         if (orarioIndicato) {
             verificaOrari(errori);
         }
 
-        // La capienza minima e' facoltativa: si controlla solo se specificata.
+        // La capienza minima è facoltativa: si controlla solo se specificata.
         if (capienzaMinima != null && capienzaMinima <= 0) {
             errori.aggiungi(CAMPO_CAPIENZA_MINIMA, "La capienza minima deve essere un numero intero maggiore di zero.");
         }
@@ -194,13 +194,13 @@ public class CriteriDisponibilita {
      *        errori sui rispettivi campi.
      *
      * Metodo di supporto di #verifica, invocato solo se almeno uno dei due
-     * orari e' specificato. Prima controlla ciascun orario da solo
+     * orari è specificato. Prima controlla ciascun orario da solo
      * (presenza, ora intera, orario di apertura); se entrambi sono
      * corretti, controlla che l'ora di fine sia successiva all'ora di
      * inizio.
      *
      * @pre errori != null && (oraInizio != null || oraFine != null)
-     * @post Su #CAMPO_ORA_INIZIO e #CAMPO_ORA_FINE e' registrato al massimo
+     * @post Su #CAMPO_ORA_INIZIO e #CAMPO_ORA_FINE è registrato al massimo
      *       un errore ciascuno; i criteri non vengono modificati.
      *
      * @param[in,out] errori Contenitore in cui registrare gli errori rilevati.
@@ -208,8 +208,8 @@ public class CriteriDisponibilita {
      * @see FasciaOraria#isOrarioValido
      */
     private void verificaOrari(ErroriValidazione errori) {
-        // Ogni orario e' controllato da solo, cosi' l'errore compare accanto al campo da correggere.
-        // L'inizio puo' valere al massimo 17:00, perche' la fascia deve chiudersi entro le 18:00.
+        // Ogni orario è controllato da solo, cosi' l'errore compare accanto al campo da correggere.
+        // L'inizio può valere al massimo 17:00, perchè la fascia deve chiudersi entro le 18:00.
         if (oraInizio == null) {
             errori.aggiungi(CAMPO_ORA_INIZIO, "Indicare anche l'ora di inizio.");
         } else if (!isOraIntera(oraInizio) || oraInizio.isBefore(FasciaOraria.ORA_APERTURA)
@@ -217,7 +217,7 @@ public class CriteriDisponibilita {
             errori.aggiungi(CAMPO_ORA_INIZIO, "L'ora di inizio deve essere un'ora intera dalle 08:00 alle 17:00.");
         }
 
-        // La fine puo' valere al minimo 09:00, perche' la fascia deve iniziare dalle 08:00.
+        // La fine può valere al minimo 09:00, perchè la fascia deve iniziare dalle 08:00.
         if (oraFine == null) {
             errori.aggiungi(CAMPO_ORA_FINE, "Indicare anche l'ora di fine.");
         } else if (!isOraIntera(oraFine) || oraFine.isAfter(FasciaOraria.ORA_CHIUSURA)
@@ -234,7 +234,7 @@ public class CriteriDisponibilita {
     }
 
     /**
-     * @brief Indica se un orario e' un'ora intera (es. 10:00 si', 10:30 no).
+     * @brief Indica se un orario è un'ora intera (es. 10:00 si', 10:30 no).
      *
      * @pre ora != null
      * @post Lo stato del sistema rimane invariato.
@@ -258,7 +258,7 @@ public class CriteriDisponibilita {
     }
 
     /**
-     * @brief Restituisce la data dell'attivita'.
+     * @brief Restituisce la data dell'attività.
      *
      * @return La data, oppure null se non specificata.
      */

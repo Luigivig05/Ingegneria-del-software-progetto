@@ -35,17 +35,17 @@ import prenotazioneaule.modello.Prenotazione;
  * - TipoEventoNotifica#CANCELLAZIONE_PRENOTAZIONE: `prenotazioni`
  *   contiene la prenotazione cancellata o le occorrenze future
  *   cancellate della serie (FI4.4a, UC17 2a-2b);
- * - TipoEventoNotifica#RIDUZIONE_CAPIENZA: `aula` e' l'aula con i dati
+ * - TipoEventoNotifica#RIDUZIONE_CAPIENZA: `aula` è l'aula con i dati
  *   aggiornati e `prenotazioni` contiene le sue prenotazioni future
  *   (FI1.2b, UC17 2c);
- * - TipoEventoNotifica#CANCELLAZIONE_AULA: `aula` e' l'aula cancellata e
+ * - TipoEventoNotifica#CANCELLAZIONE_AULA: `aula` è l'aula cancellata e
  *   `prenotazioni` contiene le prenotazioni future rimosse (FI1.3c,
  *   UC17 2d);
- * - TipoEventoNotifica#REGISTRAZIONE_DOCENTE: `docente` e' il docente
- *   registrato, `prenotazioni` e' vuota e `aula` e' null (FI2.1a,
+ * - TipoEventoNotifica#REGISTRAZIONE_DOCENTE: `docente` è il docente
+ *   registrato, `prenotazioni` è vuota e `aula` è null (FI2.1a,
  *   UC17 2e).
  *
- * Negli eventi che riguardano prenotazioni, `docente` e' null: il
+ * Negli eventi che riguardano prenotazioni, `docente` è null: il
  * docente responsabile e l'aula si ricavano da ciascuna prenotazione.
  * Gli eventi RIDUZIONE_CAPIENZA e CANCELLAZIONE_AULA si creano solo se
  * l'aula ha prenotazioni future (UC3 flusso 6a, UC4 flusso 8a).
@@ -66,10 +66,10 @@ public class EventoNotifiche {
      * @pre `tipo != null` e `prenotazioni != null`.
      * @pre I campi sono compilati come indicato nella descrizione della
      *      classe per il tipo `tipo`; in particolare `prenotazioni` non
-     *      e' vuota per tutti i tipi tranne REGISTRAZIONE_DOCENTE.
-     * @pre L'operazione che ha generato l'evento e' gia' stata salvata su
+     *      è vuota per tutti i tipi tranne REGISTRAZIONE_DOCENTE.
+     * @pre L'operazione che ha generato l'evento è già stata salvata su
      *      file (UC17, precondizioni).
-     * @post I getter restituiscono i valori ricevuti; l'evento non puo'
+     * @post I getter restituiscono i valori ricevuti; l'evento non può
      *       piu' essere modificato.
      *
      * @param[in] tipo Tipologia dell'evento.
