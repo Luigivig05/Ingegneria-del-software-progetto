@@ -34,7 +34,7 @@ public class ValidazioneException extends OperazioneRifiutataException {
      * @brief Costruttore. Crea una nuova eccezione con gli errori di validazione rilevati.
      *
      * @pre `errori != null && !errori.isVuoto()`
-     * @post L'istanza e' inizializzata e `getErrori()` restituisce gli errori forniti.
+     * @post L'istanza è inizializzata e `getErrori()` restituisce gli errori forniti.
      * @post `getMessage()` restituisce il messaggio generico "Dati non validi"
      *       (in italiano e privo di dettagli tecnici, NF10 e NF14); i messaggi
      *       dei singoli campi sono accessibili tramite #getErrori.
@@ -46,7 +46,7 @@ public class ValidazioneException extends OperazioneRifiutataException {
      * @see #getErrori()
      */
     public ValidazioneException(ErroriValidazione errori) {
-        // Messaggio generico: il dettaglio per campo e' in errori, mostrato accanto a ciascun campo (IU3.1).
+        // Messaggio generico: il dettaglio per campo è in errori, mostrato accanto a ciascun campo (IU3.1).
         super("Dati non validi");
         this.errori = errori;
     }

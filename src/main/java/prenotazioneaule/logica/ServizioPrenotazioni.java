@@ -29,12 +29,12 @@ import prenotazioneaule.persistenza.ErrorePersistenzaException;
  * prenotazioni, occupandosi di validazione, gestione dei conflitti,
  * salvataggio su archivio e invio delle notifiche ai docenti.
  *
- * Ogni operazione che modifica l'archivio e' eseguita tramite
+ * Ogni operazione che modifica l'archivio è eseguita tramite
  * GestoreArchivio#esegui: se la modifica viene rifiutata o il salvataggio
  * fallisce l'archivio in memoria torna allo stato precedente (FI6.3a) e
- * nessuna e-mail viene richiesta. La notifica e' richiesta solo dopo il
+ * nessuna e-mail viene richiesta. La notifica è richiesta solo dopo il
  * salvataggio riuscito (UC17); un invio non riuscito non annulla
- * l'operazione ed e' riportato nell'EsitoOperazione (FI3.6b, FI4.4b,
+ * l'operazione ed è riportato nell'EsitoOperazione (FI3.6b, FI4.4b,
  * FI7.4b).
  *
  * Le prenotazioni ricevute come parametro sono ricercate in archivio per
@@ -58,11 +58,11 @@ public class ServizioPrenotazioni {
     private static final String MESSAGGIO_MODIFICATA = "Prenotazione modificata correttamente.";
     private static final String MESSAGGIO_CANCELLATA = "Prenotazione cancellata correttamente.";
     private static final String MESSAGGIO_PRENOTAZIONE_ASSENTE =
-            "La prenotazione indicata non e' presente in archivio.";
+            "La prenotazione indicata non è presente in archivio.";
     private static final String MESSAGGIO_NON_FUTURA_MODIFICA =
-            "La prenotazione e' gia' iniziata o passata e non puo' essere modificata.";
+            "La prenotazione è già iniziata o passata e non può essere modificata.";
     private static final String MESSAGGIO_NON_FUTURA_CANCELLAZIONE =
-            "La prenotazione e' gia' iniziata o passata e non puo' essere cancellata.";
+            "La prenotazione è già iniziata o passata e non può essere cancellata.";
     private static final String MESSAGGIO_GIORNO_NON_DIDATTICO =
             "La data ricade in un giorno festivo o di sospensione didattica.";
     private static final String MESSAGGIO_NESSUNA_OCCORRENZA =
@@ -84,7 +84,7 @@ public class ServizioPrenotazioni {
      * @brief Costruttore. Crea una nuova istanza del servizio prenotazioni con i componenti richiesti.
      *
      * @pre `gestoreArchivio != null && gestoreNotifiche != null && verificatore != null && pianificatore != null && calendario != null`
-     * @post L'istanza e' inizializzata con tutti i collaboratori configurati.
+     * @post L'istanza è inizializzata con tutti i collaboratori configurati.
      *
      * @param[in] gestoreArchivio Gestore dell'archivio per accesso ai dati e persistenza.
      * @param[in] gestoreNotifiche Gestore delle notifiche e-mail ai docenti.
@@ -135,14 +135,14 @@ public class ServizioPrenotazioni {
      * di conferma al docente responsabile.
      *
      * @pre `dati != null && !dati.isRicorrente()`
-     * @post Se l'operazione riesce, la prenotazione e' registrata e salvata in archivio ed e' stata richiesta l'e-mail di conferma.
-     * @post Se viene sollevata un'eccezione l'archivio in memoria e' invariato e nessuna e-mail e' richiesta.
+     * @post Se l'operazione riesce, la prenotazione è registrata e salvata in archivio ed è stata richiesta l'e-mail di conferma.
+     * @post Se viene sollevata un'eccezione l'archivio in memoria è invariato e nessuna e-mail è richiesta.
      *
      * @param[in] dati Dati della prenotazione singola da registrare.
      *
      * @return Esito dell'operazione comprensivo dello stato di salvataggio e invio notifica.
      * @throws ValidazioneException Se i dati non sono validi (campi mancanti, orario fuori fascia, data passata o non didattica).
-     * @throws ConflittiException Se l'aula o il docente sono gia' impegnati nella fascia oraria indicata.
+     * @throws ConflittiException Se l'aula o il docente sono già impegnati nella fascia oraria indicata.
      * @throws ErrorePersistenzaException Se il salvataggio dell'archivio su file fallisce.
      *
      * @see DatiPrenotazione
@@ -163,7 +163,7 @@ public class ServizioPrenotazioni {
             if (!conflitti.isEmpty()) {
                 throw new ConflittiException(conflitti);
             }
-            // Il codice univoco e' generato solo per la prenotazione validata (FI3.5a).
+            // Il codice univoco è generato solo per la prenotazione validata (FI3.5a).
             Prenotazione nuova = new Prenotazione(archivio.generaCodicePrenotazione(), dati.getAula(),
                     dati.getDocente(), dati.getTipoAttivita(), dati.getDenominazioneAttivita(),
                     dati.getFasciaOraria(), null);
@@ -184,7 +184,7 @@ public class ServizioPrenotazioni {
      * Genera le occorrenze settimanali escludendo i giorni non didattici e
      * verifica il limite massimo e la soglia di conflitti ammessi. Le date
      * in conflitto entro la soglia vengono saltate e riportate nell'esito;
-     * se la serie non e' ammissibile (vedi PianoSerie#isValido) o i dati non
+     * se la serie non è ammissibile (vedi PianoSerie#isValido) o i dati non
      * sono validi, l'intero inserimento viene rifiutato.
      *
      * I motivi di rifiuto sono controllati nell'ordine di UC13: nessuna
@@ -192,14 +192,14 @@ public class ServizioPrenotazioni {
      * conflitti oltre il 20% (flusso 12b).
      *
      * @pre `dati != null && dati.isRicorrente()`
-     * @post Se l'operazione riesce, le occorrenze prive di conflitti sono salvate con un codice di serie comune ed e' richiesta un'unica e-mail riepilogativa.
-     * @post Se viene sollevata un'eccezione l'archivio in memoria e' invariato e nessuna e-mail e' richiesta.
+     * @post Se l'operazione riesce, le occorrenze prive di conflitti sono salvate con un codice di serie comune ed è richiesta un'unica e-mail riepilogativa.
+     * @post Se viene sollevata un'eccezione l'archivio in memoria è invariato e nessuna e-mail è richiesta.
      *
      * @param[in] dati Dati della serie ricorrente da registrare.
      *
      * @return Esito dell'operazione, comprensivo delle eventuali date saltate per conflitto.
      * @throws ValidazioneException Se i dati della prenotazione o della ricorrenza non sono validi.
-     * @throws OperazioneRifiutataException Se la serie non e' ammissibile (nessuna data valida, oltre 30 occorrenze o conflitti oltre la soglia).
+     * @throws OperazioneRifiutataException Se la serie non è ammissibile (nessuna data valida, oltre 30 occorrenze o conflitti oltre la soglia).
      * @throws ErrorePersistenzaException Se il salvataggio dell'archivio su file fallisce.
      * @throws ConflittiException Se le date in conflitto superano il 20% delle occorrenze future valide (FI7.3a); l'eccezione contiene
      * l'elenco dei conflitti da mostrare al Segretario
@@ -245,24 +245,24 @@ public class ServizioPrenotazioni {
      *
      * Anche il docente responsabile resta invariato (FI7.2b): aula e
      * docente presenti in `dati` sono ignorati e si usano quelli della
-     * prenotazione. Nella verifica dei conflitti la prenotazione stessa e'
-     * esclusa (FI7.3a); la nuova data non puo' cadere in un giorno festivo o
+     * prenotazione. Nella verifica dei conflitti la prenotazione stessa è
+     * esclusa (FI7.3a); la nuova data non può cadere in un giorno festivo o
      * di sospensione didattica (FI7.3b).
      *
      * @pre `prenotazione != null && dati != null`.
-     * @post L'aula della prenotazione resta invariata; se l'operazione riesce, i dati sono aggiornati in archivio ed e' stata richiesta l'e-mail di conferma.
+     * @post L'aula della prenotazione resta invariata; se l'operazione riesce, i dati sono aggiornati in archivio ed è stata richiesta l'e-mail di conferma.
      * @post Il codice della prenotazione e la serie di appartenenza restano invariati.
-     * @post Se viene sollevata un'eccezione l'archivio in memoria e' invariato e nessuna e-mail e' richiesta.
+     * @post Se viene sollevata un'eccezione l'archivio in memoria è invariato e nessuna e-mail è richiesta.
      *
      * @param[in] prenotazione La prenotazione futura da modificare.
      * @param[in] dati I nuovi dati da applicare alla prenotazione.
      *
      * @return L'esito dell'operazione comprensivo dello stato di salvataggio e invio notifica.
      *
-     * @throws ValidazioneException Se i nuovi dati non sono validi o la prenotazione non e' futura.
+     * @throws ValidazioneException Se i nuovi dati non sono validi o la prenotazione non è futura.
      * @throws ConflittiException Se la nuova fascia oraria genera sovrapposizioni per aula o docente.
      * @throws ErrorePersistenzaException Se il salvataggio dell'archivio su file fallisce.
-     * @throws OperazioneRifiutataException Se la prenotazione non e' presente in archivio.
+     * @throws OperazioneRifiutataException Se la prenotazione non è presente in archivio.
      *
      * @see Prenotazione
      * @see Prenotazione#isFutura(LocalDateTime)
@@ -274,7 +274,7 @@ public class ServizioPrenotazioni {
      */
     public EsitoOperazione modificaOccorrenza(Prenotazione prenotazione, DatiPrenotazione dati)
             throws OperazioneRifiutataException, ErrorePersistenzaException {
-        // Solo una prenotazione non ancora iniziata puo' essere modificata (FI7.1b, UC18 passo 2).
+        // Solo una prenotazione non ancora iniziata può essere modificata (FI7.1b, UC18 passo 2).
         if (!prenotazione.isFutura(LocalDateTime.now())) {
             ErroriValidazione errori = new ErroriValidazione();
             errori.aggiungi(DatiPrenotazione.CAMPO_DATA, MESSAGGIO_NON_FUTURA_MODIFICA);
@@ -289,7 +289,7 @@ public class ServizioPrenotazioni {
         // Controllo delle sovrapposizioni e aggiornamento nella stessa modifica (FI7.3a).
         Prenotazione aggiornata = gestoreArchivio.esegui(archivio -> {
             Prenotazione registrata = cercaRegistrata(archivio, prenotazione);
-            // La prenotazione in modifica e' esclusa dal controllo, altrimenti sarebbe in conflitto con se stessa.
+            // La prenotazione in modifica è esclusa dal controllo, altrimenti sarebbe in conflitto con se stessa.
             List<Conflitto> conflitti = verificatore.trovaConflitti(nuoviDati, archivio,
                     Collections.singletonList(registrata));
             if (!conflitti.isEmpty()) {
@@ -317,7 +317,7 @@ public class ServizioPrenotazioni {
      * Le occorrenze future sono ricalcolate (UC18 passo 8): quelle attuali
      * sono sostituite dalle nuove occorrenze prive di conflitti, generate
      * dalla fascia di `dati` (prima occorrenza) fino alla data di termine.
-     * La data di termine e' quella di `dati` se `dati.isRicorrente()`,
+     * La data di termine è quella di `dati` se `dati.isRicorrente()`,
      * altrimenti resta quella della serie. Aula e docente restano quelli
      * della serie (FI7.2b). Nella verifica dei conflitti sono escluse le
      * occorrenze future della serie stessa (FI7.3a). Le nuove occorrenze
@@ -325,8 +325,8 @@ public class ServizioPrenotazioni {
      * collegate dallo stesso identificativo (FI3.5b).
      *
      * @pre `serie != null && dati != null`
-     * @post Le occorrenze passate restano invariate; le occorrenze future prive di conflitti sono aggiornate in archivio ed e' richiesta un'unica e-mail riepilogativa.
-     * @post Se viene sollevata un'eccezione l'archivio in memoria e' invariato e nessuna e-mail e' richiesta.
+     * @post Le occorrenze passate restano invariate; le occorrenze future prive di conflitti sono aggiornate in archivio ed è richiesta un'unica e-mail riepilogativa.
+     * @post Se viene sollevata un'eccezione l'archivio in memoria è invariato e nessuna e-mail è richiesta.
      *
      * @param[in] serie La serie ricorrente di cui modificare le occorrenze future.
      * @param[in] dati I nuovi dati da applicare alle occorrenze future.
@@ -370,7 +370,7 @@ public class ServizioPrenotazioni {
             PianoSerie generato = pianificatore.generaOccorrenze(nuoviDati, archivio, future);
             verificaPiano(generato, MESSAGGIO_NESSUNA_OCCORRENZA);
 
-            // Le occorrenze passate o gia' iniziate non vengono toccate (UC18 postcondizioni).
+            // Le occorrenze passate o già iniziate non vengono toccate (UC18 postcondizioni).
             archivio.rimuoviPrenotazioniFuture(p -> appartieneASerie(p, serie), adesso);
             // Le nuove occorrenze mantengono il codice della serie originale (FI3.5b).
             LocalDate primaData = nuoviDati.getFasciaOraria().getData();
@@ -404,16 +404,16 @@ public class ServizioPrenotazioni {
      * l'e-mail di notifica al docente responsabile.
      *
      * Viene sollevata OperazioneRifiutataException anche se la prenotazione
-     * non e' presente in archivio.
+     * non è presente in archivio.
      *
      * @pre `prenotazione != null` 
-     * @post La prenotazione e' rimossa dall'archivio salvato, eventuali altre occorrenze della serie restano intatte ed e' stata richiesta l'e-mail di notifica.
-     * @post Se viene sollevata un'eccezione l'archivio in memoria e' invariato e nessuna e-mail e' richiesta.
+     * @post La prenotazione è rimossa dall'archivio salvato, eventuali altre occorrenze della serie restano intatte ed è stata richiesta l'e-mail di notifica.
+     * @post Se viene sollevata un'eccezione l'archivio in memoria è invariato e nessuna e-mail è richiesta.
      *
      * @param[in] prenotazione La prenotazione futura da cancellare.
      *
      * @return L'esito dell'operazione comprensivo dello stato di salvataggio e invio notifica.
-     * @throws OperazioneRifiutataException Se la prenotazione e' gia' iniziata o passata.
+     * @throws OperazioneRifiutataException Se la prenotazione è già iniziata o passata.
      * @throws ErrorePersistenzaException Se il salvataggio dell'archivio su file fallisce.
      *
      * @see Prenotazione
@@ -424,7 +424,7 @@ public class ServizioPrenotazioni {
      */
     public EsitoOperazione cancellaSingola(Prenotazione prenotazione)
             throws OperazioneRifiutataException, ErrorePersistenzaException {
-        // Un inizio precedente o uguale al momento corrente non e' cancellabile (FI4.1b).
+        // Un inizio precedente o uguale al momento corrente non è cancellabile (FI4.1b).
         if (!prenotazione.isFutura(LocalDateTime.now())) {
             throw new OperazioneRifiutataException(MESSAGGIO_NON_FUTURA_CANCELLAZIONE);
         }
@@ -449,7 +449,7 @@ public class ServizioPrenotazioni {
      * Calcola quante occorrenze della serie hanno data e ora di inizio
      * successive al momento corrente, senza modificare l'archivio.
      *
-     * L'appartenenza alla serie e' stabilita dal codice della serie (senza
+     * L'appartenenza alla serie è stabilita dal codice della serie (senza
      * distinzione tra maiuscole e minuscole).
      *
      * @pre `serie != null`
@@ -471,16 +471,16 @@ public class ServizioPrenotazioni {
      * @brief Cancella tutte le occorrenze future di una serie ricorrente (UC16).
      *
      * Rimuove dall'archivio le occorrenze della serie successive al momento
-     * corrente, conserva quelle passate o gia' iniziate, salva su file e
+     * corrente, conserva quelle passate o già iniziate, salva su file e
      * richiede un'unica e-mail riepilogativa al docente responsabile.
      *
      * @pre `serie != null`
-     * @post Le occorrenze passate restano nello storico; tutte le occorrenze future sono rimosse dall'archivio salvato ed e' stata richiesta un'unica e-mail riepilogativa.
-     * @post Se viene sollevata un'eccezione l'archivio in memoria e' invariato e nessuna e-mail e' richiesta.
+     * @post Le occorrenze passate restano nello storico; tutte le occorrenze future sono rimosse dall'archivio salvato ed è stata richiesta un'unica e-mail riepilogativa.
+     * @post Se viene sollevata un'eccezione l'archivio in memoria è invariato e nessuna e-mail è richiesta.
      *
      * @param[in] serie La serie ricorrente di cui cancellare le occorrenze future.
      *
-     * @return L'esito dell'operazione; il numero di occorrenze eliminate e' 
+     * @return L'esito dell'operazione; il numero di occorrenze eliminate è 
      * riportato nel messaggio (vedi EsitoOperazione#getMessaggio).
      * 
      * @throws OperazioneRifiutataException Se la serie non contiene alcuna occorrenza futura da cancellare.
@@ -542,13 +542,13 @@ public class ServizioPrenotazioni {
      * @post Lo stato del servizio e dell'archivio rimane invariato.
      *
      * @param[in] dati I dati da controllare.
-     * @throws ValidazioneException Se i dati non sono validi o la data non e' didattica.
+     * @throws ValidazioneException Se i dati non sono validi o la data non è didattica.
      */
     private void verificaDatiSingola(DatiPrenotazione dati) throws ValidazioneException {
         ErroriValidazione errori = dati.verifica();
         FasciaOraria fascia = dati.getFasciaOraria();
         if (fascia != null && fascia.getData() != null && calendario.isNonDidattico(fascia.getData())) {
-            // aggiungi non sovrascrive un errore gia' presente sulla data.
+            // aggiungi non sovrascrive un errore già presente sulla data.
             errori.aggiungi(DatiPrenotazione.CAMPO_DATA, MESSAGGIO_GIORNO_NON_DIDATTICO);
         }
         if (!errori.isVuoto()) {
@@ -564,11 +564,11 @@ public class ServizioPrenotazioni {
      * (ogni data conta una volta, anche con due conflitti).
      *
      * @pre piano != null
-     * @post Se non viene sollevata eccezione, piano.isValido() e' true.
+     * @post Se non viene sollevata eccezione, piano.isValido() è true.
      *
      * @param[in] piano Il piano generato da PianificatoreSerie.
-     * @param[in] messaggioNessuna Messaggio da usare se non e' stata generata alcuna occorrenza.
-     * @throws OperazioneRifiutataException Se nessuna occorrenza e' generata o se ne generano piu' di 30.
+     * @param[in] messaggioNessuna Messaggio da usare se non è stata generata alcuna occorrenza.
+     * @throws OperazioneRifiutataException Se nessuna occorrenza è generata o se ne generano piu' di 30.
      * @throws ConflittiException Se le date in conflitto superano il 20% (FI3.4d, FI7.3a).
      */
     private static void verificaPiano(PianoSerie piano, String messaggioNessuna)
@@ -632,7 +632,7 @@ public class ServizioPrenotazioni {
      *
      * @param[in] archivio L'archivio da esaminare.
      * @param[in] serie La serie di riferimento.
-     * @param[in] adesso L'istante rispetto a cui un'occorrenza e' futura.
+     * @param[in] adesso L'istante rispetto a cui un'occorrenza è futura.
      * @return Le occorrenze future della serie (lista eventualmente vuota).
      */
     private static List<Prenotazione> occorrenzeFuture(Archivio archivio, SerieRicorrente serie,

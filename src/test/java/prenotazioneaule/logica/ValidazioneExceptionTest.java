@@ -1,13 +1,12 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
+/**
+ * @file ValidazioneExceptionTest.java
+ * @brief Test di unità della classe ValidazioneException.
+ *
+ * @author Gruppo 21 (Piro, Salerno, Rizzi, Viggiano)
+ * @date 04/12/2026
+ * @version 1.0
  */
 
-/**
- *
- * @author rizzi
- */
 package prenotazioneaule.logica;
 
 import org.junit.jupiter.api.*;
@@ -15,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import prenotazioneaule.modello.ErroriValidazione;
 
 /**
- * @brief Test di unita' della classe ValidazioneException.
+ * @brief Test di unità della classe ValidazioneException.
  *
  * Casi di test black-box ricavati dal contratto del costruttore:
  * - precondizione: errori non null e non vuoto (i casi che la violano non
@@ -23,8 +22,8 @@ import prenotazioneaule.modello.ErroriValidazione;
  * - postcondizioni (oracolo): getErrori() restituisce gli errori forniti;
  *   getMessage() restituisce il messaggio generico "Dati non validi".
  *
- * Classi di equivalenza sugli errori (non vuoti): valore limite, cioe'
- * errori su un solo campo, e caso tipico, cioe' errori su piu' campi.
+ * Classi di equivalenza sugli errori (non vuoti): valore limite, cioè
+ * errori su un solo campo, e caso tipico, cioè errori su più campi.
  *
  * @see ValidazioneException
  */
@@ -33,7 +32,7 @@ public class ValidazioneExceptionTest {
     /** Messaggio generico previsto dalla postcondizione del costruttore. */
     private static final String MESSAGGIO_ATTESO = "Dati non validi";
 
-    /** Errori su un solo campo (il contenitore piu' piccolo ammesso). */
+    /** Errori su un solo campo (il contenitore più piccolo ammesso). */
     private ErroriValidazione erroreSingolo;
     /** Errori su due campi diversi. */
     private ErroriValidazione erroriMultipli;
@@ -86,7 +85,7 @@ public class ValidazioneExceptionTest {
     }
 
     /**
-     * UTCn.3 - Errori su piu' campi (caso tipico).
+     * UTCn.3 - Errori su più campi (caso tipico).
      *
      * Test items: ValidazioneException(ErroriValidazione), getMessage(),
      *             getErrori().

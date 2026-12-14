@@ -45,11 +45,11 @@ public class ServizioDocenti {
     private static final String MESSAGGIO_MODIFICATO = "Docente modificato correttamente.";
     /** Messaggio di conferma dell'eliminazione (UC9). */
     private static final String MESSAGGIO_ELIMINATO = "Docente eliminato correttamente.";
-    /** Rifiuto della registrazione con e-mail gia' presente (FI2.1b). */
+    /** Rifiuto della registrazione con e-mail già presente (FI2.1b). */
     private static final String MESSAGGIO_EMAIL_DUPLICATA =
-            "Esiste gia' un docente con questo indirizzo e-mail.";
+            "Esiste già un docente con questo indirizzo e-mail.";
     /** Rifiuto della modifica o dell'eliminazione di un docente non presente. */
-    private static final String MESSAGGIO_DOCENTE_ASSENTE = "Il docente indicato non e' presente in archivio.";
+    private static final String MESSAGGIO_DOCENTE_ASSENTE = "Il docente indicato non è presente in archivio.";
 
     // Collaboratori ricevuti dal costruttore (dipendenze di ServizioDocenti nel diagramma delle classi).
     private GestoreArchivio gestoreArchivio;
@@ -80,8 +80,8 @@ public class ServizioDocenti {
      *
      * @return Lista dei docenti attivi ordinati per cognome e nome.
      * @post L'archivio dei docenti resta invariato.
-     * @post La lista restituita e' nuova: il chiamante puo' modificarla senza
-     *       alterare l'archivio. L'ordine e' Docente#ORDINE_COGNOME_NOME.
+     * @post La lista restituita è nuova: il chiamante può modificarla senza
+     *       alterare l'archivio. L'ordine è Docente#ORDINE_COGNOME_NOME.
      */
     public List<Docente> elenco() {
         // Copia dell'elenco: l'archivio restituisce una lista in sola lettura e non va riordinato.
@@ -101,7 +101,7 @@ public class ServizioDocenti {
      * @pre `criteri != null`.
      * @post L'archivio dei docenti resta invariato.
      * @post La lista contiene i soli docenti attivi per cui
-     *       CriteriRicercaDocente#soddisfattoDa restituisce true; e' nuova e
+     *       CriteriRicercaDocente#soddisfattoDa restituisce true; è nuova e
      *       ordinata per cognome e nome (Docente#ORDINE_COGNOME_NOME).
      */
     public List<Docente> cerca(CriteriRicercaDocente criteri) {
@@ -133,7 +133,7 @@ public class ServizioDocenti {
      * @post Il docente è presente nell'archivio ed è salvato su file.
      * @post Dopo il salvataggio viene generato l'evento REGISTRAZIONE_DOCENTE
      *       (docente registrato, nessuna prenotazione, aula null) e il suo
-     *       esito e' riportato in EsitoOperazione#getEsitoNotifica (UC17 2e).
+     *       esito è riportato in EsitoOperazione#getEsitoNotifica (UC17 2e).
      *
      * La validazione (Docente#verificaDati) precede qualsiasi modifica; il
      * controllo di univocita' dell'e-mail (senza distinzione tra maiuscole e
@@ -176,11 +176,11 @@ public class ServizioDocenti {
      * @post La modifica non prevede notifiche: EsitoOperazione#getEsitoNotifica
      *       restituisce null.
      *
-     * Il docente da modificare e' individuato in archivio tramite l'e-mail
+     * Il docente da modificare è individuato in archivio tramite l'e-mail
      * di `docente` e aggiornato con Docente#aggiornaDati. I dati sono validati
      * con Docente#verificaDati prima di qualsiasi modifica
      * (ValidazioneException); se nessun docente ha quell'e-mail l'operazione
-     * e' rifiutata con OperazioneRifiutataException.
+     * è rifiutata con OperazioneRifiutataException.
      */
     public EsitoOperazione modifica(Docente docente)
             throws OperazioneRifiutataException, ErrorePersistenzaException {
@@ -188,7 +188,7 @@ public class ServizioDocenti {
 
         gestoreArchivio.esegui(archivio -> {
             Docente registrato = cercaRegistrato(archivio, docente);
-            // L'e-mail e' l'identificativo e non cambia: aggiornaDati modifica solo nome e cognome (FI2.2).
+            // L'e-mail è l'identificativo e non cambia: aggiornaDati modifica solo nome e cognome (FI2.2).
             registrato.aggiornaDati(docente.getNome(), docente.getCognome());
             return registrato;
         });
@@ -209,8 +209,8 @@ public class ServizioDocenti {
      * @pre `docente != null`.
      * @post Lo stato dell'archivio resta invariato.
      *
-     * Una prenotazione e' futura se non e' ancora iniziata
-     * (Prenotazione#isFutura rispetto al momento corrente); il docente e'
+     * Una prenotazione è futura se non è ancora iniziata
+     * (Prenotazione#isFutura rispetto al momento corrente); il docente è
      * confrontato tramite l'e-mail.
      */
     public int contaPrenotazioniFuture(Docente docente) {
@@ -233,7 +233,7 @@ public class ServizioDocenti {
      * @post L'eliminazione di un docente non prevede notifiche (UC9):
      *       EsitoOperazione#getEsitoNotifica restituisce null.
      *
-     * Se nessun docente ha l'e-mail di `docente` l'operazione e' rifiutata
+     * Se nessun docente ha l'e-mail di `docente` l'operazione è rifiutata
      * con OperazioneRifiutataException. Rimozione del docente e delle sue
      * prenotazioni future avvengono nella stessa ModificaArchivio.
      */
@@ -244,7 +244,7 @@ public class ServizioDocenti {
         // Rimozione del docente e delle sue prenotazioni future nella stessa modifica.
         gestoreArchivio.esegui(archivio -> {
             cercaRegistrato(archivio, docente);
-            // Le prenotazioni passate o gia' iniziate restano nello storico (ED4.1).
+            // Le prenotazioni passate o già iniziate restano nello storico (ED4.1).
             List<Prenotazione> rimosse = archivio.rimuoviPrenotazioniFuture(
                     p -> p.getDocente().haEmail(docente.getEmail()), adesso);
             archivio.rimuoviDocente(docente);

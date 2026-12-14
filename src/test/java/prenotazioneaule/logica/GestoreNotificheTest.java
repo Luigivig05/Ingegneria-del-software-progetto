@@ -178,7 +178,7 @@ public class GestoreNotificheTest {
         assertNotNull(esito);
         assertFalse(esito.isRiuscita(), "isRiuscita() deve essere false quando la scrittura sul log fallisce");
         assertEquals(1, numeroTentativi.get(), "GestoreNotifiche non deve ritentare automaticamente l'invio in caso di errore (UC17 flusso 4c)");
-        assertEquals("Prenotazione salvata correttamente, ma l'e-mail di conferma non e' stata inviata", esito.getMessaggio());
+        assertEquals("Prenotazione salvata correttamente, ma l'e-mail di conferma non è stata inviata", esito.getMessaggio());
         assertFalse(esito.getMessaggio().contains("IOException"), "Il messaggio per il Segretario non deve contenere dettagli tecnici (NF14)");
         assertFalse(esito.getMessaggio().contains("secret.log"), "Il messaggio per il Segretario non deve esporre percorsi di file (NF14)");
     }

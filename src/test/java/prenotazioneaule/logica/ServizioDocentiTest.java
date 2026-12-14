@@ -1,13 +1,12 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
+/**
+ * @file ServizioDocentiTest.java
+ * @brief Test di unità della classe ServizioDocenti.
+ *
+ * @author Gruppo 21 (Piro, Salerno, Rizzi, Viggiano)
+ * @date 04/12/2026
+ * @version 1.0
  */
 
-/**
- *
- * @author rizzi
- */
 package prenotazioneaule.logica;
 
 import java.time.LocalDate;
@@ -28,11 +27,11 @@ import prenotazioneaule.modello.TipoAttivita;
 import prenotazioneaule.persistenza.ErrorePersistenzaException;
 
 /**
- * @brief Test di unita' della classe ServizioDocenti.
+ * @brief Test di unità della classe ServizioDocenti.
  *
  * Casi di test black-box ricavati dal contratto dei metodi:
  * - elenco e cerca: docenti attivi (filtrati dai criteri) ordinati per
- *   cognome e, a parita' di cognome, per nome;
+ *   cognome e, a parità di cognome, per nome;
  * - contaPrenotazioniFuture: prenotazioni non ancora iniziate del docente;
  * - inserisci: validazione, e-mail univoca, salvataggio, notifica
  *   REGISTRAZIONE_DOCENTE;
@@ -42,15 +41,15 @@ import prenotazioneaule.persistenza.ErrorePersistenzaException;
  *
  * Classi di equivalenza principali:
  * - dati del docente: validi / non validi (e-mail fuori dominio, cognome
- *   vuoto); e-mail nuova / gia' presente (anche con maiuscole diverse);
+ *   vuoto); e-mail nuova / già presente (anche con maiuscole diverse);
  *   docente presente / assente;
  * - prenotazioni del docente: nessuna, solo passate, future e passate;
  * - salvataggio: riuscito / fallito; notifica: riuscita / non riuscita.
  *
- * Isolamento con test stub (Lez. 18): GestorePersistenzaStub,
+ * Isolamento con test stub: GestorePersistenzaStub,
  * GestoreNotificheStub e, per cerca, una sottoclasse di
  * CriteriRicercaDocente che accetta le e-mail indicate. Si usa il
- * GestoreArchivio reale, gia' verificato. Le eccezioni attese sono
+ * GestoreArchivio reale, già verificato. Le eccezioni attese sono
  * verificate con lo schema try / fail / catch.
  *
  * @see ServizioDocenti
@@ -69,7 +68,7 @@ public class ServizioDocentiTest {
 
     /**
      * @brief Stub di CriteriRicercaDocente: accetta solo i docenti con le
-     *        e-mail indicate, cosi' il test di cerca non dipende
+     *        e-mail indicate, così il test di cerca non dipende
      *        dall'implementazione di CriteriRicercaDocente#soddisfattoDa.
      */
     private static class CriteriAccettaEmail extends CriteriRicercaDocente {
@@ -139,12 +138,8 @@ public class ServizioDocentiTest {
         return LocalDate.now().minusDays(1);
     }
 
-    // ------------------------------------------------------------------
-    // elenco e cerca
-    // ------------------------------------------------------------------
-
     /**
-     * UTCn.1 - Elenco ordinato per cognome e, a parita', per nome.
+     * UTCn.1 - Elenco ordinato per cognome e, a parità, per nome.
      *
      * Test items: elenco.
      * Input: docenti inseriti nell'ordine Rossi Mario, Bianchi Luca, Rossi Anna.
@@ -215,10 +210,6 @@ public class ServizioDocentiTest {
         assertTrue(servizio.cerca(new CriteriAccettaEmail()).isEmpty());
     }
 
-    // ------------------------------------------------------------------
-    // contaPrenotazioniFuture
-    // ------------------------------------------------------------------
-
     /**
      * UTCn.5 - Conteggio delle prenotazioni future del docente.
      *
@@ -255,16 +246,12 @@ public class ServizioDocentiTest {
         assertEquals(0, servizio.contaPrenotazioniFuture(rossiMario));
     }
 
-    // ------------------------------------------------------------------
-    // inserisci
-    // ------------------------------------------------------------------
-
     /**
      * UTCn.7 - Registrazione di un docente valido.
      *
      * Test items: inserisci.
      * Input: docente Verdi Giulia, e-mail giulia.verdi@unisa.it.
-     * Oracle: il docente e' in archivio; un salvataggio; un evento
+     * Oracle: il docente è in archivio; un salvataggio; un evento
      *         REGISTRAZIONE_DOCENTE con il docente, nessuna prenotazione e
      *         aula null; esito con salvataggio riuscito e con l'esito di
      *         notifica restituito dal gestore delle notifiche.
@@ -317,10 +304,10 @@ public class ServizioDocentiTest {
     }
 
     /**
-     * UTCn.9 - Registrazione con e-mail gia' presente (maiuscole diverse).
+     * UTCn.9 - Registrazione con e-mail già presente (maiuscole diverse).
      *
      * Test items: inserisci.
-     * Input: docente con e-mail MARIO.ROSSI@unisa.it (gia' registrata in
+     * Input: docente con e-mail MARIO.ROSSI@unisa.it (già registrata in
      *        minuscolo).
      * Oracle: OperazioneRifiutataException (non di validazione); 3 docenti in
      *         archivio; nessun salvataggio; nessun evento.
@@ -346,7 +333,7 @@ public class ServizioDocentiTest {
      *
      * Test items: inserisci.
      * Input: lo stub fa fallire il salvataggio; docente valido.
-     * Oracle: ErrorePersistenzaException; il docente non e' in archivio;
+     * Oracle: ErrorePersistenzaException; il docente non è in archivio;
      *         nessun evento (l'e-mail segue solo un salvataggio riuscito).
      */
     @Test
@@ -386,10 +373,6 @@ public class ServizioDocentiTest {
         assertTrue(esito.getEsitoSalvataggio().isRiuscito());
         assertFalse(esito.getEsitoNotifica().isRiuscita());
     }
-
-    // ------------------------------------------------------------------
-    // modifica
-    // ------------------------------------------------------------------
 
     /**
      * UTCn.12 - Modifica di nome e cognome.
@@ -466,7 +449,7 @@ public class ServizioDocentiTest {
      * Test items: modifica.
      * Input: lo stub fa fallire il salvataggio; nuovi nome e cognome.
      * Oracle: ErrorePersistenzaException propagata. Il ripristino dei dati
-     *         del docente e' verificato in GestoreArchivioTest.
+     *         del docente è verificato in GestoreArchivioTest.
      */
     @Test
     public void testModificaSalvataggioFallito() throws OperazioneRifiutataException {
@@ -482,18 +465,14 @@ public class ServizioDocentiTest {
         }
     }
 
-    // ------------------------------------------------------------------
-    // elimina
-    // ------------------------------------------------------------------
-
     /**
      * UTCn.16 - Eliminazione di un docente con prenotazioni future e passate.
      *
      * Test items: elimina.
      * Input: Rossi Mario con una prenotazione futura e una passata; Bianchi
      *        con una prenotazione futura.
-     * Oracle: Rossi Mario non e' piu' tra i docenti attivi; la sua
-     *         prenotazione futura e' rimossa, quella passata resta (con il
+     * Oracle: Rossi Mario non è più tra i docenti attivi; la sua
+     *         prenotazione futura è rimossa, quella passata resta (con il
      *         riferimento al docente); la prenotazione di Bianchi resta;
      *         nessun evento ed esito di notifica null (UC9).
      */

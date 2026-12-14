@@ -61,6 +61,9 @@ import prenotazioneaule.modello.TipoAttivita;
 
 public class SchermataDiarioSettimanale extends VBox {
 
+    // Un testo valido contiene almeno una lettera o una cifra (non solo simboli o punteggiatura)
+    private static final String TESTO_VALIDO = ".*[\\p{L}\\p{N}].*";
+
     // Slot libero: pulsante "+ Libero" senza bordo (stato normale)
     private static final String STILE_SLOT_LIBERO =
             "-fx-background-color: transparent; -fx-text-fill: #94a3b8; -fx-font-size: 11px; "
@@ -479,7 +482,12 @@ public class SchermataDiarioSettimanale extends VBox {
                     TextField txtDenominazione = new TextField();
                     txtDenominazione.setPromptText("Es. Ingegneria del Software");
                     txtDenominazione.setStyle(stileInput);
-                    VBox colDenominazione = new VBox(4, etichetteObbligatorie[1], txtDenominazione);
+                    // Errore se la denominazione e' scritta con soli simboli (nascosto finche' serve)
+                    Label errDenominazione = new Label("Inserire almeno una lettera o una cifra.");
+                    errDenominazione.setStyle(stileErrore);
+                    errDenominazione.setVisible(false);
+                    errDenominazione.setManaged(false);
+                    VBox colDenominazione = new VBox(4, etichetteObbligatorie[1], txtDenominazione, errDenominazione);
                     HBox.setHgrow(colDenominazione, Priority.ALWAYS);
                     HBox rigaAttivita = new HBox(12, colTipo, colDenominazione);
 
@@ -567,7 +575,12 @@ public class SchermataDiarioSettimanale extends VBox {
                         errTermine.setText(termineErrato ? "La data di termine non può precedere la prima occorrenza." : "");
                         errTermine.setVisible(termineErrato);
                         errTermine.setManaged(termineErrato);
-                        boolean valido = cmbTipo.getValue() != null && !txtDenominazione.getText().trim().isEmpty()
+                        // La denominazione deve contenere almeno una lettera o una cifra
+                        String denominazione = txtDenominazione.getText().trim();
+                        boolean denominazioneOk = denominazione.matches(TESTO_VALIDO);
+                        errDenominazione.setVisible(!denominazione.isEmpty() && !denominazioneOk);
+                        errDenominazione.setManaged(!denominazione.isEmpty() && !denominazioneOk);
+                        boolean valido = cmbTipo.getValue() != null && denominazioneOk
                                 && cmbOraFine.getValue() != null
                                 && (!chkRicorrente.isSelected() || (dpTermine.getValue() != null && !termineErrato));
                         btnConferma.setDisable(!valido);

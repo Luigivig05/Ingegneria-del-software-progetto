@@ -1,14 +1,12 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
-
-
 /**
+ * @file ServizioAuleTest.java
+ * @brief Test di unità della classe ServizioAule.
  *
- * @author rizzi
+ * @author Gruppo 21 (Piro, Salerno, Rizzi, Viggiano)
+ * @date 04/12/2026
+ * @version 1.0
  */
+
 package prenotazioneaule.logica;
 
 import java.time.LocalDate;
@@ -29,7 +27,7 @@ import prenotazioneaule.modello.TipoAttivita;
 import prenotazioneaule.persistenza.ErrorePersistenzaException;
 
 /**
- * @brief Test di unita' della classe ServizioAule.
+ * @brief Test di unità della classe ServizioAule.
  *
  * Casi di test black-box ricavati dal contratto dei metodi:
  * - elenco e cerca: aule attive (filtrate dai criteri) ordinate per nome;
@@ -42,14 +40,14 @@ import prenotazioneaule.persistenza.ErrorePersistenzaException;
  * Classi di equivalenza e valori limite principali:
  * - capienza nuova: minore (riduzione), uguale (limite), maggiore;
  * - prenotazioni dell'aula: nessuna, solo passate, future e passate;
- * - dati dell'aula: validi / non validi; codice nuovo / gia' presente
+ * - dati dell'aula: validi / non validi; codice nuovo / già presente
  *   (anche con maiuscole diverse); aula presente / assente;
  * - salvataggio: riuscito / fallito; notifica: riuscita / non riuscita.
  *
- * Isolamento con test stub (Lez. 18): GestorePersistenzaStub al posto della
+ * Isolamento con test stub: GestorePersistenzaStub al posto della
  * persistenza, GestoreNotificheStub al posto delle notifiche e, per cerca,
  * una sottoclasse di CriteriRicercaAula che accetta le aule indicate. Si
- * usa il GestoreArchivio reale, gia' verificato. Le prenotazioni future e
+ * usa il GestoreArchivio reale, già verificato. Le prenotazioni future e
  * passate sono create rispetto al giorno di esecuzione (domani, ieri). Le
  * eccezioni attese sono verificate con lo schema try / fail / catch.
  *
@@ -70,7 +68,7 @@ public class ServizioAuleTest {
 
     /**
      * @brief Stub di CriteriRicercaAula: accetta solo le aule con i codici
-     *        indicati, cosi' il test di cerca non dipende
+     *        indicati, così il test di cerca non dipende
      *        dall'implementazione di CriteriRicercaAula#soddisfattoDa.
      */
     private static class CriteriAccettaCodici extends CriteriRicercaAula {
@@ -138,10 +136,6 @@ public class ServizioAuleTest {
     private static LocalDate ieri() {
         return LocalDate.now().minusDays(1);
     }
-
-    // ------------------------------------------------------------------
-    // elenco e cerca
-    // ------------------------------------------------------------------
 
     /**
      * UTCn.1 - Elenco ordinato per nome.
@@ -215,10 +209,6 @@ public class ServizioAuleTest {
         // Oracle: nessuna aula.
         assertTrue(trovate.isEmpty());
     }
-
-    // ------------------------------------------------------------------
-    // contaPrenotazioniFuture e richiedeConfermaRiduzioneCapienza
-    // ------------------------------------------------------------------
 
     /**
      * UTCn.5 - Conteggio delle prenotazioni future dell'aula.
@@ -300,7 +290,7 @@ public class ServizioAuleTest {
         // Input: capienza uguale a quella attuale.
         registra("P1", aulaA, domani());
 
-        // Oracle: non e' una riduzione.
+        // Oracle: non è una riduzione.
         assertFalse(servizio.richiedeConfermaRiduzioneCapienza(aulaA, 100));
     }
 
@@ -320,16 +310,12 @@ public class ServizioAuleTest {
         assertFalse(servizio.richiedeConfermaRiduzioneCapienza(aulaA, 120));
     }
 
-    // ------------------------------------------------------------------
-    // inserisci
-    // ------------------------------------------------------------------
-
     /**
      * UTCn.11 - Inserimento di un'aula valida.
      *
      * Test items: inserisci.
      * Input: aula D1 valida.
-     * Oracle: l'aula e' in archivio; un salvataggio; esito con messaggio,
+     * Oracle: l'aula è in archivio; un salvataggio; esito con messaggio,
      *         salvataggio riuscito, nessun conflitto, nessuna notifica (e
      *         nessun evento inviato).
      */
@@ -356,7 +342,7 @@ public class ServizioAuleTest {
      * Test items: inserisci.
      * Input: aula D1 con capienza 0.
      * Oracle: ValidazioneException con errore sul campo Aula.CAMPO_CAPIENZA;
-     *         l'aula non e' in archivio; nessun salvataggio tentato.
+     *         l'aula non è in archivio; nessun salvataggio tentato.
      */
     @Test
     public void testInserisciDatiNonValidi() throws ErrorePersistenzaException {
@@ -377,10 +363,10 @@ public class ServizioAuleTest {
     }
 
     /**
-     * UTCn.13 - Inserimento con codice gia' presente (maiuscole diverse).
+     * UTCn.13 - Inserimento con codice già presente (maiuscole diverse).
      *
      * Test items: inserisci.
-     * Input: aula con codice "a1" (l'archivio contiene gia' "A1").
+     * Input: aula con codice "a1" (l'archivio contiene già "A1").
      * Oracle: OperazioneRifiutataException (non di validazione); l'archivio
      *         contiene ancora 3 aule; nessun salvataggio tentato.
      */
@@ -394,7 +380,7 @@ public class ServizioAuleTest {
             servizio.inserisci(duplicata);
             fail("Era attesa una OperazioneRifiutataException");
         } catch (ValidazioneException e) {
-            fail("Il codice duplicato non e' un errore di validazione dei campi");
+            fail("Il codice duplicato non è un errore di validazione dei campi");
         } catch (OperazioneRifiutataException e) {
             assertEquals(3, gestoreArchivio.getArchivio().getAule().size());
             assertEquals(0, persistenza.getNumeroSalvataggi());
@@ -406,7 +392,7 @@ public class ServizioAuleTest {
      *
      * Test items: inserisci.
      * Input: lo stub fa fallire il salvataggio; aula D1 valida.
-     * Oracle: ErrorePersistenzaException; l'aula non e' in archivio.
+     * Oracle: ErrorePersistenzaException; l'aula non è in archivio.
      */
     @Test
     public void testInserisciSalvataggioFallito() throws OperazioneRifiutataException {
@@ -421,10 +407,6 @@ public class ServizioAuleTest {
             assertFalse(gestoreArchivio.getArchivio().trovaAula("D1").isPresent());
         }
     }
-
-    // ------------------------------------------------------------------
-    // modifica
-    // ------------------------------------------------------------------
 
     /**
      * UTCn.15 - Modifica senza riduzione di capienza.
@@ -461,7 +443,7 @@ public class ServizioAuleTest {
      *        modifica con capienza 60.
      * Oracle: capienza aggiornata a 60; un evento RIDUZIONE_CAPIENZA con
      *         l'aula aggiornata e la sola prenotazione futura; l'esito di
-     *         notifica e' quello restituito dal gestore delle notifiche.
+     *         notifica è quello restituito dal gestore delle notifiche.
      */
     @Test
     public void testModificaRiduzioneConFuture() throws Exception {
@@ -511,13 +493,13 @@ public class ServizioAuleTest {
      * Input: lo stub delle notifiche restituisce un esito negativo; aula A1
      *        con una prenotazione futura; capienza 60.
      * Oracle: la modifica resta salvata (capienza 60, esito di salvataggio
-     *         riuscito) e l'esito di notifica e' negativo (UC3 flusso 7b).
+     *         riuscito) e l'esito di notifica è negativo (UC3 flusso 7b).
      */
     @Test
     public void testModificaNotificaNonRiuscita() throws Exception {
         // Input: e-mail che non viene registrata.
         notifiche.setEsitoDaRestituire(new EsitoNotifica(false,
-                "Aula modificata correttamente, ma l'e-mail non e' stata inviata"));
+                "Aula modificata correttamente, ma l'e-mail non è stata inviata"));
         registra("P1", aulaA, domani());
 
         EsitoOperazione esito = servizio.modifica(new Aula("A1", "Aula A", "Edificio E", 0, 60));
@@ -580,7 +562,7 @@ public class ServizioAuleTest {
      *        prenotazione futura; capienza 60.
      * Oracle: ErrorePersistenzaException; nessun evento notificato (la
      *         notifica segue solo un salvataggio riuscito, UC17). Il
-     *         ripristino dei dati dell'aula e' verificato in
+     *         ripristino dei dati dell'aula è verificato in
      *         GestoreArchivioTest.
      */
     @Test
@@ -598,18 +580,14 @@ public class ServizioAuleTest {
         }
     }
 
-    // ------------------------------------------------------------------
-    // elimina
-    // ------------------------------------------------------------------
-
     /**
      * UTCn.22 - Eliminazione di un'aula con prenotazioni future e passate.
      *
      * Test items: elimina.
      * Input: aula A1 con una prenotazione futura e una passata; aula B1 con
      *        una prenotazione futura.
-     * Oracle: A1 non e' piu' tra le aule attive; la sua prenotazione futura
-     *         e' rimossa, quella passata resta (con il riferimento all'aula);
+     * Oracle: A1 non è più tra le aule attive; la sua prenotazione futura
+     *         è rimossa, quella passata resta (con il riferimento all'aula);
      *         la prenotazione di B1 resta; un evento CANCELLAZIONE_AULA con
      *         l'aula A1 e la sola prenotazione futura; esito di notifica
      *         restituito dal gestore delle notifiche.
@@ -645,7 +623,7 @@ public class ServizioAuleTest {
      *
      * Test items: elimina.
      * Input: aula C1 con una sola prenotazione passata.
-     * Oracle: C1 non e' piu' attiva; nessun evento; esito di notifica null.
+     * Oracle: C1 non è più attiva; nessun evento; esito di notifica null.
      */
     @Test
     public void testEliminaSenzaFuture() throws Exception {

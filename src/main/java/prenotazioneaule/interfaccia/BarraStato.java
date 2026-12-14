@@ -13,7 +13,12 @@
  */
 package prenotazioneaule.interfaccia;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -67,6 +72,8 @@ public class BarraStato extends HBox {
             + "-fx-border-width: 1 0 0 0; -fx-font-size: 12px;";
     private static final String STILE_ESITO = "-fx-font-weight: 500;";
     private static final double RAGGIO_INDICATORE = 5;
+    // File dell'archivio (lo stesso aperto da Main): la sua data di modifica e' l'ultimo salvataggio riuscito
+    private static final String FILE_ARCHIVIO = "archivio.dat";
 
     private String messaggio;
     private LocalDateTime dataOraUltimoSalvataggio;
@@ -103,6 +110,20 @@ public class BarraStato extends HBox {
         this.etichettaMessaggio.setTextFill(COLORE_TESTO);
 
         getChildren().addAll(indicatore, etichettaSalvataggio, etichettaMessaggio);
+
+        // All'avvio si mostra l'ultimo salvataggio delle sessioni precedenti, se l'archivio esiste
+        Path archivio = Paths.get(FILE_ARCHIVIO);
+        if (Files.exists(archivio)) {
+            try {
+                this.dataOraUltimoSalvataggio = LocalDateTime.ofInstant(
+                        Files.getLastModifiedTime(archivio).toInstant(), ZoneId.systemDefault());
+                this.messaggio = TESTO_RIUSCITO + " (" + dataOraUltimoSalvataggio.format(FORMATO_DATA_ORA) + ")";
+                etichettaSalvataggio.setText(this.messaggio);
+                indicatore.setFill(COLORE_RIUSCITO);
+            } catch (IOException e) {
+                // Data non leggibile: la barra resta nello stato iniziale
+            }
+        }
     }
 
     /**
