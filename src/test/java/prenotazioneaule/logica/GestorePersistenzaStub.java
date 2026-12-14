@@ -1,13 +1,3 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
-
-/**
- *
- * @author rizzi
- */
 package prenotazioneaule.logica;
 
 import java.nio.file.Paths;
@@ -16,18 +6,30 @@ import prenotazioneaule.persistenza.ErrorePersistenzaException;
 import prenotazioneaule.persistenza.GestorePersistenza;
 
 /**
- * @brief Test stub di GestorePersistenza, usato nei test di GestoreArchivio.
+ * @brief Test stub di GestorePersistenza, usato nei test di GestoreArchivio
+ *        e dei servizi (ServizioAule, ServizioDocenti, ServizioPrenotazioni,
+ *        ServizioDisponibilita).
  *
- * Sostituisce il componente reale di persistenza senza leggere ne' scrivere
- * file (Lez. 18, test stub). Essendo una sottoclasse di GestorePersistenza,
- * puo' essere passato a GestoreArchivio al posto del componente reale
- * (principio di sostituzione di Liskov, LSP). Permette di:
+ * Questa classe ha la stessa interfaccia di GestorePersistenza 
+ * ma non legge ne' scrive alcun file (test stub). 
+ * Essendone una sottoclasse, puo' essere passata a
+ * GestoreArchivio al posto del componente reale (principio di sostituzione
+ * di Liskov). Permette di:
  * - stabilire in anticipo l'archivio restituito da #carica, oppure di far
  *   fallire il caricamento;
  * - far fallire il salvataggio, per verificare il ripristino (FI6.3a);
  * - sapere quante volte e' stato chiamato #salva e con quale archivio.
  *
- * Si trova solo nella cartella dei test: non fa parte dell'applicazione.
+ * Cosi' i test sono ripetibili e non modificano il file archivio.dat
+ * dell'applicazione. La classe si trova solo nella cartella dei test: non
+ * fa parte dell'applicazione consegnata.
+ *
+ * @author Gruppo 21 (Piro, Salerno, Rizzi, Viggiano)
+ * @date 14/12/2026
+ * @version 1.1
+ *
+ * @see GestorePersistenza
+ * @see GestoreArchivio
  */
 public class GestorePersistenzaStub extends GestorePersistenza {
 
@@ -41,8 +43,11 @@ public class GestorePersistenzaStub extends GestorePersistenza {
     private Archivio ultimoArchivioSalvato;
 
     /**
-     * @brief Crea lo stub. Il percorso passato alla superclasse non viene
-     *        mai usato, perche' #carica e #salva sono ridefiniti.
+     * @brief Crea lo stub: archivio vuoto da caricare, caricamento e
+     *        salvataggio riusciti.
+     *
+     * Il percorso passato alla superclasse non viene mai usato, perche'
+     * #carica e #salva sono ridefiniti.
      */
     public GestorePersistenzaStub() {
         super(Paths.get("archivio-non-usato.dat"));
@@ -89,8 +94,10 @@ public class GestorePersistenzaStub extends GestorePersistenza {
     }
 
     /**
-     * @brief Simula il caricamento: restituisce l'archivio impostato oppure
-     *        solleva l'eccezione, senza leggere alcun file.
+     * @brief Simula il caricamento senza leggere alcun file.
+     * @return L'archivio impostato con #setArchivioDaCaricare.
+     * @throws ErrorePersistenzaException Se e' stato impostato il fallimento
+     *         del caricamento.
      */
     @Override
     public Archivio carica() throws ErrorePersistenzaException {
@@ -101,8 +108,11 @@ public class GestorePersistenzaStub extends GestorePersistenza {
     }
 
     /**
-     * @brief Simula il salvataggio: conta la chiamata e memorizza l'archivio
-     *        oppure solleva l'eccezione, senza scrivere alcun file.
+     * @brief Simula il salvataggio senza scrivere alcun file: conta la
+     *        chiamata e memorizza l'archivio ricevuto.
+     * @param[in] archivio L'archivio da salvare.
+     * @throws ErrorePersistenzaException Se e' stato impostato il fallimento
+     *         del salvataggio (la chiamata viene comunque contata).
      */
     @Override
     public void salva(Archivio archivio) throws ErrorePersistenzaException {
