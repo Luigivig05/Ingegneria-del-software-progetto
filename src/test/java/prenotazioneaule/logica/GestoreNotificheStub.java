@@ -1,32 +1,32 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
-
-/**
- *
- * @author rizzi
- */
 package prenotazioneaule.logica;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * @brief Test stub di GestoreNotifiche, usato nei test dei servizi.
+ * @brief Test stub di GestoreNotifiche, usato nei test dei servizi
+ *        (ServizioAule, ServizioDocenti, ServizioPrenotazioni).
  *
- * Sostituisce il componente reale delle notifiche senza comporre ne'
- * registrare e-mail (Lez. 18, test stub). Essendo una sottoclasse di
- * GestoreNotifiche, puo' essere passato ai servizi al posto del componente
- * reale (principio di sostituzione di Liskov, LSP). Permette di:
+ * Questa classe ha lastessa interfaccia di GestoreNotifiche ma non compone ne' registra
+ * e-mail (test stub). Essendone una sottoclasse, puo' essere passata ai
+ * servizi al posto del componente reale (principio di sostituzione di
+ * Liskov). Permette di:
  * - sapere quali eventi sono stati notificati, e in che ordine;
  * - stabilire in anticipo l'esito restituito (riuscito o no), per
  *   verificare il caso di e-mail non inviata (UC17 flusso 4c).
  *
- * Il generatore e il registro passati alla superclasse sono null perche'
- * non vengono mai usati: #generaERegistra e' ridefinito.
- * Si trova solo nella cartella dei test: non fa parte dell'applicazione.
+ * Cosi' i test non scrivono sul file notifiche.log dell'applicazione. Il
+ * generatore e il registro passati alla superclasse sono null perche' non
+ * vengono mai usati: #generaERegistra e' ridefinito. La classe reale e'
+ * verificata a parte in GestoreNotificheTest. Questa classe si trova solo
+ * nella cartella dei test: non fa parte dell'applicazione consegnata.
+ *
+ * @author Gruppo 21 (Piro, Salerno, Rizzi, Viggiano)
+ * @date 14/12/2026
+ * @version 1.1
+ *
+ * @see GestoreNotifiche
+ * @see GestoreNotificheTest
  */
 public class GestoreNotificheStub extends GestoreNotifiche {
 
@@ -66,8 +66,9 @@ public class GestoreNotificheStub extends GestoreNotifiche {
     }
 
     /**
-     * @brief Simula la notifica: memorizza l'evento e restituisce l'esito
-     *        impostato, senza comporre ne' registrare e-mail.
+     * @brief Simula la notifica senza comporre ne' registrare e-mail.
+     * @param[in] evento L'evento da notificare, che viene memorizzato.
+     * @return L'esito impostato con #setEsitoDaRestituire.
      */
     @Override
     public EsitoNotifica generaERegistra(EventoNotifiche evento) {
