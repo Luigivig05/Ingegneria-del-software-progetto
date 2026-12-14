@@ -7,7 +7,7 @@
  * GestoreNotifiche#generaERegistra dopo il salvataggio riuscito di
  * un'operazione e raggiunge l'interfaccia grafica all'interno di
  * EsitoOperazione. In questa versione l'invio delle e-mail al Server
- * E-mail SMTP e' simulato: le e-mail vengono accodate a un file di log
+ * E-mail SMTP è simulato: le e-mail vengono accodate a un file di log
  * tramite RegistroEmail (IS2.1).
  *
  * @author Gruppo 21 (Piro, Salerno, Rizzi, Viggiano)
@@ -20,10 +20,10 @@ package prenotazioneaule.logica;
  * @brief Esito immutabile della registrazione delle notifiche e-mail
  *        destinate ai docenti (UC17).
  *
- * Un esito negativo indica che la registrazione sul file di log non e'
+ * Un esito negativo indica che la registrazione sul file di log non è
  * andata a buon fine (RegistroEmail ha sollevato
- * ErroreRegistrazioneEmailException). Non annulla l'operazione, che e'
- * gia' stata salvata su file prima della notifica, e non comporta un
+ * ErroreRegistrazioneEmailException). Non annulla l'operazione, che è
+ * già stata salvata su file prima della notifica, e non comporta un
  * nuovo tentativo di invio: l'interfaccia mostra al Segretario, tramite
  * GestoreMessaggi, un avviso che comunica il completamento
  * dell'operazione e il mancato invio dell'e-mail (UC17 flusso 4c;
@@ -45,16 +45,16 @@ public class EsitoNotifica {
      *
      * @pre `messaggio != null` e non vuoto.
      * @post #isRiuscita restituisce `riuscita` e #getMessaggio
-     *       restituisce `messaggio`; l'esito non puo' piu' essere
+     *       restituisce `messaggio`; l'esito non può piu' essere
      *       modificato.
      *
      * @param[in] riuscita true se tutte le e-mail dell'evento sono state
-     *            registrate; false se la registrazione non e' andata a
+     *            registrate; false se la registrazione non è andata a
      *            buon fine.
      * @param[in] messaggio Messaggio da mostrare al Segretario,
      *            comprensibile e privo di dettagli tecnici (NF14): ad
      *            esempio "E-mail inviata" (IU3.9) oppure "Prenotazione
-     *            salvata correttamente, ma l'e-mail di conferma non e'
+     *            salvata correttamente, ma l'e-mail di conferma non è
      *            stata inviata" (UC12 flusso 9a).
      */
     public EsitoNotifica(boolean riuscita, String messaggio) {
@@ -66,7 +66,7 @@ public class EsitoNotifica {
      * @brief Indica se le notifiche sono state registrate.
      *
      * @return true se tutte le e-mail dell'evento sono state registrate;
-     *         false se la registrazione non e' andata a buon fine, nel
+     *         false se la registrazione non è andata a buon fine, nel
      *         qual caso il Segretario deve essere avvisato (UC17 4c).
      */
     public boolean isRiuscita() {

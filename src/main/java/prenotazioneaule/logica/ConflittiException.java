@@ -5,7 +5,7 @@
  *
  * Specializza OperazioneRifiutataException per il caso in cui una
  * prenotazione singola, da inserire o da modificare, si sovrappone a
- * prenotazioni gia' registrate per la stessa aula o per lo stesso
+ * prenotazioni già registrate per la stessa aula o per lo stesso
  * docente. Oltre al messaggio per l'utente, trasporta l'elenco dei
  * conflitti rilevati, cosi' che l'interfaccia grafica possa mostrare il
  * tipo di ciascuna sovrapposizione.
@@ -25,22 +25,22 @@ import prenotazioneaule.modello.Conflitto;
  *
  * Viene sollevata da:
  * - ServizioPrenotazioni#inserisciSingola, se nella fascia richiesta
- *   l'aula e' gia' occupata (FI3.4a) o il docente e' gia' impegnato in
+ *   l'aula è già occupata (FI3.4a) o il docente è già impegnato in
  *   un'altra aula (FI3.4b);
  * - ServizioPrenotazioni#modificaOccorrenza, se la nuova fascia si
  *   sovrappone ad altre prenotazioni, esclusa quella in modifica
  *   (FI7.3a).
  *
  * Nel normale utilizzo dell'interfaccia questa eccezione non si
- * verifica: il Diario Settimanale non consente di selezionare slot gia'
- * occupati dall'aula o in cui il docente e' impegnato (IU2.2a, IU2.2b).
+ * verifica: il Diario Settimanale non consente di selezionare slot già
+ * occupati dall'aula o in cui il docente è impegnato (IU2.2a, IU2.2b).
  * Il servizio ripete comunque il controllo prima della registrazione,
  * cosi' che i vincoli FI3.4a e FI3.4b siano garantiti dalla logica
  * applicativa indipendentemente dall'interfaccia che la utilizza.
  *
  * Non viene sollevata per le serie ricorrenti: le date in conflitto
  * vengono saltate e riportate in EsitoOperazione#getConflitti (FI3.4e);
- * se i conflitti superano il 20% delle occorrenze generate, la serie e'
+ * se i conflitti superano il 20% delle occorrenze generate, la serie è
  * rifiutata con una OperazioneRifiutataException (FI3.4d).
  *
  * Quando viene sollevata, l'archivio in memoria non viene modificato
@@ -58,13 +58,13 @@ public class ConflittiException extends OperazioneRifiutataException {
     /**
      * @brief Crea un'eccezione a partire dai conflitti rilevati.
      *
-     * Il messaggio dell'eccezione e' fisso, in italiano e privo di
+     * Il messaggio dell'eccezione è fisso, in italiano e privo di
      * dettagli tecnici (NF14); i dettagli delle singole sovrapposizioni
      * sono accessibili attraverso #getConflitti.
      *
      * @pre `conflitti != null`.
-     * @pre `conflitti` non e' vuota.
-     * @pre Nessun elemento di `conflitti` e' null.
+     * @pre `conflitti` non è vuota.
+     * @pre Nessun elemento di `conflitti` è null.
      * @post `getMessage()` restituisce
      *       "Sovrapposizione con prenotazioni esistenti".
      * @post `getConflitti()` restituisce il riferimento alla lista

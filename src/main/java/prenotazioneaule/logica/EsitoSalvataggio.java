@@ -22,10 +22,10 @@ import java.time.LocalDateTime;
  * Rappresenta sia un salvataggio riuscito, mostrato nella barra di
  * stato come conferma con il relativo orario (UC19 passo 4), sia un
  * salvataggio non riuscito (UC19 flussi alternativi):
- * - flusso 2a: la scrittura non e' stata avviata e il file di archivio
+ * - flusso 2a: la scrittura non è stata avviata e il file di archivio
  *   precedente resta integro e leggibile (FI6.3b);
- * - flusso 2b: la scrittura si e' interrotta a meta' e l'integrita' del
- *   file non e' garantita (NF4).
+ * - flusso 2b: la scrittura si è interrotta a meta' e l'integrita' del
+ *   file non è garantita (NF4).
  * In entrambi i casi la modifica viene annullata in memoria (FI6.3a).
  *
  * GestoreArchivio#esegui registra ogni esito, riuscito o no, che resta
@@ -49,12 +49,12 @@ public class EsitoSalvataggio {
      *
      * @pre `dataOra != null`.
      * @pre `messaggio != null` e non vuoto.
-     * @post I getter restituiscono i valori ricevuti; l'esito non puo'
+     * @post I getter restituiscono i valori ricevuti; l'esito non può
      *       piu' essere modificato.
      *
-     * @param[in] riuscito true se l'archivio e' stato scritto
-     *            correttamente sul file; false se la scrittura non e'
-     *            stata avviata o non e' stata completata (UC19 flussi 2a
+     * @param[in] riuscito true se l'archivio è stato scritto
+     *            correttamente sul file; false se la scrittura non è
+     *            stata avviata o non è stata completata (UC19 flussi 2a
      *            e 2b).
      * @param[in] dataOra Data e ora del tentativo di salvataggio.
      * @param[in] messaggio Messaggio da mostrare al Segretario,
@@ -67,10 +67,10 @@ public class EsitoSalvataggio {
     }
 
     /**
-     * @brief Indica se il salvataggio e' riuscito.
+     * @brief Indica se il salvataggio è riuscito.
      *
-     * @return true se l'archivio e' stato scritto correttamente sul file;
-     *         false se il salvataggio non e' riuscito e l'operazione e'
+     * @return true se l'archivio è stato scritto correttamente sul file;
+     *         false se il salvataggio non è riuscito e l'operazione è
      *         stata annullata in memoria (FI6.3a).
      */
     public boolean isRiuscito() {
@@ -80,7 +80,7 @@ public class EsitoSalvataggio {
     /**
      * @brief Restituisce data e ora del tentativo di salvataggio.
      *
-     * Per un salvataggio riuscito e' l'orario mostrato nella barra di
+     * Per un salvataggio riuscito è l'orario mostrato nella barra di
      * stato come conferma dell'ultimo salvataggio (FI6.1d, IU1.1b).
      *
      * @return Data e ora del tentativo; mai null.

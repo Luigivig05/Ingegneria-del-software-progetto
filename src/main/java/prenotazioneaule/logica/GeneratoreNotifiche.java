@@ -33,9 +33,9 @@ import prenotazioneaule.notifiche.Email;      // Messaggio e-mail immutabile pro
  * GestoreNotifiche#generaERegistra invoca quello corrispondente a
  * EventoNotifiche#getTipo. Per tutti i metodi valgono le regole
  * seguenti:
- * - ogni e-mail e' indirizzata all'indirizzo istituzionale di un
+ * - ogni e-mail è indirizzata all'indirizzo istituzionale di un
  *   docente (UC17 passo 1);
- * - il testo e' in italiano (NF10) e contiene esclusivamente i dati
+ * - il testo è in italiano (NF10) e contiene esclusivamente i dati
  *   necessari alla comunicazione (NF2, UC17 passo 2);
  * - per le serie ricorrenti viene composta un'unica e-mail
  *   riepilogativa (FI3.6a, FI4.4a, FI7.4a);
@@ -58,7 +58,7 @@ public class GeneratoreNotifiche {
      *        singola (FI3.6a, UC12 passo 9).
      *
      * Il corpo contiene codice della prenotazione, aula, tipo e
-     * denominazione dell'attivita', data, ora di inizio, ora di fine e
+     * denominazione dell'attività, data, ora di inizio, ora di fine e
      * docente responsabile (UC17 2a).
      *
      * @pre `evento != null`.
@@ -78,13 +78,13 @@ public class GeneratoreNotifiche {
         // Usiamo il separatore di riga del sistema operativo per andare a capo nel testo
         String aCapo = System.lineSeparator();
 
-        // Componiamo l'oggetto sintetico dell'e-mail con codice e nome dell'attivita'
+        // Componiamo l'oggetto sintetico dell'e-mail con codice e nome dell'attività
         String oggetto = "Conferma prenotazione " + p.getCodice() + " - " + p.getDenominazione();
 
         // Costruiamo il corpo del messaggio in italiano (NF10) con i soli dati necessari (UC17 2a, NF2)
         StringBuilder corpo = new StringBuilder();
         corpo.append("Gentile ").append(formattaDocente(docente)).append(",").append(aCapo);
-        corpo.append("la sua prenotazione e' stata registrata con i seguenti dettagli:").append(aCapo);
+        corpo.append("la sua prenotazione è stata registrata con i seguenti dettagli:").append(aCapo);
         corpo.append(formattaDettagliSingola(p));
 
         // Restituiamo una lista immutabile contenente la sola e-mail per il docente responsabile
@@ -95,7 +95,7 @@ public class GeneratoreNotifiche {
      * @brief Compone l'e-mail riepilogativa dell'inserimento di una serie
      *        ricorrente (FI3.6a, UC13 passo 14).
      *
-     * Il corpo contiene aula, tipo e denominazione dell'attivita',
+     * Il corpo contiene aula, tipo e denominazione dell'attività,
      * elenco completo delle date effettivamente registrate, ora di
      * inizio, ora di fine e docente responsabile (UC17 2b). Le date
      * saltate per conflitto non compaiono nell'elenco.
@@ -122,7 +122,7 @@ public class GeneratoreNotifiche {
         // Componiamo un'unica e-mail riepilogativa con l'elenco delle sole date salvate (UC17 2b, FI3.6a)
         StringBuilder corpo = new StringBuilder();
         corpo.append("Gentile ").append(formattaDocente(docente)).append(",").append(aCapo);
-        corpo.append("la serie ricorrente e' stata registrata con i seguenti dettagli:").append(aCapo);
+        corpo.append("la serie ricorrente è stata registrata con i seguenti dettagli:").append(aCapo);
         corpo.append(formattaRiepilogoSerie(occorrenze, "Date registrate"));
 
         return Collections.singletonList(new Email(docente.getEmail(), oggetto, corpo.toString()));
@@ -135,13 +135,13 @@ public class GeneratoreNotifiche {
      *
      * Se l'evento contiene una sola prenotazione, il corpo riporta i
      * dati aggiornati della prenotazione (UC17 2a). Se contiene le
-     * occorrenze di una serie, l'e-mail e' un riepilogo con aula, tipo e
-     * denominazione dell'attivita', elenco delle date modificate, ora di
+     * occorrenze di una serie, l'e-mail è un riepilogo con aula, tipo e
+     * denominazione dell'attività, elenco delle date modificate, ora di
      * inizio, ora di fine e docente responsabile (UC17 2b).
      *
      * @pre `evento != null`.
      * @pre `evento.getTipo()` vale TipoEventoNotifica#MODIFICA_PRENOTAZIONE
-     *      e `evento.getPrenotazioni()` non e' vuota; se contiene piu'
+     *      e `evento.getPrenotazioni()` non è vuota; se contiene piu'
      *      prenotazioni, appartengono alla stessa serie.
      * @post L'evento non viene modificato.
      *
@@ -168,7 +168,7 @@ public class GeneratoreNotifiche {
         if (prenotazioni.size() == 1) {
             // Caso UC17 2a: modifica di una singola prenotazione, riportiamo tutti i dettagli aggiornati
             oggetto = "Modifica prenotazione " + prima.getCodice() + " - " + prima.getDenominazione();
-            corpo.append("la sua prenotazione e' stata aggiornata con i seguenti dettagli:").append(aCapo);
+            corpo.append("la sua prenotazione è stata aggiornata con i seguenti dettagli:").append(aCapo);
             corpo.append(formattaDettagliSingola(prima));
         } else {
             // Caso UC17 2b: modifica delle occorrenze future di una serie, componiamo un unico riepilogo (FI7.4a)
@@ -187,14 +187,14 @@ public class GeneratoreNotifiche {
      *
      * Se l'evento contiene una sola prenotazione, il corpo riporta i dati
      * della prenotazione cancellata (UC17 2a). Se contiene le occorrenze
-     * di una serie, l'e-mail e' un riepilogo con aula, tipo e
-     * denominazione dell'attivita', elenco delle date cancellate, ora di
+     * di una serie, l'e-mail è un riepilogo con aula, tipo e
+     * denominazione dell'attività, elenco delle date cancellate, ora di
      * inizio, ora di fine e docente responsabile (UC17 2b).
      *
      * @pre `evento != null`.
      * @pre `evento.getTipo()` vale
      *      TipoEventoNotifica#CANCELLAZIONE_PRENOTAZIONE e
-     *      `evento.getPrenotazioni()` non e' vuota; se contiene piu'
+     *      `evento.getPrenotazioni()` non è vuota; se contiene piu'
      *      prenotazioni, appartengono alla stessa serie.
      * @post L'evento non viene modificato.
      *
@@ -219,7 +219,7 @@ public class GeneratoreNotifiche {
         if (prenotazioni.size() == 1) {
             // Caso UC17 2a: cancellazione di una singola prenotazione (UC15)
             oggetto = "Cancellazione prenotazione " + prima.getCodice() + " - " + prima.getDenominazione();
-            corpo.append("la seguente prenotazione e' stata cancellata:").append(aCapo);
+            corpo.append("la seguente prenotazione è stata cancellata:").append(aCapo);
             corpo.append(formattaDettagliSingola(prima));
         } else {
             // Caso UC17 2b: cancellazione delle occorrenze future di una serie ricorrente (UC16, FI4.4a)
@@ -234,7 +234,7 @@ public class GeneratoreNotifiche {
     
     /**
      * @brief Compone le e-mail ai docenti con prenotazioni future
-     *        nell'aula di cui e' stata ridotta la capienza (FI1.2b, UC3
+     *        nell'aula di cui è stata ridotta la capienza (FI1.2b, UC3
      *        flusso 6a).
      *
      * Ogni e-mail contiene i dati aggiornati dell'aula e l'elenco delle
@@ -242,7 +242,7 @@ public class GeneratoreNotifiche {
      *
      * @pre `evento != null`.
      * @pre `evento.getTipo()` vale TipoEventoNotifica#RIDUZIONE_CAPIENZA,
-     *      `evento.getAula() != null` e `evento.getPrenotazioni()` non e'
+     *      `evento.getAula() != null` e `evento.getPrenotazioni()` non è
      *      vuota.
      * @post L'evento non viene modificato.
      *
@@ -269,13 +269,13 @@ public class GeneratoreNotifiche {
             // Inseriamo nel corpo i dati aggiornati dell'aula e le sole prenotazioni del destinatario (UC17 2c)
             StringBuilder corpo = new StringBuilder();
             corpo.append("Gentile ").append(formattaDocente(docente)).append(",").append(aCapo);
-            corpo.append("la capienza dell'aula e' stata ridotta. Dati aggiornati dell'aula:").append(aCapo);
+            corpo.append("la capienza dell'aula è stata ridotta. Dati aggiornati dell'aula:").append(aCapo);
             corpo.append("- Aula: ").append(formattaAula(aula)).append(aCapo);
             corpo.append("- Piano: ").append(aula.getPiano()).append(aCapo);
             corpo.append("- Nuova capienza: ").append(aula.getCapienza()).append(" posti").append(aCapo);
             corpo.append("Le sue prenotazioni future interessate sono:").append(aCapo);
 
-            // Elenchiamo ciascuna prenotazione futura del docente con codice, attivita', data e fascia oraria
+            // Elenchiamo ciascuna prenotazione futura del docente con codice, attività, data e fascia oraria
             for (Prenotazione p : prenotazioniDocente) {
                 FasciaOraria fascia = p.getFascia();
                 corpo.append("- [").append(p.getCodice()).append("] ")
@@ -302,11 +302,11 @@ public class GeneratoreNotifiche {
      *
      * Ogni e-mail identifica l'aula cancellata ed elenca le sole
      * prenotazioni rimosse del docente destinatario, con tipo e
-     * denominazione dell'attivita', data e intervallo orario (UC17 2d).
+     * denominazione dell'attività, data e intervallo orario (UC17 2d).
      *
      * @pre `evento != null`.
      * @pre `evento.getTipo()` vale TipoEventoNotifica#CANCELLAZIONE_AULA,
-     *      `evento.getAula() != null` e `evento.getPrenotazioni()` non e'
+     *      `evento.getAula() != null` e `evento.getPrenotazioni()` non è
      *      vuota.
      * @post L'evento non viene modificato.
      *
@@ -334,7 +334,7 @@ public class GeneratoreNotifiche {
             StringBuilder corpo = new StringBuilder();
             corpo.append("Gentile ").append(formattaDocente(docente)).append(",").append(aCapo);
             corpo.append("l'aula ").append(formattaAula(aula))
-                 .append(" e' stata eliminata dal sistema.").append(aCapo);
+                 .append(" è stata eliminata dal sistema.").append(aCapo);
             corpo.append("Le seguenti sue prenotazioni future sono state rimosse:").append(aCapo);
 
             // Riportiamo per ogni prenotazione rimossa tipo, denominazione, data e intervallo orario (UC17 2d)
@@ -382,7 +382,7 @@ public class GeneratoreNotifiche {
         // Componiamo il messaggio di conferma che attesta la registrazione e l'indirizzo istituzionale
         StringBuilder corpo = new StringBuilder();
         corpo.append("Gentile ").append(formattaDocente(docente)).append(",").append(aCapo);
-        corpo.append("il suo nominativo e' stato registrato nell'archivio del Sistema di Prenotazione Aule")
+        corpo.append("il suo nominativo è stato registrato nell'archivio del Sistema di Prenotazione Aule")
              .append(" con l'indirizzo istituzionale ").append(docente.getEmail()).append(".");
 
         // Restituiamo la lista immutabile con la sola e-mail destinata al nuovo docente
@@ -401,7 +401,7 @@ public class GeneratoreNotifiche {
         StringBuilder sb = new StringBuilder();
         sb.append("- Codice prenotazione: ").append(p.getCodice()).append(aCapo);
         sb.append("- Aula: ").append(formattaAula(p.getAula())).append(aCapo);
-        sb.append("- Tipo attivita': ").append(p.getTipo().getEtichetta()).append(aCapo);
+        sb.append("- Tipo attività: ").append(p.getTipo().getEtichetta()).append(aCapo);
         sb.append("- Denominazione: ").append(p.getDenominazione()).append(aCapo);
         sb.append("- Data: ").append(fascia.getData().format(FORMATO_DATA)).append(aCapo);
         sb.append("- Ora inizio: ").append(fascia.getOraInizio().format(FORMATO_ORA)).append(aCapo);
@@ -419,7 +419,7 @@ public class GeneratoreNotifiche {
 
         StringBuilder sb = new StringBuilder();
         sb.append("- Aula: ").append(formattaAula(prima.getAula())).append(aCapo);
-        sb.append("- Tipo attivita': ").append(prima.getTipo().getEtichetta()).append(aCapo);
+        sb.append("- Tipo attività: ").append(prima.getTipo().getEtichetta()).append(aCapo);
         sb.append("- Denominazione: ").append(prima.getDenominazione()).append(aCapo);
         sb.append("- ").append(etichettaDate).append(": ");
 
@@ -447,7 +447,7 @@ public class GeneratoreNotifiche {
             // Normalizziamo l'e-mail in minuscolo per evitare duplicazioni dovute a maiuscole/minuscole
             String chiave = p.getDocente().getEmail().toLowerCase();
             List<Prenotazione> lista = mappa.get(chiave);
-            // Se e' la prima prenotazione incontrata per questo docente, inizializziamo la sua lista
+            // Se è la prima prenotazione incontrata per questo docente, inizializziamo la sua lista
             if (lista == null) {
                 lista = new ArrayList<>();
                 mappa.put(chiave, lista);
