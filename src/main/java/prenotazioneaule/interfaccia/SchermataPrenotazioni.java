@@ -29,7 +29,10 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.SimpleStringProperty;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.geometry.Side;
@@ -50,6 +53,7 @@ import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TextFormatter;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.FlowPane;
@@ -91,6 +95,9 @@ import prenotazioneaule.persistenza.ErrorePersistenzaException;
  * @see BarraStato
  */
 public class SchermataPrenotazioni extends VBox {
+
+    // Un testo valido contiene almeno una lettera o una cifra (non solo simboli o punteggiatura)
+    private static final String TESTO_VALIDO = ".*[\\p{L}\\p{N}].*";
 
     // ---------- Stili ricavati dal prototipo HTML (palette Tailwind slate / blue / rose / amber) ----------
     private static final String STILE_TITOLO =
@@ -675,17 +682,69 @@ public class SchermataPrenotazioni extends VBox {
         cmbDocenteGuidato.setPromptText("-- Seleziona un docente responsabile --");
         cmbDocenteGuidato.setMaxWidth(Double.MAX_VALUE);
         cmbDocenteGuidato.setStyle(STILE_INPUT);
+        // Elenco completo dei docenti (caricato all'apertura del percorso) e vista filtrata mostrata nella tendina
+        final ObservableList<Docente> docentiGuidato = FXCollections.observableArrayList();
+        final FilteredList<Docente> docentiFiltrati = new FilteredList<>(docentiGuidato, d -> true);
+        cmbDocenteGuidato.setItems(docentiFiltrati);
+        // Tendina scrivibile: si sceglie dall'elenco oppure si digita cognome, nome o e-mail
+        cmbDocenteGuidato.setEditable(true);
+        // Stesso aspetto della tendina non scrivibile: campo di testo e freccia senza riquadro grigio
+        cmbDocenteGuidato.getEditor().setStyle("-fx-background-color: transparent; -fx-prompt-text-fill: #1e293b; "
+                + "-fx-font-size: 13px; -fx-padding: 4 0 4 8;");
+        cmbDocenteGuidato.skinProperty().addListener((obs, vecchia, nuova) -> {
+            Node freccia = cmbDocenteGuidato.lookup(".arrow-button");
+            if (freccia != null) {
+                freccia.setStyle("-fx-background-color: transparent;");
+            }
+        });
         cmbDocenteGuidato.setConverter(new StringConverter<Docente>() {
             @Override
             public String toString(Docente d) {
-                return d == null ? null : d.getCognome() + " " + d.getNome() + " (" + d.getEmail() + ")";
+                return d == null ? "" : d.getCognome() + " " + d.getNome() + " (" + d.getEmail() + ")";
             }
 
             @Override
             public Docente fromString(String s) {
+                // Il testo scritto vale solo se coincide con un docente dell'elenco
+                String testo = s == null ? "" : s.trim();
+                for (Docente d : docentiGuidato) {
+                    if (toString(d).equalsIgnoreCase(testo)) {
+                        return d;
+                    }
+                }
                 return null;
             }
         });
+        // A ogni lettera la tendina mostra solo i docenti che contengono il testo scritto
+        cmbDocenteGuidato.getEditor().textProperty().addListener((obs, vecchio, testo) -> {
+            Docente scelto = cmbDocenteGuidato.getValue();
+            if (scelto != null && cmbDocenteGuidato.getConverter().toString(scelto).equals(testo)) {
+                // Il testo e' quello del docente appena scelto: l'elenco non va filtrato
+                return;
+            }
+            final String cercato = testo == null ? "" : testo.trim().toLowerCase();
+            // runLater: l'elenco si aggiorna dopo che la tendina ha finito di gestire il tasto premuto
+            Platform.runLater(() -> {
+                if (cmbDocenteGuidato.getValue() != null) {
+                    // Si sta riscrivendo dopo aver scelto un docente: la scelta si annulla ma il testo scritto resta
+                    String scritto = cmbDocenteGuidato.getEditor().getText();
+                    cmbDocenteGuidato.setValue(null);
+                    cmbDocenteGuidato.getEditor().setText(scritto);
+                    cmbDocenteGuidato.getEditor().positionCaret(scritto.length());
+                    return;
+                }
+                docentiFiltrati.setPredicate(d -> cercato.isEmpty()
+                        || cmbDocenteGuidato.getConverter().toString(d).toLowerCase().contains(cercato));
+                if (cmbDocenteGuidato.getEditor().isFocused() && !docentiFiltrati.isEmpty()) {
+                    cmbDocenteGuidato.hide();
+                    cmbDocenteGuidato.show();
+                } else if (docentiFiltrati.isEmpty()) {
+                    cmbDocenteGuidato.hide();
+                }
+            });
+        });
+        // Un clic nel campo apre subito la tendina (con tutti i docenti, se il campo e' vuoto)
+        cmbDocenteGuidato.getEditor().setOnMouseClicked(e -> cmbDocenteGuidato.show());
         final Label errDocente = new Label();
         errDocente.setStyle(STILE_ERRORE_CAMPO);
         errDocente.setWrapText(true);
@@ -737,6 +796,8 @@ public class SchermataPrenotazioni extends VBox {
         final TextField txtCapienzaGuidata = new TextField();
         txtCapienzaGuidata.setPromptText("Es. 80");
         txtCapienzaGuidata.setStyle(STILE_INPUT);
+        // Capienza minima: solo cifre, al massimo 3
+        txtCapienzaGuidata.setTextFormatter(new TextFormatter<String>(c -> c.getControlNewText().matches("\\d{0,3}") ? c : null));
         HBox.setHgrow(txtCapienzaGuidata, Priority.ALWAYS);
         Button btnCercaGuidata = new Button("Cerca");
         btnCercaGuidata.setStyle(STILE_BTN_PRIMARIO);
@@ -950,8 +1011,11 @@ public class SchermataPrenotazioni extends VBox {
             oraFineSlotSelezionata = null;
             lblTitoloPercorso.setText("Nuova Prenotazione - Percorso Guidato");
 
-            cmbDocenteGuidato.setItems(FXCollections.observableArrayList(docenti));
+            // All'apertura del percorso la tendina riparte dall'elenco completo, senza filtro
+            docentiGuidato.setAll(docenti);
+            docentiFiltrati.setPredicate(d -> true);
             cmbDocenteGuidato.setValue(null);
+            cmbDocenteGuidato.getEditor().clear();
             dpDataGuidata.setValue(null);
             cmbOraInizioGuidata.setValue(null);
             cmbOraFineGuidata.setValue(null);
@@ -980,16 +1044,18 @@ public class SchermataPrenotazioni extends VBox {
             String messaggioCapienza = null;
             String testoCapienza = txtCapienzaGuidata.getText().trim();
             if (!testoCapienza.isEmpty()) {
-                try {
-                    capienzaMinima = Integer.valueOf(testoCapienza);
-                } catch (NumberFormatException ex) {
-                    messaggioCapienza = "La capienza minima deve essere un numero intero maggiore di zero.";
+                // Il campo accetta solo cifre: resta da controllare l'intervallo 1-400
+                capienzaMinima = Integer.valueOf(testoCapienza);
+                if (capienzaMinima < 1 || capienzaMinima > 400) {
+                    messaggioCapienza = "La capienza minima deve essere tra 1 e 400.";
                 }
             }
             LocalDate data = dpDataGuidata.getValue();
             LocalTime oraInizio = cmbOraInizioGuidata.getValue();
             LocalTime oraFine = cmbOraFineGuidata.getValue();
-            CriteriDisponibilita criteri = new CriteriDisponibilita(cmbDocenteGuidato.getValue(),
+            // Il docente e' quello che corrisponde al testo del campo (scelto dalla tendina o scritto per intero)
+            Docente docenteScelto = cmbDocenteGuidato.getConverter().fromString(cmbDocenteGuidato.getEditor().getText());
+            CriteriDisponibilita criteri = new CriteriDisponibilita(docenteScelto,
                     data, oraInizio, oraFine, capienzaMinima);
             ErroriValidazione errori = criteri.verifica();
 
@@ -1063,6 +1129,12 @@ public class SchermataPrenotazioni extends VBox {
         btnConfermaModifica.setOnAction(e -> {
             Prenotazione corrente = prenotazioneSelezionata;
             if (corrente == null || dataSlotSelezionata == null) {
+                return;
+            }
+            // Denominazione scritta con soli simboli: la modifica non parte
+            String denominazione = txtDenominazioneModifica.getText().trim();
+            if (!denominazione.isEmpty() && !denominazione.matches(TESTO_VALIDO)) {
+                new GestoreMessaggi().mostraErrore("La denominazione dell'attività deve contenere almeno una lettera o una cifra.");
                 return;
             }
             boolean serieFutura = corrente.isRicorrente()
