@@ -24,13 +24,15 @@ Applicazione desktop Java con interfaccia grafica (JavaFX) che permette al **Seg
 
 ## Requisiti ed esecuzione
 
-- **Java 8** (con JavaFX incluso) oppure **JDK 11 o superiore**: in quest'ultimo caso Maven aggiunge JavaFX automaticamente tramite il profilo `javafx-da-jdk11`.
+- **JDK 8 o superiore** (NF15), con JavaFX incluso (es. Oracle JDK 8); con JDK 11 o superiore JavaFX viene aggiunto automaticamente da Maven
 - **Maven 3**.
 
 ```bash
 mvn clean compile        # compilazione
 mvn test                 # esecuzione dei test JUnit 5
 mvn compile exec:java    # avvio dell'applicazione
+mvn package              # crea il file eseguibile in target/
+java -jar target/prenotazioneAule-1.0-SNAPSHOT.jar
 ```
 
 In alternativa si può aprire il progetto in NetBeans ed eseguirlo con *Run Project*. Al primo avvio l'archivio è vuoto; i file `archivio.dat` (dati) e `notifiche.log` (registro delle e-mail inviate) vengono creati nella cartella del progetto.
@@ -52,7 +54,7 @@ L'applicazione segue un'architettura **MVC** suddivisa in cinque package, con di
 ```
 ├── docs/
 │   ├── Documento di Progettazione/
-│   │   ├── Documento_di_Progettazione.pdf
+│   │   ├── Documento_di_Progettazione.pdf      # documento dei progettazione (tutte le versioni)
 │   │   └── Diagrammi/                          # ogni figura in formato .png e .svg
 │   │       ├── Diagramma dei Package/          # Figura 1
 │   │       ├── Diagramma delle Classi/         # Figure 2.1–2.6 (generale e un diagramma per package)
@@ -64,7 +66,7 @@ L'applicazione segue un'architettura **MVC** suddivisa in cinque package, con di
 │   └── .nojekyll                               # pubblica la cartella html così com'è su GitHub Pages
 ├── src/
 │   ├── main/
-│   │   ├── java/prenotazioneaule/              # codice sorgente: Main + 5 package
+│   │   ├── java/prenotazioneaule/              # codice sorgente: Main, Launcher + 5 package
 │   │   │   ├── modello/
 │   │   │   ├── logica/
 │   │   │   ├── persistenza/
@@ -77,7 +79,7 @@ L'applicazione segue un'architettura **MVC** suddivisa in cinque package, con di
 │   │       ├── aule.png, aule_attiva.png
 │   │       ├── docenti.png, docenti_attiva.png
 │   │       └── aule_scheda.png, docenti_scheda.png, prenotazioni_scheda.png   # icone delle schede riepilogo della Home
-│   └── test/java/prenotazioneaule/             # test JUnit, uno per ogni classe esclusa l'interfaccia
+│   └── test/java/prenotazioneaule/             # 42 classi di test JUnit (536 casi) e 2 stub
 ├── .gitignore                                  # esclude target/, file di NetBeans, archivio.dat e notifiche.log
 ├── Doxyfile                                    # configurazione di Doxygen
 ├── README.md
